@@ -41,7 +41,7 @@ func (s *gateway) messages(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	session := r.Header.Get("X-Claude-Code-Session-Id")
-	if !validSession.MatchString(session) {
+	if len(r.Header.Values("X-Claude-Code-Session-Id")) != 1 || !validSession.MatchString(session) {
 		reject(w, 400)
 		return
 	}
@@ -52,11 +52,9 @@ func (s *gateway) messages(w http.ResponseWriter, r *http.Request) {
 	if allowed && slot > 0 {
 		key = s.credential(slot)
 		allowed = key != ""
-		if allowed {
-			old := s.Sessions[session]
-			s.Sessions[session] = record{Model: id, Revision: old.Revision + 1}
-			allowed = s.save()
-		}
+	}
+	if allowed && !s.Frozen {
+		allowed = s.admit(session, id, slot)
 	}
 	if !allowed {
 		s.mu.Unlock()

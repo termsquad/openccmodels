@@ -70,9 +70,25 @@ def admin(command,steps):
     finally:
         terminal.stop(pid,fd)
 steps=[('Configure ci','ci'),('hidden',AUTH[1]),('Configure ci','cc'),('hidden',AUTH[2]),('Configure ci','')]
+shim=LAB/'home/.local/bin/claude'
+binary=LAB/'claude'
+import hashlib
+def original_hash():
+    return hashlib.sha256(binary.read_bytes()).digest()
+digest=original_hash()
 original=json.loads(CONFIG.read_text())
+shim.parent.mkdir(parents=True,exist_ok=True)
+os.chown(shim.parent.parent,USER,USER)
+os.chown(shim.parent,USER,USER)
+shim.write_text('existing executable')
+os.chown(shim,USER,USER)
+assert 'Existing claude' in admin('setup',[]) and shim.read_text()=='existing executable'
+assert not app.exists()
+shim.unlink()
 assert 'Ready.' in admin('setup',steps[-1:])
+assert shim.is_symlink() and original_hash()==digest
 removed=admin('uninstall',[('Continue removal','yes')])
+assert not shim.is_symlink() and original_hash()==digest
 restored=json.loads(CONFIG.read_text())
 save('clean_removal',dict(ended='removed' in removed,files_gone=not app.exists(),
                           preserved=all(restored.get(k)==v for k,v in original.items()),
@@ -136,6 +152,23 @@ for name,model in zip(['native','ci','cc'],MODELS):
     save(name,run_case(model=model))
 EVENTS.clear()
 nonstream.clear()
+tracefile=LAB/'project/switches'
+conf=json.loads(CONFIG.read_text())
+obs=LAB/'trace.py'
+obs.write_text("""import sys,json
+d=json.load(sys.stdin)
+with open('PATH','a') as f:
+ print(json.dumps([d.get(k) for k in ('hook_event_name','source','from_model','to_model','requested_model')]),file=f)
+""".replace('PATH',str(tracefile)))
+obs.chmod(0o644)
+for e in ['PreModelSwitch','PostModelSwitch','SessionStart']:
+    conf['hooks'].setdefault(e,[]).append(dict(hooks=[dict(type='command',command='python3 '+str(obs))]))
+write_config(conf)
+def trace(name):
+    lines=[json.loads(line) for line in tracefile.read_text().splitlines()] if tracefile.exists() else []
+    tracefile.unlink(missing_ok=True)
+    save('trace_'+name,lines)
+
 pid,fd=shell()
 try:
     wait_ready(fd)
@@ -154,7 +187,12 @@ try:
     turns=[]
     for number,pick in enumerate(['','6','7','native']):
         if pick=='native':
-            reply=enter(fd,'/model '+MODELS[0],2)
+            menu=enter(fd,'/model',1.5)
+            clean_menu=menu.lower().replace(" ","")
+            match=re.search(r'(\d)\.sonnet',clean_menu)
+            assert match
+            os.write(fd,match[1].encode())
+            reply=terminal.read(fd,2)
         elif pick:
             view=enter(fd,'/model',1.5)
 
@@ -167,8 +205,11 @@ try:
         response=enter(fd,'TURN_MARKER_'+str(number),4)
         print('turn',number,'completed', 'MOCK_OK' in response)
         turns.append(dict(completed='MOCK_OK' in response,markers=[e['port'] for e in EVENTS if number in e['markers']],ports=[e['port'] for e in EVENTS],prompt=[e['port'] for e in EVENTS if e['prompt']],
-              prior=any(e['prior'] for e in EVENTS),auth=all(e['correct'] for e in EVENTS)))
+              prior=any(e['prior'] for e in EVENTS),auth=all(e['correct'] and e['model_ok'] for e in EVENTS)))
     save('switch',turns)
+    trace('conversation')
+    print('native picker events',RESULT['trace_conversation'][-2:])
+    write_config(before)
 finally:
     close_session(pid,fd)
 
@@ -201,7 +242,7 @@ with closing(secure()) as c:
     EVENTS.clear()
     save('redirect',dict(status=post(c,MODELS[2])[0],ports=[e['port'] for e in EVENTS]))
     MODE='cancel'
-    c.request('POST','/v1/messages',json.dumps({'model':MODELS[1],'stream':True}),{'x-claude-code-session-id':'bench'})
+    c.request('POST','/v1/messages',json.dumps({'model':MODELS[1],'stream':True}),{'x-claude-code-session-id':'bench-occ-ci-shared'})
     response=c.getresponse()
     response.read(1)
     response.close()
@@ -272,4 +313,5 @@ checks={
 }
 save('checks',checks)
 save('routing_gate',r['project_override']['routing_protected'] and r['project_override']['ports']==[19001])
+assert RESULT['routing_gate']
 assert all(checks.values()),[k for k in checks if not checks[k]]

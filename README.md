@@ -4,7 +4,7 @@
 
 [OpenCCModels](https://github.com/termsquad/openccmodels) is an experimental local extension for the original Claude Code CLI. One Go process routes Messages requests. A TypeScript installer configures the native model picker, a local mod and a compact status line.
 
-**Offline prototype. Do not use real credentials.** The default build refuses activation. A project can override the user-level endpoint before the gateway sees a request. The controlled Linux test reproduced delivery of an external model ID to the wrong receiver. See [security and validation](docs/mvp.md) before considering deployment.
+**Offline prototype. Do not use real credentials.** The default build refuses activation. The [user launcher and session checks](docs/validation/launcher/README.md) protect the tested invocation. A project can still redirect a direct launch of the original executable before the gateway sees a request. See [security and validation](docs/mvp.md) before considering deployment.
 
 ## Intended workflow
 
@@ -15,7 +15,9 @@ npx openccmodels setup
 claude
 ```
 
-Setup detects the pinned Claude Code version and installs a local marketplace plugin. It asks before replacing an existing status line. Enter provider keys only at the hidden prompt in an independent terminal. The test runner supplies random synthetic values. With no compatible keyring, credentials disappear when the gateway exits. Run setup again to reconnect.
+The offline Linux fixture requires Node with `process.execve` (22.15+ on Node 22) and a free `~/.local/bin/claude` earlier on PATH than the original CLI. Setup installs a removable link in that directory and a local marketplace plugin. The launcher replaces itself with the original executable.
+
+Use the interactive picker for provider changes. A different provider on resume is rejected by the gateway. Setup asks before replacing an existing status line. Enter provider keys only at the hidden prompt in an independent terminal. The test runner supplies random synthetic values. With no compatible keyring, credentials disappear when the gateway exits. Run setup again to reconnect.
 
 | Command | Behavior |
 | --- | --- |
@@ -48,6 +50,7 @@ The product has no TermSquad runtime dependency. The test harness is for isolate
 
 ```sh
 termsquad sandbox run --artifact export -- bash qa/run.sh
+termsquad sandbox run --artifact export -- bash qa/run.sh launcher
 termsquad sandbox run --artifact export -- bash qa/run.sh retirement
 ```
 

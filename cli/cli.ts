@@ -16,10 +16,25 @@ async function main() {
     case 'render':
       console.log(render(JSON.parse(readFileSync(0, 'utf8'))))
       return
+    case 'prepare':
     case 'selection': {
       const row = JSON.parse(readFileSync(0, 'utf8'))
-      const Model = row.to_model ?? row.model
-      if (Model?.startsWith('occ/')) await control('selection', { Session: row.session_id, Model })
+      const pre = op === 'prepare'
+      if (row.hook_event_name !== (pre ? 'PreModelSwitch' : 'PostModelSwitch')) throw Error()
+      try {
+        await control(op, {
+          Session: row.session_id,
+          From: row.from_model,
+          Model: row.to_model,
+          Source: row.source,
+          Requested: row.requested_model,
+        })
+      } catch {
+        if (pre) {
+          console.error('OpenCCModels could not verify this change. Use the model picker.')
+          process.exitCode = 2
+        }
+      }
       return
     }
     case 'start': {

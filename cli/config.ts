@@ -3,7 +3,10 @@ import { isDeepStrictEqual as same } from 'node:util'
 export type Settings = Record<string, any>
 export type Snapshot = {
   Providers: { Models: string[] | null; Stale: boolean; Disabled: boolean; Keyring: boolean }[]
-  Sessions: Record<string, { Model: string; NativeTurn: boolean; Verified: boolean }>
+  Sessions: Record<
+    string,
+    { Model: string; NativeOnly?: boolean; NativeTurn: boolean; Verified: boolean }
+  >
   Frozen: boolean
   Available: boolean[]
   PID: number

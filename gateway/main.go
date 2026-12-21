@@ -68,6 +68,7 @@ func main() {
 
 type action struct {
 	Op, Session, Model, Key string
+	From, Requested, Source string
 	Slot                    int
 	Keyring                 bool
 }
@@ -97,9 +98,10 @@ func (s *gateway) control(w http.ResponseWriter, r *http.Request) {
 			return
 		}
 		s.grant = ""
+		clear(s.pending)
 		if a.Op == "grant" {
 			v, ok := s.Sessions[a.Session]
-			if !s.Frozen || !ok || !validSession.MatchString(a.Session) {
+			if !s.Frozen || !ok || v.NativeOnly || !validSession.MatchString(a.Session) {
 				reject(w, 409)
 				return
 			}
@@ -120,7 +122,7 @@ func (s *gateway) control(w http.ResponseWriter, r *http.Request) {
 		s.Sessions[a.Session] = rec
 	case "purge":
 		for _, rec := range s.Sessions {
-			if !rec.Verified {
+			if !rec.NativeOnly && !rec.Verified {
 				reject(w, 409)
 				return
 			}
@@ -139,13 +141,11 @@ func (s *gateway) control(w http.ResponseWriter, r *http.Request) {
 			s.Providers[n] = provider{}
 			s.keys[n] = ""
 		}
-	case "selection":
-		n, _ := s.route(a.Model)
-		if n <= 0 || !validSession.MatchString(a.Session) {
-			reject(w, 400)
+	case "prepare", "selection":
+		if !s.switchModel(a) {
+			reject(w, 409)
 			return
 		}
-		s.Sessions[a.Session] = record{Model: a.Model, Revision: s.Sessions[a.Session].Revision + 1}
 	case "connect", "refresh", "disable", "disconnect", "enable":
 		if i == 0 {
 			reject(w, 400)
@@ -221,7 +221,7 @@ func (s *gateway) control(w http.ResponseWriter, r *http.Request) {
 		reject(w, 400)
 		return
 	}
-	if a.Op != "status" && !s.save() {
+	if a.Op != "status" && a.Op != "prepare" && !s.save() {
 		s.Frozen = true
 		reject(w, 500)
 		return

@@ -30,6 +30,7 @@ sed -e '/^init()$/,$d' -e 's|"client.key"|"identity/client.key"|g' -e 's|else "p
 sed '/^def enroll/,$d' experiments/isolation/suite.py >> "$lab/measure.py"
 sed '/^def dialog/,$d' docs/validation/reassessment/qa/resume.py >> "$lab/measure.py"
 
+sed -i 's|PATH=str(LAB)+|PATH=str(LAB/"home/.local/bin")+":"+str(LAB)+|' "$lab/measure.py"
 wait "$deps"
 node_modules/.bin/tsc
 node --test qa/*.test.mjs
@@ -49,24 +50,34 @@ ln -s ../openccmodels/dist/cli.js "$lab/app/node_modules/.bin/openccmodels"
 chmod -R a+rX "$lab/app"
 ln -s "$lab/app/node_modules/.bin/openccmodels" "$lab/openccmodels"
 ln -s "$lab/app/node_modules" "$lab/node_modules"
-sed -i 's/"x-untrusted":"drop-me"/"x-untrusted":"drop-me","x-claude-code-session-id":"bench"/' "$lab/measure.py"
+sed -i 's/"x-untrusted":"drop-me"/"x-untrusted":"drop-me","x-claude-code-session-id":"bench-"+model.replace(chr(47),"-")/' "$lab/measure.py"
 sed -i 's|identity/sample.txt|home/.local/share/openccmodels/sample.txt|g' "$lab/measure.py"
 sed -i -e 's|identity/client.key|home/.local/share/openccmodels/client.key|' -e "s|lab/'service.crt'|lab/'home/.local/share/openccmodels/service.crt'|" -e "s|lab/'client.crt'|lab/'home/.local/share/openccmodels/client.crt'|" "$lab/probe.py"
+sed -i 's/model_ok=model == (MODELS\[0\] if not slot else "shared")/model_ok=model in ((MODELS[0], "claude-sonnet-5-6") if not slot else ("shared",))/' "$lab/measure.py"
 sed -i 's/EVENTS.append(dict(slot=slot/EVENTS.append(dict(markers=[n for n in range(4) if "TURN_MARKER_"+str(n) in str(body)],prompt="TURN_MARKER_" in last,prior="TURN_MARKER_0" in str(body),slot=slot/' "$lab/measure.py"
 sed -i 's/IS_DEMO="1"/CLAUDE_CODE_ENABLE_PROMPT_SUGGESTION="0", CLAUDE_CODE_DISABLE_AUTO_TITLE="1", IS_DEMO="1"/' "$lab/measure.py"
 sed -i "s|str(LAB/'identity')|str(LAB/'home/.local/share/openccmodels')|" "$lab/measure.py"
 sed -i "s|json.dumps({'model':'occ/cc/shared'}))|json.dumps({'model':'occ/cc/shared','stream':True}),{'x-claude-code-session-id':'probe'})|" "$lab/probe.py"
-if [[ ${1:-main} == routing ]]; then
+# Exercise the literal command for the MVP and retain a direct-binary control.
+sed -i "s|str(LAB/'claude')|client_binary|g" "$lab/measure.py"
+echo 'client_binary="claude"' >> "$lab/measure.py"
+if [[ ${1:-main} == routing || ${1:-main} == launcher ]]; then
   # Reuse the clean install, hidden terminal entry and mock providers.
   grep -q '^if os.environ.get(.*CASE' qa/interactive.py
   sed '/^if os.environ.get(.*CASE/,$d' qa/interactive.py >> "$lab/measure.py"
-  cat qa/routing.py >> "$lab/measure.py"
+  if [[ $1 == launcher ]]; then
+    sed -e '/^check("clean")/,/^# Demo mode/{ /^# Demo mode/!d; }' -e '/^# Create real transcripts/,$d' qa/routing.py >> "$lab/measure.py"
+    cat qa/launcher.py >> "$lab/measure.py"
+  else
+    echo "client_binary=str(LAB/'claude')" >> "$lab/measure.py"
+    cat qa/routing.py >> "$lab/measure.py"
+  fi
 else
   cat qa/interactive.py >> "$lab/measure.py"
 fi
 sed -n '/^sudo -n unshare/,$p' experiments/isolation/run.sh | sed '/mkdir -m755 \/etc\/claude-code/d; s|755 /etc/claude-code identity|755 identity|;s|PATH=/usr/local/bin:|PATH=/usr/local/bin:|' > "$lab/isolate"
 case "${1:-main}" in
-  main|routing) ;;
+  main|routing|launcher) ;;
   retirement) sed -i 's|exec env -i PATH=|exec env -i CASE=retirement PATH=|' "$lab/isolate" ;;
   *) exit 2 ;;
 esac

@@ -27,6 +27,7 @@ type provider struct {
 }
 type record struct {
 	Model      string
+	NativeOnly bool `json:",omitempty"`
 	Revision   uint64
 	NativeTurn bool
 	Verified   bool
@@ -43,12 +44,13 @@ type gateway struct {
 	origins [3]string
 	keys    [3]string
 	client  http.Client
+	pending map[string]proposal
 	grant   string
 	active  int
 }
 
 func newGateway(dir string) *gateway {
-	return &gateway{dir: dir, state: state{Sessions: map[string]record{}},
+	return &gateway{dir: dir, pending: make(map[string]proposal), state: state{Sessions: map[string]record{}},
 		origins: [3]string{"https://api.anthropic.com", "https://api.cheaperinference.com", "https://api.commandcode.ai/provider"},
 		client: http.Client{Timeout: 10 * time.Minute, Transport: &http.Transport{MaxIdleConnsPerHost: 12, IdleConnTimeout: 60 * time.Second},
 			CheckRedirect: func(*http.Request, []*http.Request) error { return http.ErrUseLastResponse }}}
@@ -77,7 +79,7 @@ func (s *gateway) save() bool {
 	return d.Sync() == nil
 }
 func (s *gateway) route(id string) (int, string) {
-	if id == "claude-sonnet-4-6" || id == "claude-opus-4-6" || id == "claude-haiku-4-5-20251001" {
+	if id == "claude-sonnet-5-6" || id == "claude-sonnet-4-6" || id == "claude-opus-4-6" || id == "claude-haiku-4-5-20251001" {
 		return 0, id
 	}
 	for i := 1; i <= 2; i++ {

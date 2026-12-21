@@ -13,6 +13,12 @@ export function guard() {
   linux.guard()
 }
 export const {
+  launcherPath,
+  originalCLI,
+  installLauncher,
+  checkLauncher,
+  removeLauncher,
+  execOriginal,
   dir,
   settings,
   cli,

@@ -16,6 +16,10 @@ import { cli, control, dir, ensure, json, node, run, settings, write } from './r
 
 import {
   profile,
+  originalCLI,
+  installLauncher,
+  removeLauncher,
+  checkLauncher,
   checkPlatform,
   useKeyring,
   service,
@@ -117,18 +121,19 @@ function installPlugin() {
 function removePlugin() {
   const m = existsSync(meta) ? json(meta) : {}
   if (!m.pluginRemoved) {
-    run('claude', 'plugin', 'uninstall', 'openccmodels@' + market, '--scope', 'user')
+    run(m.original ?? 'claude', 'plugin', 'uninstall', 'openccmodels@' + market, '--scope', 'user')
     m.pluginRemoved = true
     if (existsSync(meta)) write(meta, m)
   }
   if (!m.marketRemoved) {
-    run('claude', 'plugin', 'marketplace', 'remove', market)
+    run(m.original ?? 'claude', 'plugin', 'marketplace', 'remove', market)
     if (existsSync(meta)) write(meta, { ...m, marketRemoved: true })
   }
 }
 
 export async function setup() {
-  if (!run('claude', '--version').startsWith('2.1.354 '))
+  const original = originalCLI(existsSync(meta) ? json(meta).original : undefined)
+  if (!run(original, '--version').startsWith('2.1.354 '))
     throw Error('Unsupported Claude Code version.')
   checkPlatform()
   const firstInstall = !existsSync(meta)
@@ -148,6 +153,7 @@ export async function setup() {
       !before.statusLine || (await ask('Replace your current status line? [y/N] ')) === 'y'
     mkdirSync(dir, { recursive: true, mode: 0o700 })
     let pid = 0
+    let launched = false
     let plugin = false,
       serviceCreated = false
     try {
@@ -181,6 +187,7 @@ export async function setup() {
       const installed = merge(base, own)
       serviceCreated = provisionService()
       write(meta, {
+        original,
         before: {
           model: base.model,
           permissions: base.permissions,
@@ -196,7 +203,11 @@ export async function setup() {
       pid = (await ensure()).PID
       write(settings, installed)
       if (statusConsent) line(true)
+      installLauncher()
+      launched = true
+      if (!run('claude', '--version').startsWith('2.1.354 ')) throw Error()
     } catch (e) {
+      if (launched) removeLauncher()
       if (pid || serviceCreated) stopGateway(serviceCreated, pid)
       if (existsSync(service)) rmSync(service)
       if (plugin) removePlugin()
@@ -241,6 +252,7 @@ export async function setup() {
 export async function finish(data: Snapshot) {
   const m = json(meta),
     current = json(settings)
+  checkLauncher()
   // Check for conflicts before changing either the plugin or the gateway.
   restore(current, m.before, m.installed)
   removePlugin()
@@ -256,5 +268,6 @@ export async function finish(data: Snapshot) {
       delete restored[key]
   }
   write(settings, restored)
+  removeLauncher()
   rmSync(dir, { recursive: true })
 }

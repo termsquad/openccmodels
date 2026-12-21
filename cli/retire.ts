@@ -1,9 +1,11 @@
 import { spawnSync } from 'node:child_process'
 import { isDeepStrictEqual as same } from 'node:util'
+import { launcherPath, checkLauncher } from './platform.js'
 import { control, ensure } from './runtime.js'
 import { ask, finish } from './install.js'
 
 export async function retire() {
+  checkLauncher()
   await ensure()
   const locked = await control('freeze')
   const { listSessions, getSessionMessages } = await import('@anthropic-ai/claude-agent-sdk')
@@ -17,6 +19,7 @@ export async function retire() {
   if (decision !== 'yes') throw Error('No consent. Removal pending.')
   const exact = 'claude-sonnet-4-6'
   for (const [id, rec] of Object.entries(locked.Sessions)) {
+    if (rec.NativeOnly) continue
     if (!ids.includes(id)) throw Error('Unresolved session. Routing remains blocked.')
     const before = await getSessionMessages(id, { includeSystemMessages: true })
     if (!before.length) throw Error('Unresolved session. Routing remains blocked.')
@@ -36,7 +39,7 @@ export async function retire() {
     }
     if (answer !== 'yes') throw Error('No consent. Removal pending.')
     await control('grant', { Session: id })
-    const result = spawnSync('claude', ['--resume', id, '--model', exact], { stdio: 'inherit' })
+    const result = spawnSync(launcherPath, ['--resume', id, '--model', exact], { stdio: 'inherit' })
     const check = await control('revoke')
     const after = await getSessionMessages(id, { includeSystemMessages: true })
     const appended = after
@@ -57,7 +60,7 @@ export async function retire() {
     await control('verify', { Session: id })
   }
   for (const id of ids) {
-    if (id in locked.Sessions) continue
+    if (Object.hasOwn(locked.Sessions, id) && !locked.Sessions[id].NativeOnly) continue
     const history = await getSessionMessages(id, { includeSystemMessages: true })
     if (
       !history.length ||

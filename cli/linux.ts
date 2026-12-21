@@ -1,3 +1,13 @@
+import {
+  accessSync,
+  constants,
+  chmodSync,
+  readlinkSync,
+  symlinkSync,
+  realpathSync,
+  lstatSync,
+} from 'node:fs'
+import { join, isAbsolute } from 'node:path'
 import { existsSync, readFileSync, mkdirSync, rmSync, writeFileSync } from 'node:fs'
 import { homedir, networkInterfaces } from 'node:os'
 import { execFileSync, spawn, spawnSync } from 'node:child_process'
@@ -57,7 +67,7 @@ export function useKeyring() {
 }
 export function profile(before: Settings) {
   const identity = [dir, home + '/.local/share/keyrings', home + '/.config/systemd/user']
-  const locked = [...identity, home + '/.claude', home + '/.claude.json', '.claude']
+  const locked = [...identity, launcherPath, home + '/.claude', home + '/.claude.json', '.claude']
   const hook = (op: string) => [
     { hooks: [{ type: 'command', command: node + ' ' + cli + ' ' + op }] },
   ]
@@ -75,6 +85,7 @@ export function profile(before: Settings) {
         ...identity.map((p) => 'Read(/' + p + '/**)'),
         ...locked.map((p) => 'Edit(/' + p + '/**)'),
         'Edit(**/.claude/**)',
+        'Edit(/' + launcherPath + ')',
       ],
     },
     sandbox: {
@@ -93,7 +104,11 @@ export function profile(before: Settings) {
         strictAllowlist: true,
       },
     },
-    hooks: { SessionStart: hook('start'), PostModelSwitch: hook('selection') },
+    hooks: {
+      SessionStart: hook('start'),
+      PreModelSwitch: hook('prepare'),
+      PostModelSwitch: hook('selection'),
+    },
   }
 }
 
@@ -145,4 +160,68 @@ export function stopGateway(managed: boolean, pid: number) {
     rmSync(service)
     run(systemctl, '--user', 'daemon-reload')
   } else process.kill(pid, 'SIGTERM')
+}
+
+const bin = home + '/.local/bin'
+export const launcherPath = bin + '/claude'
+const entry = dir + '/dist/launch.js'
+
+export function originalCLI(installed?: string) {
+  if (typeof process.execve !== 'function')
+    throw Error('Unsupported platform. Node with execve is required.')
+  let found = false
+  for (const path of (process.env.PATH ?? '').split(':')) {
+    const candidate = join(path, 'claude')
+    if (candidate === launcherPath) {
+      if (installed) checkLauncher()
+      else if (lstatSync(launcherPath, { throwIfNoEntry: false }))
+        throw Error('Existing claude in ~/.local/bin. Setup stopped.')
+      found = true
+      continue
+    }
+    if (!existsSync(candidate)) continue
+    try {
+      accessSync(candidate, constants.X_OK)
+    } catch {
+      continue
+    }
+    if (
+      !isAbsolute(path) ||
+      !found ||
+      (installed && installed !== candidate) ||
+      realpathSync(candidate) === entry
+    )
+      break
+    return candidate
+  }
+  throw Error(
+    'Unsupported platform. Put an unused ~/.local/bin before the original Claude Code on PATH.',
+  )
+}
+
+export function installLauncher() {
+  mkdirSync(bin, { recursive: true, mode: 0o700 })
+  if (
+    realpathSync(bin) !== bin ||
+    lstatSync(bin).uid !== process.getuid!() ||
+    lstatSync(bin).mode & 0o022
+  )
+    throw Error()
+  const js = readFileSync(entry, 'utf8').replace('#!/usr/bin/env node', '#!' + node)
+  writeFileSync(entry, js)
+  chmodSync(entry, 0o700)
+  symlinkSync(entry, launcherPath)
+}
+export function checkLauncher() {
+  if (readlinkSync(launcherPath) !== entry)
+    throw Error('Configuration changed. Launcher replacement detected.')
+}
+export function removeLauncher() {
+  checkLauncher()
+  rmSync(launcherPath)
+}
+export function execOriginal(original: string, args: string[]) {
+  accessSync(original, constants.X_OK)
+  if (!isAbsolute(original) || realpathSync(original) === entry) throw Error()
+  process.execve!(original, [original, ...args], process.env as Record<string, string>)
 }
