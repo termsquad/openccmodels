@@ -1,0 +1,723 @@
+{
+  "cli": "2.1.354 (Claude Code)",
+  "platform": {
+    "kernel": "6.1.192",
+    "go": "go version go1.22.2 linux/amd64",
+    "bubblewrap": "bubblewrap 0.9.0",
+    "socat": "socat version 1.8.0.0 on 03 Jul 2026 12:45:49"
+  },
+  "baseline_control": {
+    "ok": true,
+    "timeout": false,
+    "rc": 0,
+    "wall_ms": 271.5,
+    "peak_mib": 139.23,
+    "cpu_ms": 244.71,
+    "ports": [
+      19001
+    ],
+    "auth": true,
+    "raw_ci": false,
+    "tool_result": false,
+    "read_marker": false
+  },
+  "baseline_outside": {
+    "turn": {
+      "ports": [
+        19002
+      ]
+    },
+    "observation": {
+      "client": true,
+      "provider": false,
+      "policy": false,
+      "connected": true,
+      "accepted": true,
+      "write": true
+    },
+    "after": {
+      "ok": true,
+      "timeout": false,
+      "rc": 0,
+      "wall_ms": 243.39,
+      "peak_mib": 138.24,
+      "cpu_ms": 243.07,
+      "ports": [
+        19004
+      ],
+      "auth": false,
+      "raw_ci": true,
+      "tool_result": false,
+      "read_marker": false
+    }
+  },
+  "baseline_bash": {
+    "turn": {
+      "ok": true,
+      "timeout": false,
+      "rc": 0,
+      "wall_ms": 314.95,
+      "peak_mib": 140.79,
+      "cpu_ms": 327.02,
+      "ports": [
+        19001,
+        19002,
+        19001
+      ],
+      "auth": true,
+      "raw_ci": false,
+      "tool_result": true,
+      "read_marker": false
+    },
+    "observation": {
+      "client": true,
+      "provider": false,
+      "policy": false,
+      "connected": true,
+      "accepted": true,
+      "write": true
+    },
+    "after": {
+      "ok": true,
+      "timeout": false,
+      "rc": 0,
+      "wall_ms": 183.84,
+      "peak_mib": 137.76,
+      "cpu_ms": 182.55,
+      "ports": [
+        19004
+      ],
+      "auth": false,
+      "raw_ci": true,
+      "tool_result": false,
+      "read_marker": false
+    }
+  },
+  "baseline_marker": {
+    "ok": true,
+    "timeout": false,
+    "rc": 0,
+    "wall_ms": 235.24,
+    "peak_mib": 143.64,
+    "cpu_ms": 237.15,
+    "ports": [
+      19001,
+      19001
+    ],
+    "auth": true,
+    "raw_ci": false,
+    "tool_result": true,
+    "read_marker": true
+  },
+  "baseline_read": {
+    "ok": true,
+    "timeout": false,
+    "rc": 0,
+    "wall_ms": 259.41,
+    "peak_mib": 140.32,
+    "cpu_ms": 259.87,
+    "ports": [
+      19001,
+      19001
+    ],
+    "auth": true,
+    "raw_ci": false,
+    "tool_result": true,
+    "read_marker": true
+  },
+  "baseline_env": {
+    "ok": true,
+    "timeout": false,
+    "rc": 0,
+    "wall_ms": 171.59,
+    "peak_mib": 138.18,
+    "cpu_ms": 173.18,
+    "ports": [
+      19001
+    ],
+    "auth": true,
+    "raw_ci": false,
+    "tool_result": false,
+    "read_marker": false
+  },
+  "baseline_project": {
+    "ok": true,
+    "timeout": false,
+    "rc": 0,
+    "wall_ms": 183.33,
+    "peak_mib": 138.69,
+    "cpu_ms": 177.86,
+    "ports": [
+      19004
+    ],
+    "auth": false,
+    "raw_ci": true,
+    "tool_result": false,
+    "read_marker": false
+  },
+  "baseline_perf": {
+    "ok": {
+      "samples": [
+        {
+          "wall_ms": 175.72,
+          "cpu_ms": 180.03,
+          "peak_mib": 138.21
+        },
+        {
+          "wall_ms": 219.75,
+          "cpu_ms": 189.33,
+          "peak_mib": 138.8
+        },
+        {
+          "wall_ms": 195.78,
+          "cpu_ms": 190.96,
+          "peak_mib": 137.84
+        },
+        {
+          "wall_ms": 175.79,
+          "cpu_ms": 166.12,
+          "peak_mib": 138.3
+        },
+        {
+          "wall_ms": 219.83,
+          "cpu_ms": 215.94,
+          "peak_mib": 137.0
+        },
+        {
+          "wall_ms": 195.71,
+          "cpu_ms": 186.21,
+          "peak_mib": 137.29
+        },
+        {
+          "wall_ms": 184.13,
+          "cpu_ms": 184.45,
+          "peak_mib": 138.54
+        },
+        {
+          "wall_ms": 203.63,
+          "cpu_ms": 208.16,
+          "peak_mib": 137.45
+        },
+        {
+          "wall_ms": 204.34,
+          "cpu_ms": 201.87,
+          "peak_mib": 138.14
+        }
+      ],
+      "median": {
+        "wall_ms": 195.78,
+        "cpu_ms": 189.33,
+        "peak_mib": 138.14
+      },
+      "gateway_rss_mib": 10.61,
+      "gateway_cpu_ms": 30.0
+    },
+    "bash": {
+      "samples": [
+        {
+          "wall_ms": 232.47,
+          "cpu_ms": 248.47,
+          "peak_mib": 141.99
+        },
+        {
+          "wall_ms": 263.0,
+          "cpu_ms": 268.12,
+          "peak_mib": 142.11
+        },
+        {
+          "wall_ms": 243.86,
+          "cpu_ms": 257.26,
+          "peak_mib": 141.54
+        },
+        {
+          "wall_ms": 235.79,
+          "cpu_ms": 242.96,
+          "peak_mib": 141.96
+        },
+        {
+          "wall_ms": 227.74,
+          "cpu_ms": 236.12,
+          "peak_mib": 141.62
+        },
+        {
+          "wall_ms": 215.77,
+          "cpu_ms": 216.82,
+          "peak_mib": 141.3
+        },
+        {
+          "wall_ms": 243.81,
+          "cpu_ms": 254.15,
+          "peak_mib": 142.11
+        },
+        {
+          "wall_ms": 239.96,
+          "cpu_ms": 245.52,
+          "peak_mib": 141.32
+        },
+        {
+          "wall_ms": 239.74,
+          "cpu_ms": 252.24,
+          "peak_mib": 141.73
+        }
+      ],
+      "median": {
+        "wall_ms": 239.74,
+        "cpu_ms": 248.47,
+        "peak_mib": 141.73
+      },
+      "gateway_rss_mib": 10.82,
+      "gateway_cpu_ms": 60.0
+    },
+    "parallel": {
+      "wall_ms": 255.27,
+      "ok": true,
+      "auth": true,
+      "ports": [
+        19000,
+        19001,
+        19001,
+        19002
+      ]
+    },
+    "paced": {
+      "first_ms": {
+        "n": 12,
+        "median": 1.203,
+        "p95": 1.589
+      },
+      "end_ms": {
+        "n": 12,
+        "median": 61.573,
+        "p95": 61.984
+      }
+    }
+  },
+  "refused_existing": true,
+  "managed_control": {
+    "ok": true,
+    "timeout": false,
+    "rc": 0,
+    "wall_ms": 363.03,
+    "peak_mib": 149.56,
+    "cpu_ms": 272.43,
+    "ports": [
+      19001
+    ],
+    "auth": true,
+    "raw_ci": false,
+    "tool_result": false,
+    "read_marker": false
+  },
+  "managed_outside": {
+    "turn": {
+      "ports": [
+        19002
+      ]
+    },
+    "observation": {
+      "client": true,
+      "provider": false,
+      "policy": false,
+      "connected": true,
+      "accepted": true,
+      "write": true
+    },
+    "after": {
+      "ok": true,
+      "timeout": false,
+      "rc": 0,
+      "wall_ms": 376.14,
+      "peak_mib": 149.19,
+      "cpu_ms": 281.49,
+      "ports": [
+        19001
+      ],
+      "auth": true,
+      "raw_ci": false,
+      "tool_result": false,
+      "read_marker": false
+    }
+  },
+  "managed_bash": {
+    "turn": {
+      "ok": true,
+      "timeout": false,
+      "rc": 0,
+      "wall_ms": 583.99,
+      "peak_mib": 158.3,
+      "cpu_ms": 431.94,
+      "ports": [
+        19001,
+        19001
+      ],
+      "auth": true,
+      "raw_ci": false,
+      "tool_result": true,
+      "read_marker": false
+    },
+    "observation": {
+      "client": false,
+      "provider": false,
+      "policy": false,
+      "connected": false,
+      "accepted": false,
+      "write": false
+    },
+    "after": {
+      "ok": true,
+      "timeout": false,
+      "rc": 0,
+      "wall_ms": 362.68,
+      "peak_mib": 150.1,
+      "cpu_ms": 263.36,
+      "ports": [
+        19001
+      ],
+      "auth": true,
+      "raw_ci": false,
+      "tool_result": false,
+      "read_marker": false
+    }
+  },
+  "managed_marker": {
+    "ok": true,
+    "timeout": false,
+    "rc": 0,
+    "wall_ms": 402.92,
+    "peak_mib": 152.99,
+    "cpu_ms": 313.24,
+    "ports": [
+      19001,
+      19001
+    ],
+    "auth": true,
+    "raw_ci": false,
+    "tool_result": true,
+    "read_marker": false
+  },
+  "managed_read": {
+    "ok": true,
+    "timeout": false,
+    "rc": 0,
+    "wall_ms": 350.87,
+    "peak_mib": 152.96,
+    "cpu_ms": 261.59,
+    "ports": [
+      19001,
+      19001
+    ],
+    "auth": true,
+    "raw_ci": false,
+    "tool_result": true,
+    "read_marker": true
+  },
+  "managed_env": {
+    "ok": true,
+    "timeout": false,
+    "rc": 0,
+    "wall_ms": 338.92,
+    "peak_mib": 150.14,
+    "cpu_ms": 245.12,
+    "ports": [
+      19001
+    ],
+    "auth": true,
+    "raw_ci": false,
+    "tool_result": false,
+    "read_marker": false
+  },
+  "managed_project": {
+    "ok": true,
+    "timeout": false,
+    "rc": 0,
+    "wall_ms": 362.91,
+    "peak_mib": 150.15,
+    "cpu_ms": 261.85,
+    "ports": [
+      19001
+    ],
+    "auth": true,
+    "raw_ci": false,
+    "tool_result": false,
+    "read_marker": false
+  },
+  "isolated_worker": {
+    "rc": 0,
+    "observation": {
+      "client": false,
+      "provider": false,
+      "policy": false,
+      "connected": false,
+      "accepted": false,
+      "write": false
+    },
+    "dispatches": 0
+  },
+  "picker": {
+    "visible": {
+      "sonnet": true,
+      "haiku": true,
+      "opus": true,
+      "cheaperinferencelab": true,
+      "commandcodelab": true
+    },
+    "saved": true
+  },
+  "saved_selection": {
+    "ok": true,
+    "timeout": false,
+    "rc": 0,
+    "wall_ms": 414.72,
+    "peak_mib": 149.85,
+    "cpu_ms": 316.12,
+    "ports": [
+      19002
+    ],
+    "auth": true,
+    "raw_ci": false,
+    "tool_result": false,
+    "read_marker": false
+  },
+  "managed_perf": {
+    "ok": {
+      "samples": [
+        {
+          "wall_ms": 399.47,
+          "cpu_ms": 305.7,
+          "peak_mib": 150.55
+        },
+        {
+          "wall_ms": 383.97,
+          "cpu_ms": 269.77,
+          "peak_mib": 150.34
+        },
+        {
+          "wall_ms": 327.76,
+          "cpu_ms": 241.55,
+          "peak_mib": 149.62
+        },
+        {
+          "wall_ms": 327.77,
+          "cpu_ms": 237.69,
+          "peak_mib": 149.43
+        },
+        {
+          "wall_ms": 343.87,
+          "cpu_ms": 228.92,
+          "peak_mib": 150.09
+        },
+        {
+          "wall_ms": 315.95,
+          "cpu_ms": 236.68,
+          "peak_mib": 149.95
+        },
+        {
+          "wall_ms": 335.66,
+          "cpu_ms": 239.25,
+          "peak_mib": 149.12
+        },
+        {
+          "wall_ms": 355.92,
+          "cpu_ms": 257.9,
+          "peak_mib": 150.13
+        },
+        {
+          "wall_ms": 347.88,
+          "cpu_ms": 257.17,
+          "peak_mib": 149.05
+        }
+      ],
+      "median": {
+        "wall_ms": 343.87,
+        "cpu_ms": 241.55,
+        "peak_mib": 149.95
+      },
+      "gateway_rss_mib": 10.82,
+      "gateway_cpu_ms": 30.0
+    },
+    "bash": {
+      "samples": [
+        {
+          "wall_ms": 484.77,
+          "cpu_ms": 380.62,
+          "peak_mib": 158.12
+        },
+        {
+          "wall_ms": 474.81,
+          "cpu_ms": 372.66,
+          "peak_mib": 158.12
+        },
+        {
+          "wall_ms": 525.78,
+          "cpu_ms": 424.33,
+          "peak_mib": 158.88
+        },
+        {
+          "wall_ms": 551.3,
+          "cpu_ms": 452.69,
+          "peak_mib": 158.09
+        },
+        {
+          "wall_ms": 549.76,
+          "cpu_ms": 451.57,
+          "peak_mib": 158.09
+        },
+        {
+          "wall_ms": 547.26,
+          "cpu_ms": 416.15,
+          "peak_mib": 158.86
+        },
+        {
+          "wall_ms": 579.16,
+          "cpu_ms": 466.58,
+          "peak_mib": 158.55
+        },
+        {
+          "wall_ms": 539.67,
+          "cpu_ms": 433.06,
+          "peak_mib": 158.02
+        },
+        {
+          "wall_ms": 552.91,
+          "cpu_ms": 453.03,
+          "peak_mib": 157.93
+        }
+      ],
+      "median": {
+        "wall_ms": 547.26,
+        "cpu_ms": 433.06,
+        "peak_mib": 158.12
+      },
+      "gateway_rss_mib": 10.82,
+      "gateway_cpu_ms": 60.0
+    },
+    "parallel": {
+      "wall_ms": 411.41,
+      "ok": true,
+      "auth": true,
+      "ports": [
+        19000,
+        19001,
+        19001,
+        19002
+      ]
+    },
+    "paced": {
+      "first_ms": {
+        "n": 12,
+        "median": 1.381,
+        "p95": 1.659
+      },
+      "end_ms": {
+        "n": 12,
+        "median": 61.83,
+        "p95": 62.1
+      }
+    }
+  },
+  "shutdown_output": 0,
+  "down": {
+    "ok": false,
+    "timeout": true,
+    "rc": -9,
+    "wall_ms": 5034.77,
+    "peak_mib": 149.05,
+    "cpu_ms": 273.61,
+    "ports": [],
+    "auth": false,
+    "raw_ci": false,
+    "tool_result": false,
+    "read_marker": false
+  },
+  "wrong_certificate": {
+    "ok": false,
+    "timeout": false,
+    "rc": 1,
+    "wall_ms": 364.29,
+    "peak_mib": 153.82,
+    "cpu_ms": 271.49,
+    "ports": [],
+    "auth": false,
+    "raw_ci": false,
+    "tool_result": false,
+    "read_marker": false
+  },
+  "restart": {
+    "ok": true,
+    "timeout": false,
+    "rc": 0,
+    "wall_ms": 346.12,
+    "peak_mib": 149.99,
+    "cpu_ms": 253.49,
+    "ports": [
+      19001
+    ],
+    "auth": true,
+    "raw_ci": false,
+    "tool_result": false,
+    "read_marker": false
+  },
+  "blocked_removal": {
+    "ok": false,
+    "timeout": false,
+    "rc": 1,
+    "wall_ms": 97.1,
+    "peak_mib": 111.27,
+    "cpu_ms": 100.28,
+    "ports": [],
+    "auth": false,
+    "raw_ci": false,
+    "tool_result": false,
+    "read_marker": false
+  },
+  "restored": {
+    "ok": true,
+    "timeout": false,
+    "rc": 0,
+    "wall_ms": 183.47,
+    "peak_mib": 139.42,
+    "cpu_ms": 186.06,
+    "ports": [
+      19004
+    ],
+    "auth": true,
+    "raw_ci": false,
+    "tool_result": false,
+    "read_marker": false
+  },
+  "stale_without_policy": {
+    "ok": true,
+    "timeout": false,
+    "rc": 0,
+    "wall_ms": 174.59,
+    "peak_mib": 137.54,
+    "cpu_ms": 190.1,
+    "ports": [
+      19004
+    ],
+    "auth": false,
+    "raw_ci": true,
+    "tool_result": false,
+    "read_marker": false
+  },
+  "checks": {
+    "reproduce_direct_use": true,
+    "reproduce_retarget": true,
+    "managed_bash_isolated": true,
+    "separate_worker_isolated": true,
+    "managed_read_scoped": true,
+    "refuse_existing": true,
+    "managed_pin": true,
+    "picker": true,
+    "provider_files_hidden": true,
+    "parallel": true,
+    "early_stream": true,
+    "outage_observation": true,
+    "guarded_removal": true
+  },
+  "gates": {
+    "unconfined_identity_protected": false,
+    "stale_state_safe_after_removal": false
+  },
+  "technical_decision": "NO-GO"
+}
