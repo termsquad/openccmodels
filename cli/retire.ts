@@ -21,7 +21,7 @@ export async function retire() {
     const before = await getSessionMessages(id, { includeSystemMessages: true })
     if (!before.length) throw Error('Unresolved session. Routing remains blocked.')
     if (
-      rec.NativeTurn &&
+      rec.Verified &&
       before.at(-1)?.type === 'assistant' &&
       (before.at(-1)?.message as any)?.model === exact
     )
@@ -39,16 +39,22 @@ export async function retire() {
     const result = spawnSync('claude', ['--resume', id, '--model', exact], { stdio: 'inherit' })
     const check = await control('revoke')
     const after = await getSessionMessages(id, { includeSystemMessages: true })
+    const appended = after
+      .slice(before.length)
+      .filter((r) => r.type === 'user' || r.type === 'assistant')
+    const last = appended.at(-1)
     if (
       result.status !== 0 ||
       !check.Sessions[id]?.NativeTurn ||
       !same(before, after.slice(0, before.length)) ||
-      !after
-        .slice(before.length)
-        .some((r) => r.type === 'assistant' && (r.message as any)?.model === exact)
+      !appended.some((r) => r.type === 'user') ||
+      last?.type !== 'assistant' ||
+      (last.message as any)?.model !== exact ||
+      (last.message as any)?.stop_reason !== 'end_turn'
     ) {
       throw Error('Session verification failed. Removal pending.')
     }
+    await control('verify', { Session: id })
   }
   for (const id of ids) {
     if (id in locked.Sessions) continue

@@ -38,8 +38,8 @@ cp "$lab/compiled" dist/gateway
 (cd gateway && gofmt -w *.go && go test ./... && go vet ./...)
 cp gateway/*.go export/gateway/
 # Build a disposable lab package. The default CLI and gateway both refuse activation.
-sed -i 's/export const lab = false/export const lab = true/' dist/runtime.js
-grep 'export const lab = true' dist/runtime.js
+sed -i 's/export const lab = false/export const lab = true/' dist/linux.js
+grep 'export const lab = true' dist/linux.js
 npm pack --silent
 mkdir -p "$lab/app/node_modules/openccmodels" "$lab/app/node_modules/.bin"
 cp -R node_modules/. "$lab/app/node_modules/"
@@ -52,8 +52,10 @@ ln -s "$lab/app/node_modules" "$lab/node_modules"
 sed -i 's/"x-untrusted":"drop-me"/"x-untrusted":"drop-me","x-claude-code-session-id":"bench"/' "$lab/measure.py"
 sed -i 's|identity/sample.txt|home/.local/share/openccmodels/sample.txt|g' "$lab/measure.py"
 sed -i -e 's|identity/client.key|home/.local/share/openccmodels/client.key|' -e "s|lab/'service.crt'|lab/'home/.local/share/openccmodels/service.crt'|" -e "s|lab/'client.crt'|lab/'home/.local/share/openccmodels/client.crt'|" "$lab/probe.py"
-sed -i 's/EVENTS.append(dict(slot=slot/EVENTS.append(dict(prompt="TURN_MARKER_" in last,prior="TURN_MARKER_0" in str(body),slot=slot/' "$lab/measure.py"
+sed -i 's/EVENTS.append(dict(slot=slot/EVENTS.append(dict(markers=[n for n in range(4) if "TURN_MARKER_"+str(n) in str(body)],prompt="TURN_MARKER_" in last,prior="TURN_MARKER_0" in str(body),slot=slot/' "$lab/measure.py"
 sed -i 's/IS_DEMO="1"/CLAUDE_CODE_ENABLE_PROMPT_SUGGESTION="0", CLAUDE_CODE_DISABLE_AUTO_TITLE="1", IS_DEMO="1"/' "$lab/measure.py"
+sed -i "s|str(LAB/'identity')|str(LAB/'home/.local/share/openccmodels')|" "$lab/measure.py"
+sed -i "s|json.dumps({'model':'occ/cc/shared'}))|json.dumps({'model':'occ/cc/shared','stream':True}),{'x-claude-code-session-id':'probe'})|" "$lab/probe.py"
 cat qa/interactive.py >> "$lab/measure.py"
 sed -n '/^sudo -n unshare/,$p' experiments/isolation/run.sh | sed '/mkdir -m755 \/etc\/claude-code/d; s|755 /etc/claude-code identity|755 identity|;s|PATH=/usr/local/bin:|PATH=/usr/local/bin:|' > "$lab/isolate"
 case "${1:-main}" in

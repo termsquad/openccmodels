@@ -12,12 +12,12 @@ import (
 	"net/http"
 	"os"
 	"strings"
-	"syscall"
+
 	"time"
 )
 
 func main() {
-	if !labBuild || os.Getuid() == 0 || len(os.Args) != 2 || os.Chdir(os.Args[1]) != nil {
+	if !labBuild || !platformReady() || len(os.Args) != 2 || os.Chdir(os.Args[1]) != nil {
 		os.Exit(1)
 	}
 	// The fixture package must be isolated even on accidental invocation.
@@ -25,16 +25,7 @@ func main() {
 	if err != nil || len(interfaces) != 1 || interfaces[0].Name != "lo" {
 		os.Exit(1)
 	}
-	if syscall.Setrlimit(syscall.RLIMIT_CORE, &syscall.Rlimit{}) != nil {
-		os.Exit(1)
-	}
-	if _, _, e := syscall.Syscall(syscall.SYS_PRCTL, syscall.PR_SET_DUMPABLE, 0, 0); e != 0 {
-		os.Exit(1)
-	}
-	lock, err := os.OpenFile("gateway.lock", os.O_CREATE|os.O_RDWR, 0600)
-	if err != nil || syscall.Flock(int(lock.Fd()), syscall.LOCK_EX|syscall.LOCK_NB) != nil {
-		os.Exit(1)
-	}
+	lock := protectProcess()
 	defer lock.Close()
 	g := newGateway(".")
 	g.origins = [3]string{"http://127.0.0.1:19000", "http://127.0.0.1:19001", "http://127.0.0.1:19002/provider"}
@@ -90,11 +81,11 @@ func (s *gateway) control(w http.ResponseWriter, r *http.Request) {
 	s.mu.Lock()
 	defer s.mu.Unlock()
 	i := a.Slot
-	if i < 0 || i > 2 {
+	if i < 0 || i > 2 || (labBuild && a.Keyring) {
 		reject(w, 400)
 		return
 	}
-	if s.Frozen && a.Op != "grant" && a.Op != "status" && a.Op != "freeze" && a.Op != "cancel" && a.Op != "revoke" && a.Op != "purge" {
+	if s.Frozen && a.Op != "grant" && a.Op != "status" && a.Op != "freeze" && a.Op != "cancel" && a.Op != "revoke" && a.Op != "purge" && a.Op != "verify" {
 		reject(w, 409)
 		return
 	}
@@ -112,13 +103,28 @@ func (s *gateway) control(w http.ResponseWriter, r *http.Request) {
 				reject(w, 409)
 				return
 			}
+			v.Verified = false
 			v.NativeTurn = false
 			s.Sessions[a.Session] = v
 			s.grant = a.Session
 		} else if a.Op == "freeze" || a.Op == "cancel" {
 			s.Frozen = a.Op == "freeze"
 		}
+	case "verify":
+		rec, ok := s.Sessions[a.Session]
+		if !s.Frozen || !ok || !rec.NativeTurn || s.active != 0 || s.grant != "" {
+			reject(w, 409)
+			return
+		}
+		rec.Verified = true
+		s.Sessions[a.Session] = rec
 	case "purge":
+		for _, rec := range s.Sessions {
+			if !rec.Verified {
+				reject(w, 409)
+				return
+			}
+		}
 		if !s.Frozen || s.active != 0 || s.grant != "" {
 			reject(w, 409)
 			return

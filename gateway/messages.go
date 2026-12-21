@@ -64,6 +64,9 @@ func (s *gateway) messages(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	migrating := s.Frozen && !count
+	if migrating {
+		s.grant = ""
+	}
 	s.active++
 	s.mu.Unlock()
 	defer func() { s.mu.Lock(); s.active--; s.mu.Unlock() }()
@@ -136,7 +139,7 @@ func (s *gateway) messages(w http.ResponseWriter, r *http.Request) {
 	if migrating && bytes.Contains(tail, []byte("\nevent: message_stop\n")) {
 		s.mu.Lock()
 		defer s.mu.Unlock()
-		if s.grant == session {
+		if s.Frozen {
 			v := s.Sessions[session]
 			v.NativeTurn = true
 			s.Sessions[session] = v

@@ -5,10 +5,10 @@ import (
 	"io"
 	"net/http"
 	"os"
-	"os/exec"
+
 	"path/filepath"
 	"regexp"
-	"strings"
+
 	"sync"
 	"time"
 )
@@ -20,6 +20,7 @@ var validSession = regexp.MustCompile("^[A-Za-z0-9-]{1,128}$")
 type provider struct {
 	Models   []string
 	Updated  time.Time
+	Attempt  time.Time
 	Keyring  bool
 	Stale    bool
 	Disabled bool
@@ -28,6 +29,7 @@ type record struct {
 	Model      string
 	Revision   uint64
 	NativeTurn bool
+	Verified   bool
 }
 type state struct {
 	Providers [3]provider
@@ -88,20 +90,6 @@ func (s *gateway) route(id string) (int, string) {
 	return -1, ""
 }
 
-// Never pass provider keys in process arguments or return them in management responses.
-func keyring(action string, i int, key string) (string, bool) {
-	args := []string{action}
-	if action == "store" {
-		args = append(args, "--label=OpenCCModels "+codes[i])
-	}
-	args = append(args, "application", "openccmodels", "provider", codes[i])
-	cmd := exec.Command("/usr/bin/secret-tool", args...)
-	if action == "store" {
-		cmd.Stdin = strings.NewReader(key)
-	}
-	b, err := cmd.Output()
-	return strings.TrimSuffix(string(b), "\n"), err == nil
-}
 func (s *gateway) credential(i int) string {
 	p := s.Providers[i]
 	if p.Disabled {
@@ -142,6 +130,9 @@ func (s *gateway) fetch(i int, manual bool) bool {
 	if !manual && time.Since(p.Updated) >= 0 && time.Since(p.Updated) < 24*time.Hour {
 		return true
 	}
+	if !manual && p.Stale && time.Since(p.Attempt) < 24*time.Hour {
+		return false
+	}
 	key := s.credential(i)
 	if key == "" {
 		return false
@@ -156,6 +147,7 @@ func (s *gateway) fetch(i int, manual bool) bool {
 	}
 	auth(req, i, key)
 	p.Stale = true
+	p.Attempt = time.Now()
 	client := s.client
 	client.Timeout = 8 * time.Second
 	res, err := client.Do(req)

@@ -12,22 +12,16 @@ import { createInterface } from 'node:readline/promises'
 import { stdin, stdout } from 'node:process'
 import { isDeepStrictEqual as same } from 'node:util'
 import { merge, restore, rows, type Settings, type Snapshot } from './config.js'
-import {
-  cli,
-  control,
-  dir,
-  ensure,
-  home,
-  json,
-  node,
-  provisionService,
-  run,
-  service,
-  settings,
-  systemctl,
-  write,
-} from './runtime.js'
+import { cli, control, dir, ensure, json, node, run, settings, write } from './runtime.js'
 
+import {
+  profile,
+  checkPlatform,
+  useKeyring,
+  service,
+  provisionService,
+  stopGateway,
+} from './platform.js'
 const meta = dir + '/install.json'
 const root = fileURLToPath(new URL('../', import.meta.url))
 const market = 'openccmodels-local'
@@ -76,48 +70,6 @@ function secret() {
   }
 }
 
-function profile(before: Settings) {
-  const identity = [dir, home + '/.local/share/keyrings', home + '/.config/systemd/user']
-  const locked = [...identity, home + '/.claude', home + '/.claude.json', '.claude']
-  const hook = (op: string) => [
-    { hooks: [{ type: 'command', command: node + ' ' + cli + ' ' + op }] },
-  ]
-  return {
-    env: {
-      ANTHROPIC_BASE_URL: 'https://127.0.0.1:19003',
-      NODE_EXTRA_CA_CERTS: dir + '/service.crt',
-      CLAUDE_CODE_CLIENT_CERT: dir + '/client.crt',
-      CLAUDE_CODE_CLIENT_KEY: dir + '/client.key',
-    },
-    permissions: {
-      ...before.permissions,
-      deny: [
-        ...(before.permissions?.deny ?? []),
-        ...identity.map((p) => 'Read(/' + p + '/**)'),
-        ...locked.map((p) => 'Edit(/' + p + '/**)'),
-        'Edit(**/.claude/**)',
-      ],
-    },
-    sandbox: {
-      enabled: true,
-      failIfUnavailable: true,
-      allowUnsandboxedCommands: false,
-      enableWeakerNetworkIsolation: false,
-      enableWeakerNestedSandbox: false,
-      allowNestedUserNamespaces: false,
-      autoAllowBashIfSandboxed: false,
-      filesystem: { denyRead: identity, denyWrite: locked },
-      network: {
-        allowedDomains: [],
-        allowAllUnixSockets: false,
-        allowLocalBinding: false,
-        strictAllowlist: true,
-      },
-    },
-    hooks: { SessionStart: hook('start'), PostModelSwitch: hook('selection') },
-  }
-}
-
 export function syncPicker(data: Snapshot) {
   const m = json(meta),
     current = json(settings)
@@ -155,26 +107,32 @@ function installPlugin() {
     plugins: [{ name: 'openccmodels', source: './plugin', description: 'Local providers' }],
   })
   run('claude', 'plugin', 'marketplace', 'add', base)
-  run('claude', 'plugin', 'install', 'openccmodels@' + market, '--scope', 'user')
+  try {
+    run('claude', 'plugin', 'install', 'openccmodels@' + market, '--scope', 'user')
+  } catch (e) {
+    run('claude', 'plugin', 'marketplace', 'remove', market)
+    throw e
+  }
 }
 function removePlugin() {
-  run('claude', 'plugin', 'uninstall', 'openccmodels@' + market, '--scope', 'user')
-  run('claude', 'plugin', 'marketplace', 'remove', market)
+  const m = existsSync(meta) ? json(meta) : {}
+  if (!m.pluginRemoved) {
+    run('claude', 'plugin', 'uninstall', 'openccmodels@' + market, '--scope', 'user')
+    m.pluginRemoved = true
+    if (existsSync(meta)) write(meta, m)
+  }
+  if (!m.marketRemoved) {
+    run('claude', 'plugin', 'marketplace', 'remove', market)
+    if (existsSync(meta)) write(meta, { ...m, marketRemoved: true })
+  }
 }
 
 export async function setup() {
   if (!run('claude', '--version').startsWith('2.1.354 '))
     throw Error('Unsupported Claude Code version.')
-  run('bwrap', '--version')
-  run('socat', '-V')
-  if (
-    existsSync('/etc/claude-code') ||
-    existsSync('.claude/settings.json') ||
-    existsSync('.claude/settings.local.json')
-  ) {
-    throw Error('Existing policy or project settings require review.')
-  }
-  if (!existsSync(meta)) {
+  checkPlatform()
+  const firstInstall = !existsSync(meta)
+  if (firstInstall) {
     const before = existsSync(settings) ? json(settings) : {}
     const own = profile(before)
     if (
@@ -189,6 +147,7 @@ export async function setup() {
     const statusConsent =
       !before.statusLine || (await ask('Replace your current status line? [y/N] ')) === 'y'
     mkdirSync(dir, { recursive: true, mode: 0o700 })
+    let pid = 0
     let plugin = false,
       serviceCreated = false
     try {
@@ -222,17 +181,23 @@ export async function setup() {
       const installed = merge(base, own)
       serviceCreated = provisionService()
       write(meta, {
-        before: base,
-        installed,
+        before: {
+          model: base.model,
+          permissions: base.permissions,
+          modelPicker: base.modelPicker,
+          statusLine: base.statusLine,
+          env: base.env ? {} : undefined,
+        },
+        installed: { ...own, modelPicker: base.modelPicker, statusLine: base.statusLine },
         statusConsent,
         service: serviceCreated,
         originalPluginKeys: ['enabledPlugins', 'extraKnownMarketplaces'].filter((k) => k in before),
       })
-      await ensure()
+      pid = (await ensure()).PID
       write(settings, installed)
       if (statusConsent) line(true)
     } catch (e) {
-      if (serviceCreated) run(systemctl, '--user', 'disable', '--now', 'openccmodels.service')
+      if (pid || serviceCreated) stopGateway(serviceCreated, pid)
       if (existsSync(service)) rmSync(service)
       if (plugin) removePlugin()
       write(settings, before)
@@ -243,7 +208,11 @@ export async function setup() {
   const state = await ensure()
   if (state.Frozen) throw Error('Removal pending. Run uninstall to continue or cancel.')
   const m = json(meta)
-  if (!m.statusConsent && (await ask('Replace your current status line? [y/N] ')) === 'y') {
+  if (
+    !firstInstall &&
+    !m.statusConsent &&
+    (await ask('Replace your current status line? [y/N] ')) === 'y'
+  ) {
     write(meta, { ...m, statusConsent: true })
     line(true)
   }
@@ -261,12 +230,7 @@ export async function setup() {
         ? 'CheaperInference may route internally for the same model.'
         : 'An eligible Provider API plan is required.',
     )
-    const Keyring = existsSync('/usr/bin/secret-tool') && !!process.env.DBUS_SESSION_BUS_ADDRESS
-    if (!Keyring) {
-      if (readFileSync('/proc/swaps', 'utf8').trim().split('\n').length > 1)
-        throw Error('Memory-only mode requires swap disabled in this build.')
-      console.log('Memory only. Enter credentials again after every gateway restart.')
-    }
+    const Keyring = useKeyring()
     const Key = secret()
     if (Key) syncPicker(await control('connect', { Slot: type === 'ci' ? 1 : 2, Key, Keyring }))
   }
@@ -277,20 +241,16 @@ export async function setup() {
 export async function finish(data: Snapshot) {
   const m = json(meta),
     current = json(settings)
-  if (current.model?.startsWith('occ/')) {
-    if (m.before.model) current.model = m.before.model
-    else delete current.model
-  }
-  const clean = restore(current, m.before, m.installed)
-  await control('purge')
-  if (m.service) {
-    run(systemctl, '--user', 'disable', '--now', 'openccmodels.service')
-    rmSync(service)
-    run(systemctl, '--user', 'daemon-reload')
-  } else process.kill(data.PID, 'SIGTERM')
-  write(settings, clean)
+  // Check for conflicts before changing either the plugin or the gateway.
+  restore(current, m.before, m.installed)
   removePlugin()
-  const restored = json(settings)
+  const restored = restore(json(settings), m.before, m.installed)
+  if (restored.model?.startsWith('occ/')) {
+    if (m.before.model) restored.model = m.before.model
+    else delete restored.model
+  }
+  await control('purge')
+  stopGateway(m.service, data.PID)
   for (const key of ['enabledPlugins', 'extraKnownMarketplaces']) {
     if (!m.originalPluginKeys.includes(key) && Object.keys(restored[key] ?? {}).length === 0)
       delete restored[key]

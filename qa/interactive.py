@@ -11,6 +11,7 @@ def catalog(self):
     self.end_headers()
     self.wfile.write(data)
 Mock.do_GET=catalog
+nonstream=[]
 streaming_post=Mock.do_POST
 def messages(self):
     # The native model validator also makes non-streaming requests.
@@ -25,6 +26,7 @@ def messages(self):
         finally:
             self.rfile=original
         return
+    nonstream.append(self.server.server_port)
     if self.server.slot!=0 or self.headers.get('x-api-key')!=AUTH[0]:
         self.send_error(403)
         return
@@ -106,6 +108,7 @@ if os.environ.get('CASE') == 'retirement':
     cwd=os.getcwd()
     os.chdir('project')
     try:
+        nonstream.clear()
         pid,fd=terminal.start(*unprivileged(USER),'/usr/bin/env','-i',*[k+'='+v for k,v in env.items()],
                               str(LAB/'openccmodels'),'uninstall')
         try:
@@ -115,7 +118,7 @@ if os.environ.get('CASE') == 'retirement':
             if 'Resume and type' not in screen:print('migration prompt absent',screen[-160:])
             assert 'Resume and type' in screen
             enter(fd,'yes',4)
-            pre=len(EVENTS)
+            pre=len(EVENTS)+len(nonstream)
             enter(fd,'TURN_MARKER_1',3)
             reply=enter(fd,'/exit',4)
 
@@ -127,10 +130,12 @@ if os.environ.get('CASE') == 'retirement':
         native=any(e['prior'] and e['prompt'] and e['port']==19000 for e in EVENTS)))
 
     assert all(RESULT['migration'].values())
+    assert all(RESULT['migration'].values())
     raise SystemExit(0)
 for name,model in zip(['native','ci','cc'],MODELS):
     save(name,run_case(model=model))
 EVENTS.clear()
+nonstream.clear()
 pid,fd=shell()
 try:
     wait_ready(fd)
@@ -143,7 +148,7 @@ try:
     menu=enter(fd,'/model',1.5).lower().replace(' ','')
 
     save('ui',dict(providers='CheaperInference' in screen,off=active,on=bool(json.loads(CONFIG.read_text()).get('statusLine')),
-                   picker=all(label in menu for label in ('cheaperinference','commandcode','sonnet')),dispatches=len(EVENTS)))
+                   picker=all(label in menu for label in ('cheaperinference','commandcode','sonnet')),dispatches=len(EVENTS)+len(nonstream)))
     os.write(fd,b'\x1b')
     terminal.read(fd,.6)
     turns=[]
@@ -161,7 +166,7 @@ try:
         EVENTS.clear()
         response=enter(fd,'TURN_MARKER_'+str(number),4)
         print('turn',number,'completed', 'MOCK_OK' in response)
-        turns.append(dict(ports=[e['port'] for e in EVENTS],prompt=[e['port'] for e in EVENTS if e['prompt']],
+        turns.append(dict(completed='MOCK_OK' in response,markers=[e['port'] for e in EVENTS if number in e['markers']],ports=[e['port'] for e in EVENTS],prompt=[e['port'] for e in EVENTS if e['prompt']],
               prior=any(e['prior'] for e in EVENTS),auth=all(e['correct'] for e in EVENTS)))
     save('switch',turns)
 finally:
@@ -178,6 +183,10 @@ def snapshot():
 def connect(port=19003,cert=True):
     if port==19003:return secure()
     return http.client.HTTPSConnection('127.0.0.1',port,context=tls_client(cert),timeout=10)
+with closing(secure()) as c:
+    c.request('POST','/control',json.dumps({'Op':'status'}))
+    res=c.getresponse()
+    save('control_denied',res.status>=400 and b'Sessions' not in res.read())
 pid=snapshot()['PID']
 idle=stats(pid)
 time.sleep(2)
@@ -192,7 +201,7 @@ with closing(secure()) as c:
     EVENTS.clear()
     save('redirect',dict(status=post(c,MODELS[2])[0],ports=[e['port'] for e in EVENTS]))
     MODE='cancel'
-    c.request('POST','/v1/messages',json.dumps({'model':MODELS[1]}),{'x-claude-code-session-id':'bench'})
+    c.request('POST','/v1/messages',json.dumps({'model':MODELS[1],'stream':True}),{'x-claude-code-session-id':'bench'})
     response=c.getresponse()
     response.read(1)
     response.close()
@@ -233,11 +242,34 @@ finally:
 
 os.kill(pid,signal.SIGTERM)
 time.sleep(.4)
+start_at=clock()
 EVENTS.clear()
 new=sp.run([*unprivileged(USER),str(LAB/'openccmodels'),'start'],env=env,capture_output=True,timeout=10)
 assert new.returncode==0
+save('start_ms',round((clock()-start_at)*1000,1))
 save('restart',dict(new_pid=snapshot()['PID']!=pid,available=snapshot()['Available']))
 with closing(secure()) as c:
     save('after_restart',dict(status=post(c,MODELS[1])[0],dispatches=len(EVENTS)))
 admin('uninstall',[('Continue removal','pending')])
 save('pending',dict(frozen=snapshot()['Frozen'],configuration=json.loads(CONFIG.read_text())['env']['ANTHROPIC_BASE_URL'].endswith(':19003')))
+
+r=RESULT
+checks={
+ 'setup':r['setup']['idempotent'] and r['setup']['rows']==2 and r['setup']['status'],
+ 'removal':all(r['clean_removal'][k] for k in ('ended','files_gone','preserved')) and not r['clean_removal']['extras'],
+ 'ui':all(r['ui'][k] for k in ('providers','picker','off','on')) and not r['ui']['dispatches'],
+ 'routes':all(r[k]['ok'] and r[k]['auth'] and r[k]['ports']==[19000+i] for i,k in enumerate(['native','ci','cc'])),
+ 'conversation':all(t['completed'] and t['prior'] and t['auth'] and set(t['markers'])=={dest}
+          for t,dest in zip(r['switch'],[19000,19001,19002,19000],strict=True)),
+ 'tools':r['tool']['command_completed'] and r['tool']['tool_result'] and not any(r['isolation'].values())
+      and r['read']['tool_result'] and not r['read']['read_marker'] and r['ordinary_read']['read_marker'],
+ 'credentials':r['secret_scan'] and r['control_denied'],
+ 'stream':r['stream']['status']==200 and r['stream']['end_ms']-r['stream']['first_ms']>30 and r['cancel'],
+ 'parallel':r['parallel']['ok'] and r['parallel']['auth'] and r['parallel']['ports']==[19000,19001,19001,19002],
+ 'no_redirect':r['redirect']==dict(status=502,ports=[19002]),
+ 'restart':r['restart']==dict(new_pid=True,available=[True,False,False]) and r['after_restart']==dict(status=403,dispatches=0),
+ 'pending':all(r['pending'].values()),
+}
+save('checks',checks)
+save('routing_gate',r['project_override']['routing_protected'] and r['project_override']['ports']==[19001])
+assert all(checks.values()),[k for k in checks if not checks[k]]

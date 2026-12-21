@@ -105,3 +105,32 @@ func TestBoundary(t *testing.T) {
 		t.Fatal("retirement")
 	}
 }
+
+func TestRemovalRequiresIndependentVerification(t *testing.T) {
+	g := newGateway(t.TempDir())
+	g.Frozen = true
+	g.Sessions["s"] = record{Model: "occ/ci/shared", NativeTurn: true}
+	call := func(op string) int {
+		req := httptest.NewRequest("POST", "/control", strings.NewReader(fmt.Sprintf(`{"Op":"%s","Session":"s"}`, op)))
+		w := httptest.NewRecorder()
+		g.control(w, req)
+		return w.Code
+	}
+	if call("purge") != 409 || call("verify") != 200 || call("purge") != 200 {
+		t.Fatal("unverified retirement")
+	}
+}
+func TestAutomaticRetryBackoff(t *testing.T) {
+	hits := 0
+	h := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) { hits++; w.WriteHeader(503) }))
+	defer h.Close()
+	g := newGateway(t.TempDir())
+	g.keys[1] = "fixture"
+	g.origins[1] = h.URL
+	if g.refresh(1, false) || g.refresh(1, false) || hits != 1 {
+		t.Fatal("automatic retry")
+	}
+	if g.refresh(1, true) || hits != 2 {
+		t.Fatal("manual refresh")
+	}
+}

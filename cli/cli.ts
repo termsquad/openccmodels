@@ -65,11 +65,11 @@ main().catch((e) => {
   // Do not surface arbitrary subprocess output, request contents or SDK errors.
   console.error(
     e instanceof Error &&
-      /^(Activation blocked|Use |Unsupported Claude|Existing |Removal pending|Memory-only|Configuration changed|Cannot start|Gateway unavailable|Request refused|Session |No consent|Unresolved)/.test(
+      /^(Activation blocked|Use |Unsupported platform|Unsupported Claude|Existing |Removal pending|Memory-only|Configuration changed|Cannot start|Gateway unavailable|Request refused|Session |No consent|Unresolved)/.test(
         e.message,
       )
       ? e.message.split('\n')[0]
-      : 'OpenCCModels could not finish ' + process.argv[2] + '. No automatic fallback.',
+      : 'OpenCCModels could not finish. No automatic fallback.',
   )
   process.exitCode = 1
 })

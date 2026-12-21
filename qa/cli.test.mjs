@@ -49,3 +49,15 @@ test('status line uses only measured context and cache reads', () => {
   assert.match(text, /CheaperInference.*shared.*40%.*80% cache/)
   assert.doesNotMatch(text, /TPS|\$/)
 })
+
+import { target, guard } from '../dist/platform.js'
+test('identify platform boundaries and reject activation outside the test guest', () => {
+  for (const [os, kernel, expected] of [
+    ['linux', '6.8', 'linux'],
+    ['darwin', '24', 'darwin'],
+    ['linux', '6.6-microsoft-standard-WSL2', 'wsl'],
+    ['win32', '10', 'win32'],
+  ])
+    assert.equal(target(os, kernel), expected)
+  assert.throws(guard)
+})
