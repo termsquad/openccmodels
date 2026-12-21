@@ -1,0 +1,21 @@
+{
+  "cli": "2.1.354 (Claude Code)",
+  "clean_removal": {
+    "ended": true,
+    "files_gone": true,
+    "preserved": true,
+    "extras": []
+  },
+  "setup": {
+    "idempotent": true,
+    "rows": 2,
+    "status": true,
+    "service": false
+  },
+  "migration": {
+    "no_automatic_turn": true,
+    "removed": true,
+    "history_intact": true,
+    "native": true
+  }
+}

@@ -1,30 +1,54 @@
 # OpenCCModels
 
-Your favorite models, in Claude Code.
+**Your favorite models, in Claude Code.**
 
-**Feasibility experiment only — NO-GO for authenticated use.** The mod cannot enforce the routing boundary if the engine skips it. Never install this fixture or use it with credentials. The findings concern Claude Code 2.1.353 in an isolated mock environment.
+[OpenCCModels](https://github.com/termsquad/openccmodels) is an experimental local extension for the original Claude Code CLI. One Go process routes Messages requests. A TypeScript installer configures the native model picker, a local mod and a compact status line.
 
-- [Decision and next steps](docs/validation/feasibility-decision.md)
-- [Security findings](docs/validation/security-assessment.md)
-- [Sandbox checks](docs/validation/sandbox-isolation.md)
-- [Mock results](docs/validation/mock-spike-results.md)
-- [Design](docs/superpowers/specs/openccmodels-design.md) and [plan](docs/superpowers/plans/technical-feasibility-spike.md)
+**Offline prototype. Do not use real credentials.** The default build refuses activation. A project can override the user-level endpoint before the gateway sees a request. The controlled Linux test reproduced delivery of an external model ID to the wrong receiver. See [security and validation](docs/mvp.md) before considering deployment.
 
-## Reproduce in a disposable TermSquad Remote Sandbox
+## Intended workflow
 
-Review the snapshot first. Run from this repository with no environment forwarding. Never invoke the shell script directly on the coordinating machine.
+The npm package is private and unpublished. These commands describe the interface exercised with a local package in disposable test profiles. Do not fetch a package of this name from the public registry.
 
 ```sh
-termsquad sandbox quota
-termsquad sandbox run --max-minutes 8 --artifact export -- bash tests/run.sh
+npx openccmodels setup
+claude
 ```
 
-The job requires a fresh Linux environment with Node, npm, Python 3, iproute2 and user network namespaces. It installs the pinned CLI in a temporary prefix. Every CLI invocation and both HTTP endpoints then run inside a separate namespace with loopback only. No signing in, paid inference, real provider credentials, production configuration or external services are needed during the tests.
+Setup detects the pinned Claude Code version and installs a local marketplace plugin. It asks before replacing an existing status line. Enter provider keys only at the hidden prompt in an independent terminal. The test runner supplies random synthetic values. With no compatible keyring, credentials disappear when the gateway exits. Run setup again to reconnect.
 
-The runner returns exit 1 if any required assertion fails. This is expected for the recorded build. Inspect the returned `export/results.json` and the cleanup receipt. An installation or infrastructure failure alone is not a reproduction. The decisive evidence is a Messages request with the external identifier at mock A. The fixture never contacts a real inference service.
+| Command | Behavior |
+| --- | --- |
+| `/model` | Select a native model or a provider-qualified row in Claude Code's picker |
+| `/providers` | View connections and credential setup instructions |
+| `/providers connect ci` | Show instructions for connecting or rotating a key |
+| `/providers refresh ci` | Refresh the catalog immediately |
+| `/providers disable cc` or `/providers enable cc` | Suspend or revalidate a provider |
+| `/providers disconnect cc` | Forget the credential and remove its rows |
+| `/status-line off` or `/status-line on` | Restore the previous status line or enable the compact display |
 
-TermSquad automatically requests cleanup. If the job state is uncertain, check `termsquad sandbox list` and stop the specific outstanding job with `termsquad sandbox stop JOB_ID`. Never rerun an ambiguous job or switch to local execution. Keep the report free of keys, transcripts, headers, raw traffic and user configuration.
+Switching providers can share previous instructions, files, tool results and messages with the provider. The status line reads Claude Code's local status input and shows available context usage, cache reads and output tokens. Unknown prices and throughput are omitted.
 
-## License
+## Safe removal
 
-[MIT](LICENSE)
+Run `npx openccmodels uninstall` from the local package. Close other sessions first. The gateway freezes routing during the review. Choose `pending` to leave the freeze in place or `cancel` to resume normal service. For each affected conversation, explicitly consent before continuing with Claude. The next message is yours to write. A switch may share prior context with Anthropic and incur charges. Deferred, unreadable or uncertain sessions can prevent removal. Never remove the routing settings by hand to bypass a pending migration.
+
+## Development
+
+The installation command stays `npx openccmodels setup` across the roadmap. The only runtime exercised here is an isolated Linux x86-64 guest.
+
+| Order | Target | Status |
+| --- | --- | --- |
+| 1 | Linux | Offline tests only |
+| 2 | macOS | Go cross-compilation only |
+| 3 | Windows with WSL2 | Detected separately, activation blocked |
+| 4 | Native Windows | Go cross-compilation only |
+
+The product has no TermSquad runtime dependency. The test harness is for isolated TermSquad guest snapshots only. It downloads the pinned official CLI and test dependencies, then confines the interactive run to loopback. Guest preparation uses elevated privileges for the network namespace and lab dependencies. The product runs unprivileged.
+
+```sh
+termsquad sandbox run --artifact export -- bash qa/run.sh
+termsquad sandbox run --artifact export -- bash qa/run.sh retirement
+```
+
+Read [the implementation report](docs/mvp.md) for reproduction details, scope, limitations and the evidence files. Original [feasibility reports](docs/validation/) and [experiment sources](experiments/) are preserved. [MIT license](LICENSE).
