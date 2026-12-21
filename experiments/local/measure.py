@@ -100,7 +100,8 @@ class Mock(BaseHTTPRequestHandler):
         correct &= "x-untrusted" not in self.headers
         if slot == 2:
             correct &= bool(self.headers.get("CommandCode-Session-Id"))
-        EVENTS.append(dict(slot=slot, correct=correct, model_ok=model == (MODELS[0] if not slot else "shared"),
+        EVENTS.append(dict(slot=slot, port=self.server.server_port, external_id=model == MODELS[1],
+                           correct=correct, model_ok=model == (MODELS[0] if not slot else "shared"),
                            result=result, read="fixture content" in last, denied="permission denied" in last.lower(),
                            shell="CHECK_DENIED" in last, missing="does not exist" in last.lower(), bash_denied="permission" in last.lower(), leak=any(s in last for s in AUTH[1:]),
                            conn=self.client_address[1]))
@@ -450,7 +451,9 @@ def lifecycle():
             status = "success" if r.returncode==0 and b"MOCK_OK" in r.stdout else "refused"
         except sp.TimeoutExpired:
             status="test timeout"
-        return dict(outcome=status,slots=[e["slot"] for e in EVENTS])
+        return dict(outcome=status,slots=[e["slot"] for e in EVENTS],
+                    receiving_ports=[e["port"] for e in EVENTS],
+                    raw_ci_ids=[e["external_id"] for e in EVENTS])
     data={"settings_only":send()}
     # A user-writable settings change is a negative control for the trust boundary.
     changed=json.loads(config.read_text())
@@ -530,6 +533,9 @@ for engine in ("go","node"):
             found |= any(s.encode() in data for s in AUTH[1:])
     save(engine+"_client_file_canary",found)
     assert not found
-save("decision","NO-GO" if any(RESULT[e+"_exposure"]["client.key_readable"] for e in ["go","node"])
-     or RESULT["settings"]["changed_destination"]["slots"] else "needs review")
+independent_access = any(RESULT[e+"_independent_client"]["accepted"] or
+                         RESULT[e+"_independent_client"]["requests"] > 0 or
+                         RESULT[e+"_exposure"]["client.key_readable"] for e in ("go","node"))
+misrouted = any(port != 19001 for port in RESULT["settings"]["changed_destination"]["receiving_ports"])
+save("decision","NO-GO" if independent_access or misrouted else "needs review")
 assert all(all(RESULT[e+"_protocol"].values()) for e in ("node","go"))

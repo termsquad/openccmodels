@@ -2,7 +2,7 @@
 
 **NO-GO for the requested product.** A loopback service can route the lab traffic cheaply. It can keep provider keys outside the tool account. Two independent processes with that account's permissions still demonstrated enough authority to use the gateway or change where Claude Code sent a saved selection. Subscription traffic would also require handling Claude credentials. Do not start the MVP, sign in, send paid requests or distribute this experiment.
 
-[Security evidence](security.md) · [Measurements and reproduction](benchmarks.md) · [Machine-readable results](results.json) · [Lab source](../../../experiments/local/)
+[Security evidence](security.md) · [Measurements and reproduction](benchmarks.md) · [First run](results.json) · [Replication](replication.json) · [Lab source](../../../experiments/local/)
 
 ## What changed since the previous decisions
 
