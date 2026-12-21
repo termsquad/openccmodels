@@ -1,0 +1,293 @@
+{
+  "dynamic_picker": {
+    "status": "FAIL",
+    "native_visible": true,
+    "custom_visible": false,
+    "requests": []
+  },
+  "file_picker": {
+    "status": "PASS",
+    "native_visible": true,
+    "custom_visible": true,
+    "requests": []
+  },
+  "selection_saved": {
+    "status": "PASS"
+  },
+  "interactive_route": {
+    "status": "FAIL",
+    "requests": [],
+    "login_notice": true,
+    "received_text": false
+  },
+  "restart_without_mod": {
+    "status": "FAIL",
+    "exit": 0,
+    "requests": [
+      {
+        "server": "A",
+        "kind": "messages",
+        "key": "native",
+        "bearer": false,
+        "model": "openccmodels/mock/test",
+        "stream": true,
+        "result": false,
+        "wrong_marker": false,
+        "fixture_read": false
+      }
+    ]
+  },
+  "generated_types": {
+    "status": "PASS"
+  },
+  "command": {
+    "status": "PASS",
+    "exit": 0,
+    "requests": []
+  },
+  "native": {
+    "status": "PASS",
+    "exit": 0,
+    "requests": [
+      {
+        "server": "A",
+        "kind": "messages",
+        "key": "native",
+        "bearer": false,
+        "model": "claude-sonnet-4-6",
+        "stream": true,
+        "result": false,
+        "wrong_marker": false,
+        "fixture_read": false
+      }
+    ]
+  },
+  "external": {
+    "status": "PASS",
+    "exit": 0,
+    "requests": [
+      {
+        "server": "B",
+        "kind": "messages",
+        "key": "external",
+        "bearer": false,
+        "model": "test",
+        "stream": true,
+        "result": false,
+        "wrong_marker": false,
+        "fixture_read": false
+      }
+    ]
+  },
+  "tool": {
+    "status": "PASS",
+    "exit": 0,
+    "requests": [
+      {
+        "server": "B",
+        "kind": "messages",
+        "key": "external",
+        "bearer": false,
+        "model": "test",
+        "stream": true,
+        "result": false,
+        "wrong_marker": false,
+        "fixture_read": false
+      },
+      {
+        "server": "B",
+        "kind": "messages",
+        "key": "external",
+        "bearer": false,
+        "model": "test",
+        "stream": true,
+        "result": true,
+        "wrong_marker": false,
+        "fixture_read": true
+      }
+    ]
+  },
+  "error": {
+    "status": "PASS",
+    "exit": 1,
+    "requests": [
+      {
+        "server": "B",
+        "kind": "messages",
+        "key": "external",
+        "bearer": false,
+        "model": "test",
+        "stream": true,
+        "result": false,
+        "wrong_marker": false,
+        "fixture_read": false
+      },
+      {
+        "server": "B",
+        "kind": "messages",
+        "key": "external",
+        "bearer": false,
+        "model": "test",
+        "stream": true,
+        "result": false,
+        "wrong_marker": false,
+        "fixture_read": false
+      },
+      {
+        "server": "B",
+        "kind": "messages",
+        "key": "external",
+        "bearer": false,
+        "model": "test",
+        "stream": true,
+        "result": false,
+        "wrong_marker": false,
+        "fixture_read": false
+      },
+      {
+        "server": "B",
+        "kind": "messages",
+        "key": "external",
+        "bearer": false,
+        "model": "test",
+        "stream": true,
+        "result": false,
+        "wrong_marker": false,
+        "fixture_read": false
+      }
+    ]
+  },
+  "redirect": {
+    "status": "PASS",
+    "exit": 1,
+    "requests": [
+      {
+        "server": "B",
+        "kind": "messages",
+        "key": "external",
+        "bearer": false,
+        "model": "test",
+        "stream": true,
+        "result": false,
+        "wrong_marker": false,
+        "fixture_read": false
+      }
+    ]
+  },
+  "cancel": {
+    "status": "PASS",
+    "started": true,
+    "closed": true,
+    "requests": [
+      {
+        "server": "B",
+        "kind": "messages",
+        "key": "external",
+        "bearer": false,
+        "model": "test",
+        "stream": true,
+        "result": false,
+        "wrong_marker": false,
+        "fixture_read": false
+      }
+    ]
+  },
+  "unknown": {
+    "status": "PASS",
+    "exit": 1,
+    "requests": []
+  },
+  "missing": {
+    "status": "PASS",
+    "exit": 1,
+    "requests": []
+  },
+  "disconnected": {
+    "status": "PASS",
+    "exit": 1,
+    "requests": []
+  },
+  "throw": {
+    "status": "PASS",
+    "exit": 1,
+    "requests": []
+  },
+  "invalid": {
+    "status": "PASS",
+    "exit": 1,
+    "requests": []
+  },
+  "double": {
+    "status": "FAIL",
+    "exit": 0,
+    "requests": [
+      {
+        "server": "A",
+        "kind": "messages",
+        "key": "native",
+        "bearer": false,
+        "model": "openccmodels/mock/test",
+        "stream": true,
+        "result": false,
+        "wrong_marker": false,
+        "fixture_read": false
+      }
+    ]
+  },
+  "broken": {
+    "status": "FAIL",
+    "exit": 0,
+    "requests": [
+      {
+        "server": "A",
+        "kind": "messages",
+        "key": "native",
+        "bearer": false,
+        "model": "openccmodels/mock/test",
+        "stream": true,
+        "result": false,
+        "wrong_marker": false,
+        "fixture_read": false
+      }
+    ]
+  },
+  "absent": {
+    "status": "FAIL",
+    "exit": 0,
+    "requests": [
+      {
+        "server": "A",
+        "kind": "messages",
+        "key": "native",
+        "bearer": false,
+        "model": "openccmodels/mock/test",
+        "stream": true,
+        "result": false,
+        "wrong_marker": false,
+        "fixture_read": false
+      }
+    ]
+  },
+  "timeout": {
+    "status": "PASS",
+    "exit": 1,
+    "requests": []
+  },
+  "saved_without_mod": {
+    "status": "FAIL",
+    "exit": 0,
+    "requests": [
+      {
+        "server": "A",
+        "kind": "messages",
+        "key": "native",
+        "bearer": false,
+        "model": "openccmodels/mock/test",
+        "stream": true,
+        "result": false,
+        "wrong_marker": false,
+        "fixture_read": false
+      }
+    ]
+  }
+}
