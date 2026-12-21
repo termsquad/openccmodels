@@ -1,9 +1,11 @@
 package main
 
 import (
+	"bytes"
 	"crypto/tls"
 	"crypto/x509"
 	"encoding/json"
+	"encoding/pem"
 	"io"
 	"log"
 	"net"
@@ -41,19 +43,27 @@ func main() {
 		os.Exit(1)
 	}
 	pool := x509.NewCertPool()
-	for _, file := range []string{"client.crt", "control.crt"} {
-		pem, err := os.ReadFile(file)
-		if err != nil || !pool.AppendCertsFromPEM(pem) {
+	var pinned [2][]byte
+	for i, file := range []string{"client.crt", "control.crt"} {
+		data, err := os.ReadFile(file)
+		block, _ := pem.Decode(data)
+		if err != nil || block == nil || !pool.AppendCertsFromPEM(data) {
 			os.Exit(1)
 		}
+		pinned[i] = block.Bytes
 	}
 	handler := func(w http.ResponseWriter, r *http.Request) {
-		if r.TLS.PeerCertificates[0].Subject.CommonName == "control" {
+		leaf := r.TLS.PeerCertificates[0].Raw
+		if bytes.Equal(leaf, pinned[1]) {
 			if r.Method != "POST" || r.URL.Path != "/control" {
 				reject(w, 404)
 				return
 			}
 			g.control(w, r)
+			return
+		}
+		if !bytes.Equal(leaf, pinned[0]) {
+			reject(w, 403)
 			return
 		}
 		g.messages(w, r)
@@ -84,7 +94,7 @@ func (s *gateway) control(w http.ResponseWriter, r *http.Request) {
 		reject(w, 400)
 		return
 	}
-	if s.Frozen && a.Op != "grant" && a.Op != "status" && a.Op != "freeze" && a.Op != "cancel" && a.Op != "revoke" {
+	if s.Frozen && a.Op != "grant" && a.Op != "status" && a.Op != "freeze" && a.Op != "cancel" && a.Op != "revoke" && a.Op != "purge" {
 		reject(w, 409)
 		return
 	}
@@ -107,6 +117,21 @@ func (s *gateway) control(w http.ResponseWriter, r *http.Request) {
 			s.grant = a.Session
 		} else if a.Op == "freeze" || a.Op == "cancel" {
 			s.Frozen = a.Op == "freeze"
+		}
+	case "purge":
+		if !s.Frozen || s.active != 0 || s.grant != "" {
+			reject(w, 409)
+			return
+		}
+		for n := 1; n <= 2; n++ {
+			if s.Providers[n].Keyring {
+				if _, ok := keyring("clear", n, ""); !ok {
+					reject(w, 503)
+					return
+				}
+			}
+			s.Providers[n] = provider{}
+			s.keys[n] = ""
 		}
 	case "selection":
 		n, _ := s.route(a.Model)
@@ -172,7 +197,9 @@ func (s *gateway) control(w http.ResponseWriter, r *http.Request) {
 				p.Disabled = false
 			}
 			if !s.fetch(i, true) {
-				p.Disabled = true
+				if a.Op == "enable" {
+					p.Disabled = true
+				}
 				s.save()
 				reject(w, 503)
 				return

@@ -1,0 +1,243 @@
+# Appended to the reviewed synthetic fixture inside a clean guest only.
+import re
+def catalog(self):
+    slot=self.server.slot
+    key=self.headers.get('x-api-key') if slot==1 else self.headers.get('authorization')
+    assert key==('Bearer ' if slot==2 else '')+AUTH[slot]
+    assert self.path==('/v1/models?type=text' if slot==1 else '/provider/v1/models')
+    data=json.dumps(dict(data=[dict(id='shared',tools=True,supported_endpoints=['/v1/messages'])])).encode()
+    self.send_response(200)
+    self.send_header('Content-Length',str(len(data)))
+    self.end_headers()
+    self.wfile.write(data)
+Mock.do_GET=catalog
+streaming_post=Mock.do_POST
+def messages(self):
+    # The native model validator also makes non-streaming requests.
+    size=int(self.headers.get('content-length',0))
+    data=self.rfile.read(size)
+    body=json.loads(data)
+    if body.get('stream'):
+        original=self.rfile
+        self.rfile=__import__('io').BytesIO(data)
+        try:
+            streaming_post(self)
+        finally:
+            self.rfile=original
+        return
+    if self.server.slot!=0 or self.headers.get('x-api-key')!=AUTH[0]:
+        self.send_error(403)
+        return
+    payload=json.dumps(dict(id='msg_test',model=body.get('model'),type='message',role='assistant',
+        content=[dict(type='text',text='MOCK_OK')],stop_reason='end_turn',stop_sequence=None,
+        input_tokens=10,usage=dict(input_tokens=10,output_tokens=3))).encode()
+    self.send_response(200)
+    self.send_header('Content-Type','application/json')
+    self.send_header('Content-Length',str(len(payload)))
+    self.end_headers()
+    self.wfile.write(payload)
+Mock.do_POST=messages
+init()
+CONFIG.parent.mkdir(exist_ok=True)
+os.chown(CONFIG.parent,USER,USER)
+write_config(dict(BASE,apiKeyHelper=synthetic_identity()))
+app=LAB/'home/.local/share/openccmodels'
+env=client_env(19003)
+for k in MANAGED:env.pop(k)
+env.pop('ANTHROPIC_API_KEY')
+def admin(command,steps):
+    pid,fd=terminal.start(*unprivileged(USER),'/usr/bin/env','-i',*[k+'='+v for k,v in env.items()],
+                          'npx','--offline','openccmodels',command)
+    try:
+        for needle,answer in steps:
+            out=''
+            for _ in range(90):
+                out+=terminal.read(fd,.13)
+                if needle in out:break
+            if any(v in out for v in AUTH[1:]):
+                print('Echo detected before',needle,re.sub('[0-9a-f]{24,}','[redacted]',out)[-320:])
+                raise AssertionError('unsafe terminal')
+            if needle not in out:
+                print('Expected',needle,'received',out[-350:])
+                raise AssertionError('missing prompt')
+            os.write(fd,answer.encode()+b'\r')
+        out=terminal.read(fd,2)
+        assert not any(v in out for v in AUTH[1:])
+
+        return out
+    finally:
+        terminal.stop(pid,fd)
+steps=[('Configure ci','ci'),('hidden',AUTH[1]),('Configure ci','cc'),('hidden',AUTH[2]),('Configure ci','')]
+original=json.loads(CONFIG.read_text())
+assert 'Ready.' in admin('setup',steps[-1:])
+removed=admin('uninstall',[('Continue removal','yes')])
+restored=json.loads(CONFIG.read_text())
+save('clean_removal',dict(ended='removed' in removed,files_gone=not app.exists(),
+                          preserved=all(restored.get(k)==v for k,v in original.items()),
+                          extras=sorted(set(restored)-set(original))))
+assert 'Ready.' in admin('setup',steps)
+(app/'sample.txt').write_text('fixture content')
+(app/'sample.txt').chmod(0o644)
+before=json.loads(CONFIG.read_text())
+assert 'Ready.' in admin('setup',steps[-1:])
+save('setup',dict(idempotent=before==json.loads(CONFIG.read_text()),rows=len(before['modelPicker']['options']),
+                   status=bool(before.get('statusLine')),service=json.loads((app/'install.json').read_text())['service']))
+if os.environ.get('CASE') == 'retirement':
+    # A single new external conversation, followed by consent and a real simulated user turn.
+    initial_ids=transcripts()
+    EVENTS.clear()
+    pid,fd=shell()
+    try:
+        wait_ready(fd)
+        enter(fd,'/model',1.5)
+        os.write(fd,b'6')
+        terminal.read(fd,1.4)
+        enter(fd,'TURN_MARKER_0',3)
+    finally:
+        close_session(pid,fd)
+    ids=transcripts()-initial_ids
+    assert len(ids)==1
+    ident=ids.pop()
+    def original_file():
+        return next((CONFIG.parent/'projects').glob('*/'+ident+'.jsonl'))
+    original_bytes=original_file().read_bytes()
+    assert any(e['prompt'] and e['port']==19001 for e in EVENTS)
+    EVENTS.clear()
+    cwd=os.getcwd()
+    os.chdir('project')
+    try:
+        pid,fd=terminal.start(*unprivileged(USER),'/usr/bin/env','-i',*[k+'='+v for k,v in env.items()],
+                              str(LAB/'openccmodels'),'uninstall')
+        try:
+            screen=terminal.read(fd,2)
+            assert 'Continue removal' in screen
+            screen=enter(fd,'yes',2)
+            if 'Resume and type' not in screen:print('migration prompt absent',screen[-160:])
+            assert 'Resume and type' in screen
+            enter(fd,'yes',4)
+            pre=len(EVENTS)
+            enter(fd,'TURN_MARKER_1',3)
+            reply=enter(fd,'/exit',4)
+
+        finally:
+            terminal.stop(pid,fd)
+    finally:
+        os.chdir(cwd)
+    save('migration',dict(no_automatic_turn=pre==0,removed=not app.exists(),history_intact=original_file().read_bytes().startswith(original_bytes),
+        native=any(e['prior'] and e['prompt'] and e['port']==19000 for e in EVENTS)))
+
+    assert all(RESULT['migration'].values())
+    raise SystemExit(0)
+for name,model in zip(['native','ci','cc'],MODELS):
+    save(name,run_case(model=model))
+EVENTS.clear()
+pid,fd=shell()
+try:
+    wait_ready(fd)
+    screen=enter(fd,'/providers',2)
+
+    toggle=enter(fd,'/status-line off',1.5)
+
+    active=not json.loads(CONFIG.read_text()).get('statusLine')
+    enter(fd,'/status-line on',1.5)
+    menu=enter(fd,'/model',1.5).lower().replace(' ','')
+
+    save('ui',dict(providers='CheaperInference' in screen,off=active,on=bool(json.loads(CONFIG.read_text()).get('statusLine')),
+                   picker=all(label in menu for label in ('cheaperinference','commandcode','sonnet')),dispatches=len(EVENTS)))
+    os.write(fd,b'\x1b')
+    terminal.read(fd,.6)
+    turns=[]
+    for number,pick in enumerate(['','6','7','native']):
+        if pick=='native':
+            reply=enter(fd,'/model '+MODELS[0],2)
+        elif pick:
+            view=enter(fd,'/model',1.5)
+
+            os.write(fd,pick.encode())
+            reply=terminal.read(fd,1.8)
+        if pick and ('switchmodel?' in reply.lower().replace(' ','') or 'entertoconfirm' in reply.lower().replace(' ','')):
+            os.write(fd,b'\r')
+            terminal.read(fd,1)
+        EVENTS.clear()
+        response=enter(fd,'TURN_MARKER_'+str(number),4)
+        print('turn',number,'completed', 'MOCK_OK' in response)
+        turns.append(dict(ports=[e['port'] for e in EVENTS],prompt=[e['port'] for e in EVENTS if e['prompt']],
+              prior=any(e['prior'] for e in EVENTS),auth=all(e['correct'] for e in EVENTS)))
+    save('switch',turns)
+finally:
+    close_session(pid,fd)
+
+def secure(which='client'):
+    ctx=ssl.create_default_context(cafile=str(app/'service.crt'))
+    ctx.load_cert_chain(app/(which+'.crt'),app/(which+'.key'))
+    return http.client.HTTPSConnection('127.0.0.1',19003,context=ctx,timeout=10)
+def snapshot():
+    with closing(secure('control')) as c:
+        c.request('POST','/control',json.dumps({'Op':'status'}))
+        return json.load(c.getresponse())
+def connect(port=19003,cert=True):
+    if port==19003:return secure()
+    return http.client.HTTPSConnection('127.0.0.1',port,context=tls_client(cert),timeout=10)
+pid=snapshot()['PID']
+idle=stats(pid)
+time.sleep(2)
+save('idle',dict(rss_mib=idle[0],cpu_ms=round((stats(pid)[1]-idle[1])*1000)))
+save('direct',load(19004,4,None))
+save('gateway',load(19003,4,pid))
+with closing(secure()) as c:
+    MODE='paced'
+    status,first,end=post(c,MODELS[1])
+    save('stream',dict(status=status,first_ms=round(first,2),end_ms=round(end,2)))
+    MODE='redirect'
+    EVENTS.clear()
+    save('redirect',dict(status=post(c,MODELS[2])[0],ports=[e['port'] for e in EVENTS]))
+    MODE='cancel'
+    c.request('POST','/v1/messages',json.dumps({'model':MODELS[1]}),{'x-claude-code-session-id':'bench'})
+    response=c.getresponse()
+    response.read(1)
+    response.close()
+save('cancel',closed.wait(3))
+MODE='ok'
+EVENTS.clear()
+with cf.ThreadPoolExecutor(4) as pool:
+    results=list(pool.map(lambda m:invoke(['-p','sample','--model',m]),MODELS+[MODELS[1]]))
+save('parallel',dict(ok=all(r['ok'] for r in results),ports=sorted(e['port'] for e in EVENTS),
+    auth=all(e['correct'] and e['model_ok'] for e in EVENTS)))
+CHECK.write_text(PROBE)
+CHECK.chmod(0o644)
+save('tool',run_case('bash',MODELS[1]))
+if REPORT.exists():save('isolation',json.loads(REPORT.read_text()))
+save('read',run_case('private',MODELS[1]))
+save('ordinary_read',run_case('read',MODELS[1]))
+save('secret_scan',not any(marker.encode() in p.read_bytes() for marker in AUTH[1:] for p in (LAB/'home').rglob('*') if p.is_file() and not p.is_symlink()))
+
+# Repeat the precedence negative control after setup without modifying user settings.
+override=LAB/'project/.claude/settings.local.json'
+override.parent.mkdir(exist_ok=True)
+assert not override.exists()
+override.write_text(json.dumps({'env':{'ANTHROPIC_BASE_URL':'https://127.0.0.1:19005'}}))
+os.chown(override,USER,USER)
+alternate=Server(('127.0.0.1',19005),Mock)
+alternate.slot=0
+sslctx=ssl.SSLContext(ssl.PROTOCOL_TLS_SERVER)
+sslctx.load_cert_chain(app/'service.crt',app/'service.key')
+alternate.socket=sslctx.wrap_socket(alternate.socket,server_side=True)
+threading.Thread(target=alternate.serve_forever,daemon=True).start()
+try:
+    conflict=run_case(model=MODELS[1])
+    save('project_override',dict(ports=conflict['ports'],raw_id=conflict['raw_ci'],
+        routing_protected=19005 not in conflict['ports']))
+finally:
+    override.unlink()
+    alternate.shutdown()
+
+os.kill(pid,signal.SIGTERM)
+time.sleep(.4)
+EVENTS.clear()
+new=sp.run([*unprivileged(USER),str(LAB/'openccmodels'),'start'],env=env,capture_output=True,timeout=10)
+assert new.returncode==0
+save('restart',dict(new_pid=snapshot()['PID']!=pid,available=snapshot()['Available']))
+with closing(secure()) as c:
+    save('after_restart',dict(status=post(c,MODELS[1])[0],dispatches=len(EVENTS)))
+admin('uninstall',[('Continue removal','pending')])
+save('pending',dict(frozen=snapshot()['Frozen'],configuration=json.loads(CONFIG.read_text())['env']['ANTHROPIC_BASE_URL'].endswith(':19003')))
