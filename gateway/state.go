@@ -1,0 +1,191 @@
+package main
+
+import (
+	"encoding/json"
+	"io"
+	"net/http"
+	"os"
+	"os/exec"
+	"path/filepath"
+	"regexp"
+	"strings"
+	"sync"
+	"time"
+)
+
+var codes = [3]string{"native", "ci", "cc"}
+var validID = regexp.MustCompile("^[a-zA-Z0-9][a-zA-Z0-9._:/-]{0,180}$")
+var validSession = regexp.MustCompile("^[A-Za-z0-9-]{1,128}$")
+
+type provider struct {
+	Models   []string
+	Updated  time.Time
+	Keyring  bool
+	Stale    bool
+	Disabled bool
+}
+type record struct {
+	Model      string
+	Revision   uint64
+	NativeTurn bool
+}
+type state struct {
+	Providers [3]provider
+	Sessions  map[string]record
+	Frozen    bool
+}
+type gateway struct {
+	state
+	mu      sync.Mutex
+	dir     string
+	origins [3]string
+	keys    [3]string
+	client  http.Client
+	grant   string
+	active  int
+}
+
+func newGateway(dir string) *gateway {
+	return &gateway{dir: dir, state: state{Sessions: map[string]record{}},
+		origins: [3]string{"https://api.anthropic.com", "https://api.cheaperinference.com", "https://api.commandcode.ai/provider"},
+		client: http.Client{Timeout: 10 * time.Minute, Transport: &http.Transport{MaxIdleConnsPerHost: 12, IdleConnTimeout: 60 * time.Second},
+			CheckRedirect: func(*http.Request, []*http.Request) error { return http.ErrUseLastResponse }}}
+}
+func (s *gateway) save() bool {
+	b, err := json.Marshal(s.state)
+	if err != nil {
+		return false
+	}
+	f, err := os.CreateTemp(s.dir, ".state-")
+	if err != nil {
+		return false
+	}
+	defer os.Remove(f.Name())
+	_, err = f.Write(b)
+	syncErr := f.Sync()
+	closeErr := f.Close()
+	if err != nil || syncErr != nil || closeErr != nil || os.Rename(f.Name(), filepath.Join(s.dir, "state.json")) != nil {
+		return false
+	}
+	d, err := os.Open(s.dir)
+	if err != nil {
+		return false
+	}
+	defer d.Close()
+	return d.Sync() == nil
+}
+func (s *gateway) route(id string) (int, string) {
+	if id == "claude-sonnet-4-6" || id == "claude-opus-4-6" || id == "claude-haiku-4-5-20251001" {
+		return 0, id
+	}
+	for i := 1; i <= 2; i++ {
+		for _, m := range s.Providers[i].Models {
+			if "occ/"+codes[i]+"/"+m == id {
+				return i, m
+			}
+		}
+	}
+	return -1, ""
+}
+
+// Never pass provider keys in process arguments or return them in management responses.
+func keyring(action string, i int, key string) (string, bool) {
+	args := []string{action}
+	if action == "store" {
+		args = append(args, "--label=OpenCCModels "+codes[i])
+	}
+	args = append(args, "application", "openccmodels", "provider", codes[i])
+	cmd := exec.Command("/usr/bin/secret-tool", args...)
+	if action == "store" {
+		cmd.Stdin = strings.NewReader(key)
+	}
+	b, err := cmd.Output()
+	return strings.TrimSuffix(string(b), "\n"), err == nil
+}
+func (s *gateway) credential(i int) string {
+	p := s.Providers[i]
+	if p.Disabled {
+		return ""
+	}
+	if p.Keyring {
+		v, ok := keyring("lookup", i, "")
+		if !ok {
+			return ""
+		}
+		return v
+	}
+	return s.keys[i]
+}
+func auth(req *http.Request, i int, key string) {
+	if i == 1 {
+		req.Header.Set("X-Api-Key", key)
+	} else {
+		req.Header.Set("Authorization", "Bearer "+key)
+	}
+}
+
+type catalog struct {
+	Data []struct {
+		ID        string
+		Endpoints []string `json:"supported_endpoints"`
+		Tools     bool
+	}
+}
+
+func (s *gateway) refresh(i int, manual bool) bool {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	return s.fetch(i, manual)
+}
+func (s *gateway) fetch(i int, manual bool) bool {
+	p := &s.Providers[i]
+	if !manual && time.Since(p.Updated) >= 0 && time.Since(p.Updated) < 24*time.Hour {
+		return true
+	}
+	key := s.credential(i)
+	if key == "" {
+		return false
+	}
+	path := "/v1/models"
+	if i == 1 {
+		path += "?type=text"
+	}
+	req, err := http.NewRequest("GET", s.origins[i]+path, nil)
+	if err != nil {
+		return false
+	}
+	auth(req, i, key)
+	p.Stale = true
+	client := s.client
+	client.Timeout = 8 * time.Second
+	res, err := client.Do(req)
+	if err != nil {
+		return false
+	}
+	defer res.Body.Close()
+	var c catalog
+	if res.StatusCode != 200 || json.NewDecoder(io.LimitReader(res.Body, 4<<20)).Decode(&c) != nil {
+		return false
+	}
+	rows := []string{}
+	seen := map[string]bool{}
+	for _, m := range c.Data {
+		if !m.Tools || !validID.MatchString(m.ID) || seen[m.ID] {
+			continue
+		}
+		for _, endpoint := range m.Endpoints {
+			if endpoint == "/v1/messages" {
+				rows = append(rows, m.ID)
+				seen[m.ID] = true
+				break
+			}
+		}
+	}
+	if len(rows) == 0 {
+		return false
+	}
+	p.Models = rows
+	p.Updated = time.Now()
+	p.Stale = false
+	return s.save()
+}

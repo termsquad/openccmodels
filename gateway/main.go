@@ -1,0 +1,202 @@
+package main
+
+import (
+	"crypto/tls"
+	"crypto/x509"
+	"encoding/json"
+	"io"
+	"log"
+	"net"
+	"net/http"
+	"os"
+	"strings"
+	"syscall"
+	"time"
+)
+
+func main() {
+	if !labBuild || os.Getuid() == 0 || len(os.Args) != 2 || os.Chdir(os.Args[1]) != nil {
+		os.Exit(1)
+	}
+	// The fixture package must be isolated even on accidental invocation.
+	interfaces, err := net.Interfaces()
+	if err != nil || len(interfaces) != 1 || interfaces[0].Name != "lo" {
+		os.Exit(1)
+	}
+	if syscall.Setrlimit(syscall.RLIMIT_CORE, &syscall.Rlimit{}) != nil {
+		os.Exit(1)
+	}
+	if _, _, e := syscall.Syscall(syscall.SYS_PRCTL, syscall.PR_SET_DUMPABLE, 0, 0); e != 0 {
+		os.Exit(1)
+	}
+	lock, err := os.OpenFile("gateway.lock", os.O_CREATE|os.O_RDWR, 0600)
+	if err != nil || syscall.Flock(int(lock.Fd()), syscall.LOCK_EX|syscall.LOCK_NB) != nil {
+		os.Exit(1)
+	}
+	defer lock.Close()
+	g := newGateway(".")
+	g.origins = [3]string{"http://127.0.0.1:19000", "http://127.0.0.1:19001", "http://127.0.0.1:19002/provider"}
+	raw, err := os.ReadFile("state.json")
+	if err != nil || json.Unmarshal(raw, &g.state) != nil || g.Sessions == nil {
+		os.Exit(1)
+	}
+	pool := x509.NewCertPool()
+	for _, file := range []string{"client.crt", "control.crt"} {
+		pem, err := os.ReadFile(file)
+		if err != nil || !pool.AppendCertsFromPEM(pem) {
+			os.Exit(1)
+		}
+	}
+	handler := func(w http.ResponseWriter, r *http.Request) {
+		if r.TLS.PeerCertificates[0].Subject.CommonName == "control" {
+			if r.Method != "POST" || r.URL.Path != "/control" {
+				reject(w, 404)
+				return
+			}
+			g.control(w, r)
+			return
+		}
+		g.messages(w, r)
+	}
+	server := http.Server{Addr: "127.0.0.1:19003", Handler: http.HandlerFunc(handler), ReadTimeout: 15 * time.Second, IdleTimeout: 60 * time.Second,
+		TLSConfig: &tls.Config{MinVersion: tls.VersionTLS13, ClientAuth: tls.RequireAndVerifyClientCert, ClientCAs: pool}, ErrorLog: log.New(io.Discard, "", 0)}
+	if server.ListenAndServeTLS("service.crt", "service.key") != nil {
+		os.Exit(1)
+	}
+}
+
+type action struct {
+	Op, Session, Model, Key string
+	Slot                    int
+	Keyring                 bool
+}
+
+func (s *gateway) control(w http.ResponseWriter, r *http.Request) {
+	var a action
+	if json.NewDecoder(http.MaxBytesReader(w, r.Body, 8192)).Decode(&a) != nil {
+		reject(w, 400)
+		return
+	}
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	i := a.Slot
+	if i < 0 || i > 2 {
+		reject(w, 400)
+		return
+	}
+	if s.Frozen && a.Op != "grant" && a.Op != "status" && a.Op != "freeze" && a.Op != "cancel" && a.Op != "revoke" {
+		reject(w, 409)
+		return
+	}
+	switch a.Op {
+	case "status":
+	case "freeze", "cancel", "grant", "revoke":
+		if s.active != 0 {
+			reject(w, 409)
+			return
+		}
+		s.grant = ""
+		if a.Op == "grant" {
+			v, ok := s.Sessions[a.Session]
+			if !s.Frozen || !ok || !validSession.MatchString(a.Session) {
+				reject(w, 409)
+				return
+			}
+			v.NativeTurn = false
+			s.Sessions[a.Session] = v
+			s.grant = a.Session
+		} else if a.Op == "freeze" || a.Op == "cancel" {
+			s.Frozen = a.Op == "freeze"
+		}
+	case "selection":
+		n, _ := s.route(a.Model)
+		if n <= 0 || !validSession.MatchString(a.Session) {
+			reject(w, 400)
+			return
+		}
+		s.Sessions[a.Session] = record{Model: a.Model, Revision: s.Sessions[a.Session].Revision + 1}
+	case "connect", "refresh", "disable", "disconnect", "enable":
+		if i == 0 {
+			reject(w, 400)
+			return
+		}
+		p := &s.Providers[i]
+		switch a.Op {
+		case "connect":
+			if a.Key == "" || strings.ContainsAny(a.Key, "\r\n") {
+				reject(w, 400)
+				return
+			}
+			original, old := *p, s.keys[i]
+			p.Disabled = false
+			p.Keyring = false
+			s.keys[i] = a.Key
+			if !s.fetch(i, true) {
+				*p = original
+				s.keys[i] = old
+				reject(w, 403)
+				return
+			}
+			if a.Keyring {
+				if _, ok := keyring("store", i, a.Key); !ok {
+					*p = original
+					s.keys[i] = old
+					s.save()
+					reject(w, 503)
+					return
+				}
+				p.Keyring = true
+				s.keys[i] = ""
+			} else if original.Keyring {
+				if _, ok := keyring("clear", i, ""); !ok {
+					*p = original
+					s.keys[i] = old
+					s.save()
+					reject(w, 503)
+					return
+				}
+			}
+		case "disable":
+			p.Disabled = true
+		case "disconnect":
+			if p.Keyring {
+				if _, ok := keyring("clear", i, ""); !ok {
+					reject(w, 503)
+					return
+				}
+			}
+			*p = provider{}
+			s.keys[i] = ""
+		case "enable", "refresh":
+			if a.Op == "enable" {
+				p.Disabled = false
+			}
+			if !s.fetch(i, true) {
+				p.Disabled = true
+				s.save()
+				reject(w, 503)
+				return
+			}
+		}
+	case "catalog":
+		for n := 1; n <= 2; n++ {
+			if s.credential(n) != "" {
+				s.fetch(n, false)
+			}
+		}
+	default:
+		reject(w, 400)
+		return
+	}
+	if a.Op != "status" && !s.save() {
+		s.Frozen = true
+		reject(w, 500)
+		return
+	}
+	available := [3]bool{true, s.credential(1) != "", s.credential(2) != ""}
+	json.NewEncoder(w).Encode(struct {
+		state
+		Available [3]bool
+		PID       int
+	}{s.state, available, os.Getpid()})
+}
