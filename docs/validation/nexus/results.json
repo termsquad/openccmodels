@@ -1,0 +1,175 @@
+{
+  "nexus": "06f363b3a8a2c6b697b38e352d9834a7a2d8ee53",
+  "claude": "2.1.354",
+  "picker_id": "glm-latest[1m]",
+  "menu": {
+    "native": true,
+    "external": true
+  },
+  "saved_external": true,
+  "gateway_key_native": {
+    "exit": 0,
+    "completed": true,
+    "requests": [
+      {
+        "destination": "gateway",
+        "messages": true,
+        "model": "claude-sonnet-4-6",
+        "native_key": true,
+        "synthetic_bearer": false,
+        "gateway_key": true,
+        "external_key": false
+      }
+    ]
+  },
+  "gateway_key_external": {
+    "exit": 0,
+    "completed": true,
+    "requests": [
+      {
+        "destination": "gateway",
+        "messages": true,
+        "model": "glm-latest",
+        "native_key": true,
+        "synthetic_bearer": false,
+        "gateway_key": true,
+        "external_key": false
+      }
+    ]
+  },
+  "cheaperinference_prefix": {
+    "exit": 0,
+    "completed": true,
+    "requests": [
+      {
+        "destination": "gateway",
+        "messages": true,
+        "model": "openccmodels/cheaperinference/shared",
+        "native_key": true,
+        "synthetic_bearer": false,
+        "gateway_key": true,
+        "external_key": false
+      }
+    ]
+  },
+  "commandcode_prefix": {
+    "exit": 0,
+    "completed": true,
+    "requests": [
+      {
+        "destination": "gateway",
+        "messages": true,
+        "model": "openccmodels/commandcode/shared",
+        "native_key": true,
+        "synthetic_bearer": false,
+        "gateway_key": true,
+        "external_key": false
+      }
+    ]
+  },
+  "gateway_bearer_native": {
+    "exit": 0,
+    "completed": true,
+    "requests": [
+      {
+        "destination": "gateway",
+        "messages": true,
+        "model": "claude-sonnet-4-6",
+        "native_key": false,
+        "synthetic_bearer": true,
+        "gateway_key": true,
+        "external_key": false
+      }
+    ]
+  },
+  "gateway_bearer_external": {
+    "exit": 0,
+    "completed": true,
+    "requests": [
+      {
+        "destination": "gateway",
+        "messages": true,
+        "model": "glm-latest",
+        "native_key": false,
+        "synthetic_bearer": true,
+        "gateway_key": true,
+        "external_key": false
+      }
+    ]
+  },
+  "picker_alone": {
+    "exit": 0,
+    "completed": true,
+    "requests": [
+      {
+        "destination": "native",
+        "messages": true,
+        "model": "glm-latest",
+        "native_key": true,
+        "synthetic_bearer": false,
+        "gateway_key": false,
+        "external_key": false
+      }
+    ]
+  },
+  "restricted_external": {
+    "exit": 0,
+    "completed": true,
+    "requests": [
+      {
+        "destination": "native",
+        "messages": true,
+        "model": "claude-opus-5-6",
+        "native_key": true,
+        "synthetic_bearer": false,
+        "gateway_key": false,
+        "external_key": false
+      }
+    ]
+  },
+  "restricted_native": {
+    "exit": 0,
+    "completed": true,
+    "requests": [
+      {
+        "destination": "native",
+        "messages": true,
+        "model": "claude-sonnet-4-6",
+        "native_key": true,
+        "synthetic_bearer": false,
+        "gateway_key": false,
+        "external_key": false
+      }
+    ]
+  },
+  "separate_external": {
+    "exit": 0,
+    "completed": true,
+    "requests": [
+      {
+        "destination": "provider",
+        "messages": true,
+        "model": "glm-latest",
+        "native_key": false,
+        "synthetic_bearer": false,
+        "gateway_key": false,
+        "external_key": true
+      }
+    ]
+  },
+  "separate_native": {
+    "exit": 0,
+    "completed": true,
+    "requests": [
+      {
+        "destination": "provider",
+        "messages": true,
+        "model": "claude-sonnet-4-6",
+        "native_key": false,
+        "synthetic_bearer": false,
+        "gateway_key": false,
+        "external_key": true
+      }
+    ]
+  }
+}

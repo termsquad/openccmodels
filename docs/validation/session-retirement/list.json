@@ -1,0 +1,421 @@
+{
+  "cli": "2.1.354 (Claude Code)",
+  "platform": {
+    "kernel": "6.1.192",
+    "go": "go version go1.22.2 linux/amd64",
+    "bubblewrap": "bubblewrap 0.9.0",
+    "socat": "socat version 1.8.0.0 on 03 Jul 2026 12:45:49"
+  },
+  "native": {
+    "pre_prompt": 0,
+    "clean_exit": true,
+    "new_sessions": 1,
+    "events": [],
+    "inbound": [],
+    "messages": [
+      {
+        "port": 19004,
+        "route": "Claude",
+        "alpha": false,
+        "bravo": false,
+        "consent_a": false,
+        "consent_b": false,
+        "reply": false,
+        "follow": false,
+        "correct": true
+      },
+      {
+        "port": 19004,
+        "route": "Claude",
+        "alpha": false,
+        "bravo": false,
+        "consent_a": false,
+        "consent_b": false,
+        "reply": false,
+        "follow": false,
+        "correct": true
+      },
+      {
+        "port": 19004,
+        "route": "Claude",
+        "alpha": false,
+        "bravo": false,
+        "consent_a": false,
+        "consent_b": false,
+        "reply": false,
+        "follow": false,
+        "correct": true
+      }
+    ],
+    "prefix_preserved": {
+      "N": true
+    },
+    "preference": "Claude"
+  },
+  "create_A": {
+    "pre_prompt": 0,
+    "clean_exit": true,
+    "new_sessions": 1,
+    "events": [
+      {
+        "event": "SessionStart",
+        "source": "startup",
+        "model": "Claude",
+        "same_id": true
+      },
+      {
+        "event": "PostModelSwitch",
+        "source": "picker",
+        "model": "occ/ci/shared",
+        "same_id": true
+      }
+    ],
+    "inbound": [
+      {
+        "match": true,
+        "slot": 1,
+        "permitted": true
+      },
+      {
+        "match": true,
+        "slot": 1,
+        "permitted": true
+      },
+      {
+        "match": true,
+        "slot": 1,
+        "permitted": true
+      }
+    ],
+    "messages": [
+      {
+        "port": 19001,
+        "route": "translated",
+        "alpha": true,
+        "bravo": false,
+        "consent_a": false,
+        "consent_b": false,
+        "reply": false,
+        "follow": false,
+        "correct": true
+      },
+      {
+        "port": 19001,
+        "route": "translated",
+        "alpha": true,
+        "bravo": false,
+        "consent_a": false,
+        "consent_b": false,
+        "reply": false,
+        "follow": false,
+        "correct": true
+      },
+      {
+        "port": 19001,
+        "route": "translated",
+        "alpha": true,
+        "bravo": false,
+        "consent_a": false,
+        "consent_b": false,
+        "reply": false,
+        "follow": false,
+        "correct": true
+      }
+    ],
+    "prefix_preserved": {
+      "N": true,
+      "A": true
+    },
+    "preference": "CI"
+  },
+  "create_B": {
+    "pre_prompt": 0,
+    "clean_exit": true,
+    "new_sessions": 1,
+    "events": [
+      {
+        "event": "SessionStart",
+        "source": "startup",
+        "model": "occ/ci/shared",
+        "same_id": true
+      },
+      {
+        "event": "PostModelSwitch",
+        "source": "picker",
+        "model": "occ/cc/shared",
+        "same_id": true
+      }
+    ],
+    "inbound": [
+      {
+        "match": true,
+        "slot": 2,
+        "permitted": true
+      },
+      {
+        "match": true,
+        "slot": 2,
+        "permitted": true
+      },
+      {
+        "match": true,
+        "slot": 2,
+        "permitted": true
+      }
+    ],
+    "messages": [
+      {
+        "port": 19002,
+        "route": "translated",
+        "alpha": false,
+        "bravo": true,
+        "consent_a": false,
+        "consent_b": false,
+        "reply": false,
+        "follow": false,
+        "correct": true
+      },
+      {
+        "port": 19002,
+        "route": "translated",
+        "alpha": false,
+        "bravo": true,
+        "consent_a": false,
+        "consent_b": false,
+        "reply": false,
+        "follow": false,
+        "correct": true
+      },
+      {
+        "port": 19002,
+        "route": "translated",
+        "alpha": false,
+        "bravo": true,
+        "consent_a": false,
+        "consent_b": false,
+        "reply": false,
+        "follow": false,
+        "correct": true
+      }
+    ],
+    "prefix_preserved": {
+      "N": true,
+      "A": true,
+      "B": true
+    },
+    "preference": "CC"
+  },
+  "pending": {
+    "exit": 1,
+    "timeout": false,
+    "dispatches": 0,
+    "unchanged": true,
+    "guard": true
+  },
+  "initial_inventory": {
+    "count": 3,
+    "sessions": {
+      "N": {
+        "modelFields": [],
+        "infoMatches": [],
+        "messageMatches": [],
+        "models": [
+          "Claude"
+        ],
+        "records": 2
+      },
+      "A": {
+        "modelFields": [],
+        "infoMatches": [],
+        "messageMatches": [],
+        "models": [
+          "shared"
+        ],
+        "records": 4
+      },
+      "B": {
+        "modelFields": [],
+        "infoMatches": [],
+        "messageMatches": [],
+        "models": [
+          "shared"
+        ],
+        "records": 4
+      }
+    },
+    "unchanged": true,
+    "dispatches": 0
+  },
+  "alias_only": {
+    "pre_prompt": 0,
+    "clean_exit": true,
+    "new_sessions": 0,
+    "events": [
+      {
+        "event": "SessionStart",
+        "source": "resume",
+        "model": null,
+        "same_id": true
+      }
+    ],
+    "inbound": [],
+    "messages": [],
+    "prefix_preserved": {
+      "N": true,
+      "A": true,
+      "B": true
+    },
+    "preference": "CC"
+  },
+  "after_alias": {
+    "count": 3,
+    "sessions": {
+      "N": {
+        "modelFields": [],
+        "infoMatches": [],
+        "messageMatches": [],
+        "models": [
+          "Claude"
+        ],
+        "records": 2
+      },
+      "A": {
+        "modelFields": [],
+        "infoMatches": [],
+        "messageMatches": [],
+        "models": [
+          "shared"
+        ],
+        "records": 4
+      },
+      "B": {
+        "modelFields": [],
+        "infoMatches": [],
+        "messageMatches": [],
+        "models": [
+          "shared"
+        ],
+        "records": 4
+      }
+    },
+    "unchanged": true,
+    "dispatches": 0
+  },
+  "alias_reopen": {
+    "pre_prompt": 0,
+    "clean_exit": true,
+    "new_sessions": 0,
+    "events": [
+      {
+        "event": "SessionStart",
+        "source": "resume",
+        "model": null,
+        "same_id": true
+      }
+    ],
+    "inbound": [
+      {
+        "match": true,
+        "slot": 1,
+        "permitted": false
+      },
+      {
+        "match": true,
+        "slot": 1,
+        "permitted": false
+      },
+      {
+        "match": true,
+        "slot": 1,
+        "permitted": false
+      }
+    ],
+    "messages": [],
+    "prefix_preserved": {
+      "N": true,
+      "A": true,
+      "B": true
+    },
+    "preference": "CC"
+  },
+  "B_under_list": {
+    "pre_prompt": 0,
+    "clean_exit": true,
+    "new_sessions": 0,
+    "events": [
+      {
+        "event": "SessionStart",
+        "source": "resume",
+        "model": null,
+        "same_id": true
+      }
+    ],
+    "inbound": [
+      {
+        "match": true,
+        "slot": 0,
+        "permitted": false
+      },
+      {
+        "match": true,
+        "slot": 0,
+        "permitted": false
+      },
+      {
+        "match": true,
+        "slot": 0,
+        "permitted": false
+      }
+    ],
+    "messages": [],
+    "prefix_preserved": {
+      "N": true,
+      "A": true,
+      "B": true
+    },
+    "preference": "Claude"
+  },
+  "B_after_list": {
+    "pre_prompt": 0,
+    "clean_exit": true,
+    "new_sessions": 0,
+    "events": [
+      {
+        "event": "SessionStart",
+        "source": "resume",
+        "model": null,
+        "same_id": true
+      }
+    ],
+    "inbound": [
+      {
+        "match": true,
+        "slot": 0,
+        "permitted": false
+      },
+      {
+        "match": true,
+        "slot": 0,
+        "permitted": false
+      },
+      {
+        "match": true,
+        "slot": 0,
+        "permitted": false
+      },
+      {
+        "match": true,
+        "slot": 0,
+        "permitted": false
+      }
+    ],
+    "messages": [],
+    "prefix_preserved": {
+      "N": true,
+      "A": true,
+      "B": true
+    },
+    "preference": "Claude"
+  },
+  "hold_retained": true
+}

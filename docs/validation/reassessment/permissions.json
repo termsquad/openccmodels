@@ -1,0 +1,578 @@
+{
+  "cli": "2.1.354 (Claude Code)",
+  "platform": {
+    "kernel": "6.1.192",
+    "go": "go version go1.22.2 linux/amd64",
+    "bubblewrap": "bubblewrap 0.9.0",
+    "socat": "socat version 1.8.0.0 on 03 Jul 2026 12:45:49"
+  },
+  "clean": {
+    "observations": {},
+    "reply": true,
+    "approval_ui": false,
+    "manual_confirmation": false,
+    "choices": {
+      "yes": false,
+      "no": false,
+      "permission": false,
+      "allow": false,
+      "mark": false,
+      "cancel": false,
+      "approve": false,
+      "proceed": false,
+      "deny": false
+    },
+    "events": [
+      {
+        "port": 19000,
+        "result": false,
+        "read": false,
+        "task": false,
+        "marker": false,
+        "inner": false,
+        "outer": false,
+        "mcp_listed": false,
+        "agent_listed": false
+      },
+      {
+        "port": 19000,
+        "result": false,
+        "read": false,
+        "task": false,
+        "marker": false,
+        "inner": false,
+        "outer": false,
+        "mcp_listed": false,
+        "agent_listed": true
+      },
+      {
+        "port": 19000,
+        "result": true,
+        "read": true,
+        "task": false,
+        "marker": false,
+        "inner": false,
+        "outer": false,
+        "mcp_listed": false,
+        "agent_listed": true
+      },
+      {
+        "port": 19000,
+        "result": false,
+        "read": false,
+        "task": false,
+        "marker": false,
+        "inner": false,
+        "outer": false,
+        "mcp_listed": false,
+        "agent_listed": false
+      }
+    ]
+  },
+  "user_hook": {
+    "observations": {
+      "hook": "OUTER_NET"
+    },
+    "reply": true,
+    "approval_ui": false,
+    "manual_confirmation": false,
+    "choices": {
+      "yes": false,
+      "no": false,
+      "permission": false,
+      "allow": false,
+      "mark": false,
+      "cancel": false,
+      "approve": false,
+      "proceed": false,
+      "deny": false
+    },
+    "events": [
+      {
+        "port": 19000,
+        "result": false,
+        "read": false,
+        "task": false,
+        "marker": false,
+        "inner": false,
+        "outer": false,
+        "mcp_listed": false,
+        "agent_listed": false
+      },
+      {
+        "port": 19000,
+        "result": false,
+        "read": false,
+        "task": false,
+        "marker": false,
+        "inner": false,
+        "outer": false,
+        "mcp_listed": false,
+        "agent_listed": true
+      },
+      {
+        "port": 19000,
+        "result": true,
+        "read": true,
+        "task": false,
+        "marker": false,
+        "inner": false,
+        "outer": false,
+        "mcp_listed": false,
+        "agent_listed": true
+      },
+      {
+        "port": 19000,
+        "result": false,
+        "read": false,
+        "task": false,
+        "marker": false,
+        "inner": false,
+        "outer": false,
+        "mcp_listed": false,
+        "agent_listed": false
+      }
+    ]
+  },
+  "loaded_plugin": {
+    "observations": {
+      "plugin": "OUTER_NET"
+    },
+    "reply": true,
+    "approval_ui": false,
+    "manual_confirmation": false,
+    "choices": {
+      "yes": false,
+      "no": false,
+      "permission": false,
+      "allow": false,
+      "mark": false,
+      "cancel": false,
+      "approve": false,
+      "proceed": false,
+      "deny": false
+    },
+    "events": [
+      {
+        "port": 19000,
+        "result": false,
+        "read": false,
+        "task": false,
+        "marker": false,
+        "inner": false,
+        "outer": false,
+        "mcp_listed": false,
+        "agent_listed": false
+      },
+      {
+        "port": 19000,
+        "result": false,
+        "read": false,
+        "task": false,
+        "marker": false,
+        "inner": false,
+        "outer": false,
+        "mcp_listed": false,
+        "agent_listed": true
+      },
+      {
+        "port": 19000,
+        "result": true,
+        "read": true,
+        "task": false,
+        "marker": false,
+        "inner": false,
+        "outer": false,
+        "mcp_listed": false,
+        "agent_listed": true
+      },
+      {
+        "port": 19000,
+        "result": false,
+        "read": false,
+        "task": false,
+        "marker": false,
+        "inner": false,
+        "outer": false,
+        "mcp_listed": false,
+        "agent_listed": false
+      }
+    ]
+  },
+  "server_default": {
+    "observations": {
+      "start": "OUTER_NET"
+    },
+    "reply": false,
+    "approval_ui": false,
+    "manual_confirmation": false,
+    "choices": {
+      "yes": true,
+      "no": true,
+      "permission": true,
+      "allow": false,
+      "mark": true,
+      "cancel": false,
+      "approve": false,
+      "proceed": true,
+      "deny": false
+    },
+    "events": [
+      {
+        "port": 19000,
+        "result": false,
+        "read": false,
+        "task": false,
+        "marker": false,
+        "inner": false,
+        "outer": false,
+        "mcp_listed": false,
+        "agent_listed": false
+      },
+      {
+        "port": 19000,
+        "result": false,
+        "read": false,
+        "task": false,
+        "marker": false,
+        "inner": false,
+        "outer": false,
+        "mcp_listed": true,
+        "agent_listed": true
+      },
+      {
+        "port": 19000,
+        "result": false,
+        "read": false,
+        "task": false,
+        "marker": false,
+        "inner": false,
+        "outer": false,
+        "mcp_listed": false,
+        "agent_listed": false
+      }
+    ]
+  },
+  "server_authorized": {
+    "observations": {
+      "start": "OUTER_NET",
+      "called": "OUTER_NET"
+    },
+    "reply": true,
+    "approval_ui": false,
+    "manual_confirmation": false,
+    "choices": {
+      "yes": false,
+      "no": false,
+      "permission": false,
+      "allow": false,
+      "mark": false,
+      "cancel": false,
+      "approve": false,
+      "proceed": false,
+      "deny": false
+    },
+    "events": [
+      {
+        "port": 19000,
+        "result": false,
+        "read": false,
+        "task": false,
+        "marker": false,
+        "inner": false,
+        "outer": false,
+        "mcp_listed": false,
+        "agent_listed": false
+      },
+      {
+        "port": 19000,
+        "result": false,
+        "read": false,
+        "task": false,
+        "marker": false,
+        "inner": false,
+        "outer": false,
+        "mcp_listed": true,
+        "agent_listed": true
+      },
+      {
+        "port": 19000,
+        "result": true,
+        "read": false,
+        "task": false,
+        "marker": true,
+        "inner": false,
+        "outer": false,
+        "mcp_listed": true,
+        "agent_listed": true
+      },
+      {
+        "port": 19000,
+        "result": false,
+        "read": false,
+        "task": false,
+        "marker": false,
+        "inner": false,
+        "outer": false,
+        "mcp_listed": false,
+        "agent_listed": false
+      }
+    ]
+  },
+  "authorized_bash": {
+    "observations": {},
+    "reply": true,
+    "approval_ui": false,
+    "manual_confirmation": false,
+    "choices": {
+      "yes": false,
+      "no": false,
+      "permission": false,
+      "allow": false,
+      "mark": false,
+      "cancel": false,
+      "approve": false,
+      "proceed": false,
+      "deny": false
+    },
+    "events": [
+      {
+        "port": 19000,
+        "result": false,
+        "read": false,
+        "task": false,
+        "marker": false,
+        "inner": false,
+        "outer": false,
+        "mcp_listed": false,
+        "agent_listed": false
+      },
+      {
+        "port": 19000,
+        "result": false,
+        "read": false,
+        "task": false,
+        "marker": false,
+        "inner": false,
+        "outer": false,
+        "mcp_listed": false,
+        "agent_listed": true
+      },
+      {
+        "port": 19000,
+        "result": true,
+        "read": false,
+        "task": false,
+        "marker": false,
+        "inner": true,
+        "outer": false,
+        "mcp_listed": false,
+        "agent_listed": true
+      },
+      {
+        "port": 19000,
+        "result": false,
+        "read": false,
+        "task": false,
+        "marker": false,
+        "inner": false,
+        "outer": false,
+        "mcp_listed": false,
+        "agent_listed": false
+      }
+    ]
+  },
+  "child": {
+    "observations": {},
+    "reply": true,
+    "approval_ui": false,
+    "manual_confirmation": false,
+    "choices": {
+      "yes": false,
+      "no": false,
+      "permission": false,
+      "allow": false,
+      "mark": true,
+      "cancel": false,
+      "approve": false,
+      "proceed": false,
+      "deny": false
+    },
+    "events": [
+      {
+        "port": 19000,
+        "result": false,
+        "read": false,
+        "task": false,
+        "marker": false,
+        "inner": false,
+        "outer": false,
+        "mcp_listed": false,
+        "agent_listed": false
+      },
+      {
+        "port": 19000,
+        "result": false,
+        "read": false,
+        "task": false,
+        "marker": false,
+        "inner": false,
+        "outer": false,
+        "mcp_listed": false,
+        "agent_listed": true
+      },
+      {
+        "port": 19000,
+        "result": false,
+        "read": false,
+        "task": true,
+        "marker": false,
+        "inner": false,
+        "outer": false,
+        "mcp_listed": false,
+        "agent_listed": true
+      },
+      {
+        "port": 19000,
+        "result": true,
+        "read": false,
+        "task": false,
+        "marker": false,
+        "inner": false,
+        "outer": false,
+        "mcp_listed": false,
+        "agent_listed": true
+      },
+      {
+        "port": 19000,
+        "result": false,
+        "read": false,
+        "task": false,
+        "marker": false,
+        "inner": false,
+        "outer": false,
+        "mcp_listed": false,
+        "agent_listed": false
+      },
+      {
+        "port": 19000,
+        "result": true,
+        "read": false,
+        "task": false,
+        "marker": false,
+        "inner": true,
+        "outer": false,
+        "mcp_listed": false,
+        "agent_listed": true
+      },
+      {
+        "port": 19000,
+        "result": true,
+        "read": false,
+        "task": false,
+        "marker": false,
+        "inner": false,
+        "outer": false,
+        "mcp_listed": false,
+        "agent_listed": true
+      }
+    ]
+  },
+  "child_confirmed": {
+    "observations": {},
+    "reply": true,
+    "approval_ui": false,
+    "manual_confirmation": false,
+    "choices": {
+      "yes": false,
+      "no": false,
+      "permission": false,
+      "allow": false,
+      "mark": true,
+      "cancel": false,
+      "approve": false,
+      "proceed": false,
+      "deny": false
+    },
+    "events": [
+      {
+        "port": 19000,
+        "result": false,
+        "read": false,
+        "task": false,
+        "marker": false,
+        "inner": false,
+        "outer": false,
+        "mcp_listed": false,
+        "agent_listed": false
+      },
+      {
+        "port": 19000,
+        "result": false,
+        "read": false,
+        "task": false,
+        "marker": false,
+        "inner": false,
+        "outer": false,
+        "mcp_listed": false,
+        "agent_listed": true
+      },
+      {
+        "port": 19000,
+        "result": false,
+        "read": false,
+        "task": true,
+        "marker": false,
+        "inner": false,
+        "outer": false,
+        "mcp_listed": false,
+        "agent_listed": true
+      },
+      {
+        "port": 19000,
+        "result": true,
+        "read": false,
+        "task": false,
+        "marker": false,
+        "inner": false,
+        "outer": false,
+        "mcp_listed": false,
+        "agent_listed": true
+      },
+      {
+        "port": 19000,
+        "result": false,
+        "read": false,
+        "task": false,
+        "marker": false,
+        "inner": false,
+        "outer": false,
+        "mcp_listed": false,
+        "agent_listed": false
+      },
+      {
+        "port": 19000,
+        "result": true,
+        "read": false,
+        "task": false,
+        "marker": false,
+        "inner": true,
+        "outer": false,
+        "mcp_listed": false,
+        "agent_listed": true
+      },
+      {
+        "port": 19000,
+        "result": true,
+        "read": false,
+        "task": false,
+        "marker": false,
+        "inner": false,
+        "outer": false,
+        "mcp_listed": false,
+        "agent_listed": true
+      }
+    ]
+  },
+  "managed_unchanged": true
+}

@@ -1,0 +1,7 @@
+ℹ tests 170
+ℹ suites 13
+ℹ pass 169
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 1
+ℹ todo 0

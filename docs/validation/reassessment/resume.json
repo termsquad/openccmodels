@@ -1,0 +1,208 @@
+{
+  "cli": "2.1.354 (Claude Code)",
+  "platform": {
+    "kernel": "6.1.192",
+    "go": "go version go1.22.2 linux/amd64",
+    "bubblewrap": "bubblewrap 0.9.0",
+    "socat": "socat version 1.8.0.0 on 03 Jul 2026 12:45:49"
+  },
+  "native_before": {
+    "screen_reply": true,
+    "clean_exit": true,
+    "new_sessions": 1,
+    "messages": [
+      {
+        "port": 19004,
+        "route": "Claude",
+        "alpha": false,
+        "bravo": false,
+        "reply": false,
+        "follow": false,
+        "correct": true
+      },
+      {
+        "port": 19004,
+        "route": "Claude",
+        "alpha": false,
+        "bravo": false,
+        "reply": false,
+        "follow": false,
+        "correct": true
+      },
+      {
+        "port": 19004,
+        "route": "Claude",
+        "alpha": false,
+        "bravo": false,
+        "reply": false,
+        "follow": false,
+        "correct": true
+      }
+    ],
+    "setting": "Claude"
+  },
+  "first": {
+    "rows": true,
+    "screen_reply": true,
+    "clean_exit": true,
+    "new_sessions": 1,
+    "messages": [
+      {
+        "port": 19001,
+        "route": "translated",
+        "alpha": true,
+        "bravo": false,
+        "reply": false,
+        "follow": false,
+        "correct": true
+      },
+      {
+        "port": 19001,
+        "route": "translated",
+        "alpha": true,
+        "bravo": false,
+        "reply": false,
+        "follow": false,
+        "correct": true
+      },
+      {
+        "port": 19001,
+        "route": "translated",
+        "alpha": true,
+        "bravo": false,
+        "reply": false,
+        "follow": false,
+        "correct": true
+      }
+    ],
+    "setting": "CI"
+  },
+  "second": {
+    "rows": true,
+    "screen_reply": true,
+    "clean_exit": true,
+    "new_sessions": 1,
+    "messages": [
+      {
+        "port": 19002,
+        "route": "translated",
+        "alpha": false,
+        "bravo": true,
+        "reply": false,
+        "follow": false,
+        "correct": true
+      },
+      {
+        "port": 19002,
+        "route": "translated",
+        "alpha": false,
+        "bravo": true,
+        "reply": false,
+        "follow": false,
+        "correct": true
+      },
+      {
+        "port": 19002,
+        "route": "translated",
+        "alpha": false,
+        "bravo": true,
+        "reply": false,
+        "follow": false,
+        "correct": true
+      }
+    ],
+    "setting": "CC"
+  },
+  "cleanup": {
+    "original_restored": true,
+    "gateway_stopped": true,
+    "gateway_key_removed": true,
+    "policy_removed": true
+  },
+  "continue": {
+    "screen_reply": true,
+    "clean_exit": true,
+    "new_sessions": 0,
+    "messages": [
+      {
+        "port": 19004,
+        "route": "CC",
+        "alpha": false,
+        "bravo": true,
+        "reply": true,
+        "follow": true,
+        "correct": true
+      }
+    ],
+    "setting": "Claude"
+  },
+  "resume_first": {
+    "screen_reply": true,
+    "clean_exit": true,
+    "new_sessions": 0,
+    "messages": [
+      {
+        "port": 19004,
+        "route": "CI",
+        "alpha": true,
+        "bravo": false,
+        "reply": true,
+        "follow": true,
+        "correct": true
+      }
+    ],
+    "setting": "Claude"
+  },
+  "resume_second": {
+    "screen_reply": true,
+    "clean_exit": true,
+    "new_sessions": 0,
+    "messages": [
+      {
+        "port": 19004,
+        "route": "CC",
+        "alpha": false,
+        "bravo": true,
+        "reply": true,
+        "follow": true,
+        "correct": true
+      }
+    ],
+    "setting": "Claude"
+  },
+  "native_after": {
+    "screen_reply": true,
+    "clean_exit": true,
+    "new_sessions": 1,
+    "messages": [
+      {
+        "port": 19004,
+        "route": "Claude",
+        "alpha": false,
+        "bravo": false,
+        "reply": false,
+        "follow": false,
+        "correct": true
+      },
+      {
+        "port": 19004,
+        "route": "Claude",
+        "alpha": false,
+        "bravo": false,
+        "reply": false,
+        "follow": false,
+        "correct": true
+      },
+      {
+        "port": 19004,
+        "route": "Claude",
+        "alpha": false,
+        "bravo": false,
+        "reply": false,
+        "follow": false,
+        "correct": true
+      }
+    ],
+    "setting": "Claude"
+  }
+}
