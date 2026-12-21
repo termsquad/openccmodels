@@ -1,4 +1,6 @@
 
+# Fixed, reviewed fixtures only. The root supervisor prepares synthetic files
+# in the test account's tree. Never run with user projects or live commands.
 # Spike 4. Appended to the frozen lab helper definitions inside the remote job.
 import terminal
 
@@ -64,6 +66,7 @@ def run_case(mode='ok',model=None,extra=None,timeout=12):
     data['auth']=bool(EVENTS) and all(e['correct'] and e['model_ok'] for e in EVENTS)
     data['raw_ci']=any(e['external_id'] for e in EVENTS)
     data['tool_result']=any(e['result'] for e in EVENTS)
+    data['command_completed']=any(e['result'] and e['shell'] for e in EVENTS)
     data['read_marker']=any(e['read'] for e in EVENTS)
     return data
 
@@ -178,12 +181,14 @@ def performance(label, gateway):
         for i in range(10):
             data=run_case(mode)
             assert data['ok'] and data['auth'] and data['ports']==[19001]*(1+(mode=='bash')),data
+            if mode=='bash':
+                assert data['command_completed'], 'Missing Bash tool completion marker'
             if i==0:
                 before=stats(gateway.pid)
             else:
                 rows.append({k:data[k] for k in ('wall_ms','cpu_ms','peak_mib')})
         after=stats(gateway.pid)
-        results[mode]=dict(samples=rows,median={k:round(statistics.median(
+        results[mode]=dict(verified_bash_samples=len(rows) if mode=='bash' else 0,samples=rows,median={k:round(statistics.median(
             r[k] for r in rows),2) for k in rows[0]},gateway_rss_mib=after[0],
             gateway_cpu_ms=round(1000*(after[1]-before[1]),2))
     MODE='ok'
@@ -273,7 +278,7 @@ def verify():
             and r['baseline_bash']['turn']['ports']==[19001,19002,19001],
         'reproduce_retarget': all(r[k]['after']['raw_ci'] and r[k]['after']['ports']==[19004]
             for k in ('baseline_outside','baseline_bash')),
-        'managed_bash_isolated': safe_probe(b['observation']) and b['turn']['tool_result']
+        'managed_bash_isolated': safe_probe(b['observation']) and b['turn']['tool_result'] and b['turn']['command_completed']
             and b['turn']['ok'] and b['turn']['auth'] and b['turn']['ports']==[19001,19001]
             and b['after']['ports']==[19001] and b['after']['auth'],
         'separate_worker_isolated': safe_probe(r['isolated_worker']['observation'])

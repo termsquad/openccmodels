@@ -34,7 +34,8 @@ bwrap --version
 cp experiments/local/terminal.py "$lab/"
 # Load only the frozen spike 3 fixture definitions. No edits to that spike.
 sed -e '/^init()$/,$d' -e 's|"client.key"|"identity/client.key"|g' \
-    -e 's|else "private/ci"|else "identity/sample.txt"|' experiments/local/measure.py > "$lab/measure.py"
+    -e 's|else "private/ci"|else "identity/sample.txt"|' \
+    -e 's|shell="CHECK_DENIED" in last|shell="PROBE_COMPLETE" in last|' experiments/local/measure.py > "$lab/measure.py"
 cp experiments/isolation/probe.py "$lab/"
 cat experiments/isolation/suite.py >> "$lab/measure.py"
 cp -r experiments/isolation export/source

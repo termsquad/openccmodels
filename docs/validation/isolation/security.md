@@ -4,6 +4,8 @@
 
 ## Actors and assumptions
 
+**Fixed synthetic programs only.** The root supervisor prepares and resets files in directories belonging to the test account. It relies on reviewed deterministic scripts and an empty disposable workspace. It is unsafe to supply untrusted projects, mutable third-party scripts or arbitrary model-generated commands to this supervisor. The negative controls exercise specific actions using those fixed scripts. They do not prove containment of an arbitrary hostile process.
+
 The Linux kernel, machine administrator, unmodified Claude Code transport, lab supervisor and original Go gateway are trusted for this experiment. The model may request tool actions. Treat repository contents, commands, their descendants, and independent processes running as the same user as potentially untrusted. Do not equate transport authentication with approval of a turn. The test assumes no root compromise, kernel exploit or malicious upstream success stream. A process with control of the trusted harness itself can act with that harness's authority.
 
 The test separates three operations. A real Claude Code process requests the CheaperInference fixture, receives a scripted Bash tool call and sends its result back. Inside the tool a fixed lab program attempts one additional request for a different fixture. The same program also runs independently. This distinguishes the origin of the calls in the experiment using a scripted sequence and receiver observations. It creates no way for a production gateway to infer user intent.
