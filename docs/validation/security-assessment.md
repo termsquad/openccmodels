@@ -19,3 +19,7 @@ The double failure is independent of writing picker rows to disk. A process-loca
 This is evidence of incorrect destination selection. No real token was used or observed. Neither mock saw the other mock's synthetic key in the checked requests. The experiment cannot certify OAuth isolation, behavior on a subscription, or privacy in the presence of unrelated plugins. A contains no Anthropic service and cannot reproduce its authorization checks. The protocol is deliberately synthetic.
 
 The test-only callback assumes exactly two known loopback ports and synthetic models. Its native prefix test, fixture credential, injected faults and trusted folder are specific to this lab. Do not copy this code into an installed plugin. The test namespace supplies isolation, not a deployment mechanism.
+
+## Limits of the assertions
+
+Cross-marker checks cover parsed POST headers and bodies, excluding URLs and other methods. A negative dispatch assertion can accept a generic 403 or, in the restart test, an unrelated failed process with no mock events. Those cases only support a claim about the observed absence of sends. They cannot establish why the engine stopped. The NO-GO depends on five positively observed wrong-destination POSTs, independently of the denial assertions.
