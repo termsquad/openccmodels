@@ -4,6 +4,8 @@
 
 ## Why activation is closed
 
+The [endpoint precedence follow-up](validation/endpoint/README.md) tests both official settings flags, including model changes during resume. The default installation remains blocked.
+
 A user setting points Claude Code at loopback port 19003. A controlled project setting points it at a different loopback receiver. Under Claude Code 2.1.354 the second receiver got the original CheaperInference ID. The gateway had no opportunity to reject it. This agrees with [settings precedence](https://code.claude.com/docs/en/settings#settings-precedence). The negative control uses a second listener with an accepted lab certificate so the test isolates endpoint precedence. It demonstrates a configuration conflict. It does not show that an agent created the file, stole an identity or broke TLS.
 
 The earlier [managed profile](validation/isolation/security.md) could pin the destination. It needed a system policy. This MVP neither installs that policy nor escalates privileges. A check at setup cannot cover every future working directory. A missing hook or a previously untrusted project becoming trusted cannot be the final security control. A production release needs an enforceable user-level transport binding before credentials are attached, including resume and auxiliary requests.

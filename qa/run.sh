@@ -56,10 +56,17 @@ sed -i 's/EVENTS.append(dict(slot=slot/EVENTS.append(dict(markers=[n for n in ra
 sed -i 's/IS_DEMO="1"/CLAUDE_CODE_ENABLE_PROMPT_SUGGESTION="0", CLAUDE_CODE_DISABLE_AUTO_TITLE="1", IS_DEMO="1"/' "$lab/measure.py"
 sed -i "s|str(LAB/'identity')|str(LAB/'home/.local/share/openccmodels')|" "$lab/measure.py"
 sed -i "s|json.dumps({'model':'occ/cc/shared'}))|json.dumps({'model':'occ/cc/shared','stream':True}),{'x-claude-code-session-id':'probe'})|" "$lab/probe.py"
-cat qa/interactive.py >> "$lab/measure.py"
+if [[ ${1:-main} == routing ]]; then
+  # Reuse the clean install, hidden terminal entry and mock providers.
+  grep -q '^if os.environ.get(.*CASE' qa/interactive.py
+  sed '/^if os.environ.get(.*CASE/,$d' qa/interactive.py >> "$lab/measure.py"
+  cat qa/routing.py >> "$lab/measure.py"
+else
+  cat qa/interactive.py >> "$lab/measure.py"
+fi
 sed -n '/^sudo -n unshare/,$p' experiments/isolation/run.sh | sed '/mkdir -m755 \/etc\/claude-code/d; s|755 /etc/claude-code identity|755 identity|;s|PATH=/usr/local/bin:|PATH=/usr/local/bin:|' > "$lab/isolate"
 case "${1:-main}" in
-  main) ;;
+  main|routing) ;;
   retirement) sed -i 's|exec env -i PATH=|exec env -i CASE=retirement PATH=|' "$lab/isolate" ;;
   *) exit 2 ;;
 esac
