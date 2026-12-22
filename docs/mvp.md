@@ -4,6 +4,8 @@
 
 ## Why activation is closed
 
+The [independent profile evaluation](validation/profiles/README.md) separates ordinary stock launches from OpenCCModels history. A project model change can still redirect the first turn of a fork or branch within the dedicated profile. The remaining sections describe the earlier shared-profile baseline.
+
 The [endpoint precedence follow-up](validation/endpoint/README.md) tests both official settings flags, including model changes during resume. The later [launcher validation](validation/launcher/README.md) adds provider binding and evaluates the remaining direct-launch risk. The default installation remains blocked.
 
 In the original experiment, a user setting points Claude Code at loopback port 19003. A controlled project setting points it at a different loopback receiver. Under Claude Code 2.1.354 the second receiver got the original CheaperInference ID. The gateway had no opportunity to reject it. This agrees with [settings precedence](https://code.claude.com/docs/en/settings#settings-precedence). The negative control uses a second listener with an accepted lab certificate so the test isolates endpoint precedence. It demonstrates a configuration conflict. It does not show that an agent created the file, stole an identity or broke TLS.

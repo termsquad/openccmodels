@@ -1,4 +1,5 @@
 #!/usr/bin/env node
+import { selectProfile } from './platform.js'
 import { existsSync, readFileSync } from 'node:fs'
 import { codes, names, parseCommand, render } from './config.js'
 import { control, dir, ensure, guard, json } from './runtime.js'
@@ -7,6 +8,7 @@ async function main() {
   process.umask(0o077)
   guard()
   const [, , op, args = ''] = process.argv
+  if (op !== 'setup' && existsSync(dir + '/install.json')) selectProfile()
   switch (op) {
     case 'setup':
       return setup()

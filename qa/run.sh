@@ -54,20 +54,28 @@ sed -i 's/"x-untrusted":"drop-me"/"x-untrusted":"drop-me","x-claude-code-session
 sed -i 's|identity/sample.txt|home/.local/share/openccmodels/sample.txt|g' "$lab/measure.py"
 sed -i -e 's|identity/client.key|home/.local/share/openccmodels/client.key|' -e "s|lab/'service.crt'|lab/'home/.local/share/openccmodels/service.crt'|" -e "s|lab/'client.crt'|lab/'home/.local/share/openccmodels/client.crt'|" "$lab/probe.py"
 sed -i 's/model_ok=model == (MODELS\[0\] if not slot else "shared")/model_ok=model in ((MODELS[0], "claude-sonnet-5-6") if not slot else ("shared",))/' "$lab/measure.py"
-sed -i 's/EVENTS.append(dict(slot=slot/EVENTS.append(dict(markers=[n for n in range(4) if "TURN_MARKER_"+str(n) in str(body)],prompt="TURN_MARKER_" in last,prior="TURN_MARKER_0" in str(body),slot=slot/' "$lab/measure.py"
+sed -i 's/EVENTS.append(dict(slot=slot/EVENTS.append(dict(original="ORIGINAL_ONLY_MARKER" in str(body),markers=[n for n in range(4) if "TURN_MARKER_"+str(n) in str(body)],prompt="TURN_MARKER_" in last,prior="TURN_MARKER_0" in str(body),slot=slot/' "$lab/measure.py"
 sed -i 's/IS_DEMO="1"/CLAUDE_CODE_ENABLE_PROMPT_SUGGESTION="0", CLAUDE_CODE_DISABLE_AUTO_TITLE="1", IS_DEMO="1"/' "$lab/measure.py"
 sed -i "s|str(LAB/'identity')|str(LAB/'home/.local/share/openccmodels')|" "$lab/measure.py"
 sed -i "s|json.dumps({'model':'occ/cc/shared'}))|json.dumps({'model':'occ/cc/shared','stream':True}),{'x-claude-code-session-id':'probe'})|" "$lab/probe.py"
+sed -i "s|lab / 'home/.claude/settings.json'|lab / 'home/.local/share/openccmodels-claude/settings.json'|" "$lab/probe.py"
+# Verify effective agent confinement and inheritance in the synthetic home.
+sed -i "/^data = dict(client=/i profile = lab / 'home/.local/share/openccmodels-claude'" "$lab/probe.py"
+sed -i "s|data = dict(client=|data = dict(profile_env='CLAUDE_CONFIG_DIR' in os.environ, profile_read=os.access(profile/'settings.json',os.R_OK), default_read=os.access(lab/'home/.claude/settings.json',os.R_OK), client=|" "$lab/probe.py"
 # Exercise the literal command for the MVP and retain a direct-binary control.
 sed -i "s|str(LAB/'claude')|client_binary|g" "$lab/measure.py"
 echo 'client_binary="claude"' >> "$lab/measure.py"
-if [[ ${1:-main} == routing || ${1:-main} == launcher ]]; then
+if [[ ${1:-main} == routing || ${1:-main} == launcher || ${1:-main} == profiles ]]; then
   # Reuse the clean install, hidden terminal entry and mock providers.
   grep -q '^if os.environ.get(.*CASE' qa/interactive.py
   sed '/^if os.environ.get(.*CASE/,$d' qa/interactive.py >> "$lab/measure.py"
-  if [[ $1 == launcher ]]; then
+  # The old suites deliberately keep testing a caller with a shared profile.
+  if [[ $1 != profiles ]]; then
+    echo 'def client_env(port): return dict(profile_client_env(port),CLAUDE_CONFIG_DIR=str(CONFIG.parent))' >> "$lab/measure.py"
+  fi
+  if [[ $1 == launcher || $1 == profiles ]]; then
     sed -e '/^check("clean")/,/^# Demo mode/{ /^# Demo mode/!d; }' -e '/^# Create real transcripts/,$d' qa/routing.py >> "$lab/measure.py"
-    cat qa/launcher.py >> "$lab/measure.py"
+    cat "qa/$1.py" >> "$lab/measure.py"
   else
     echo "client_binary=str(LAB/'claude')" >> "$lab/measure.py"
     cat qa/routing.py >> "$lab/measure.py"
@@ -77,7 +85,7 @@ else
 fi
 sed -n '/^sudo -n unshare/,$p' experiments/isolation/run.sh | sed '/mkdir -m755 \/etc\/claude-code/d; s|755 /etc/claude-code identity|755 identity|;s|PATH=/usr/local/bin:|PATH=/usr/local/bin:|' > "$lab/isolate"
 case "${1:-main}" in
-  main|routing|launcher) ;;
+  main|routing|launcher|profiles) ;;
   retirement) sed -i 's|exec env -i PATH=|exec env -i CASE=retirement PATH=|' "$lab/isolate" ;;
   *) exit 2 ;;
 esac

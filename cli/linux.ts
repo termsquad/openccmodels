@@ -15,7 +15,9 @@ import type { Settings } from './config.js'
 
 export const home = homedir()
 export const dir = home + '/.local/share/openccmodels'
-export const settings = home + '/.claude/settings.json'
+// Keep Claude-owned history outside the removable application directory.
+export const profileDir = home + '/.local/share/openccmodels-claude'
+export const settings = profileDir + '/settings.json'
 export const service = home + '/.config/systemd/user/openccmodels.service'
 export const cli = dir + '/dist/cli.js'
 export const systemctl = '/usr/bin/systemctl'
@@ -33,6 +35,28 @@ export function guard() {
   ) {
     throw Error('Activation blocked. Only disposable, offline Linux test profiles are supported.')
   }
+}
+
+// Run before invoking the CLI or loading the session SDK. Never export to the shell.
+export function selectProfile(create = false) {
+  const marker = profileDir + '/.openccmodels-profile'
+  if (create && !lstatSync(profileDir, { throwIfNoEntry: false })) {
+    mkdirSync(home + '/.local/share', { recursive: true, mode: 0o700 })
+    if (realpathSync(home + '/.local/share') !== home + '/.local/share') throw Error()
+    mkdirSync(profileDir, { mode: 0o700 })
+    writeFileSync(marker, '1\n', { flag: 'wx', mode: 0o600 })
+  }
+  const stat = lstatSync(profileDir, { throwIfNoEntry: false })
+  if (
+    !stat?.isDirectory() ||
+    stat.uid !== process.getuid!() ||
+    stat.mode & 0o077 ||
+    realpathSync(profileDir) !== profileDir ||
+    !lstatSync(marker, { throwIfNoEntry: false })?.isFile() ||
+    lstatSync(settings, { throwIfNoEntry: false })?.isSymbolicLink()
+  )
+    throw Error('Existing or missing Claude profile. Setup stopped.')
+  process.env.CLAUDE_CONFIG_DIR = profileDir
 }
 
 export function run(bin: string, ...args: string[]) {
@@ -66,8 +90,14 @@ export function useKeyring() {
   return Keyring
 }
 export function profile(before: Settings) {
-  const identity = [dir, home + '/.local/share/keyrings', home + '/.config/systemd/user']
-  const locked = [...identity, launcherPath, home + '/.claude', home + '/.claude.json', '.claude']
+  const identity = [
+    dir,
+    profileDir,
+    home + '/.claude',
+    home + '/.local/share/keyrings',
+    home + '/.config/systemd/user',
+  ]
+  const locked = [...identity, launcherPath, home + '/.claude.json', '.claude']
   const hook = (op: string) => [
     { hooks: [{ type: 'command', command: node + ' ' + cli + ' ' + op }] },
   ]
@@ -83,6 +113,7 @@ export function profile(before: Settings) {
       deny: [
         ...(before.permissions?.deny ?? []),
         ...identity.map((p) => 'Read(/' + p + '/**)'),
+        'Read(/' + home + '/.claude.json)',
         ...locked.map((p) => 'Edit(/' + p + '/**)'),
         'Edit(**/.claude/**)',
         'Edit(/' + launcherPath + ')',
@@ -96,7 +127,7 @@ export function profile(before: Settings) {
       enableWeakerNestedSandbox: false,
       allowNestedUserNamespaces: false,
       autoAllowBashIfSandboxed: false,
-      filesystem: { denyRead: identity, denyWrite: locked },
+      filesystem: { denyRead: [...identity, home + '/.claude.json'], denyWrite: locked },
       network: {
         allowedDomains: [],
         allowAllUnixSockets: false,

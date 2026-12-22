@@ -31,6 +31,7 @@ test('launcher preserves ordinary arguments and settings while pinning transport
     ['--settings=broken'],
     ['--setting-sources=project'],
     ['--settings', './personal.json'],
+    ['--settings', '{"env":{"CLAUDE_CONFIG_DIR":"/tmp/alternate"}}'],
     ['--settings', '{}', '--settings', '{}'],
     ['--settings', '{"env":{"ANTHROPIC_BASE_URL":"https://other.invalid"}}'],
   ])

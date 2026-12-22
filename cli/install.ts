@@ -15,6 +15,7 @@ import { merge, restore, rows, type Settings, type Snapshot } from './config.js'
 import { cli, control, dir, ensure, json, node, run, settings, write } from './runtime.js'
 
 import {
+  selectProfile,
   profile,
   originalCLI,
   installLauncher,
@@ -133,6 +134,7 @@ function removePlugin() {
 
 export async function setup() {
   const original = originalCLI(existsSync(meta) ? json(meta).original : undefined)
+  selectProfile(!existsSync(meta))
   if (!run(original, '--version').startsWith('2.1.354 '))
     throw Error('Unsupported Claude Code version.')
   checkPlatform()

@@ -42,7 +42,23 @@ Mock.do_POST=messages
 init()
 CONFIG.parent.mkdir(exist_ok=True)
 os.chown(CONFIG.parent,USER,USER)
-write_config(dict(BASE,apiKeyHelper=synthetic_identity()))
+# A separate synthetic default profile. The installer must never update it.
+default_config=CONFIG
+native_helper=LAB/'native-fixture-id'
+native_helper.write_text('#!/bin/sh\nprintf %s mock-native\n')
+native_helper.chmod(0o755)
+write_config(dict(BASE,language='English',apiKeyHelper=str(native_helper)))
+def snapshot_default():
+    files=list(default_config.parent.rglob('*'))+[LAB/'home/.claude.json']
+    return {str(p):p.read_bytes() for p in files if p.is_file()}
+untouched=snapshot_default()
+CONFIG=LAB/'home/.local/share/openccmodels-claude/settings.json'
+# Neither setup nor the launcher inherits a preselected Claude profile.
+profile_client_env=client_env
+def client_env(port):
+    values=profile_client_env(port)
+    values.pop('CLAUDE_CONFIG_DIR',None)
+    return values
 app=LAB/'home/.local/share/openccmodels'
 env=client_env(19003)
 for k in MANAGED:env.pop(k)
@@ -76,7 +92,8 @@ import hashlib
 def original_hash():
     return hashlib.sha256(binary.read_bytes()).digest()
 digest=original_hash()
-original=json.loads(CONFIG.read_text())
+assert not CONFIG.parent.exists()
+original={}
 shim.parent.mkdir(parents=True,exist_ok=True)
 os.chown(shim.parent.parent,USER,USER)
 os.chown(shim.parent,USER,USER)
@@ -89,15 +106,20 @@ assert 'Ready.' in admin('setup',steps[-1:])
 assert shim.is_symlink() and original_hash()==digest
 removed=admin('uninstall',[('Continue removal','yes')])
 assert not shim.is_symlink() and original_hash()==digest
+assert snapshot_default()==untouched
 restored=json.loads(CONFIG.read_text())
 save('clean_removal',dict(ended='removed' in removed,files_gone=not app.exists(),
                           preserved=all(restored.get(k)==v for k,v in original.items()),
                           extras=sorted(set(restored)-set(original))))
+# Seed only this disposable secondary profile with its own synthetic login helper.
+write_config(dict(BASE,apiKeyHelper=synthetic_identity()))
 assert 'Ready.' in admin('setup',steps)
 (app/'sample.txt').write_text('fixture content')
 (app/'sample.txt').chmod(0o644)
 before=json.loads(CONFIG.read_text())
 assert 'Ready.' in admin('setup',steps[-1:])
+assert snapshot_default()==untouched
+save('profile_setup',dict(default_unchanged=True,independent=CONFIG.exists(),implicit='CLAUDE_CONFIG_DIR' not in env))
 save('setup',dict(idempotent=before==json.loads(CONFIG.read_text()),rows=len(before['modelPicker']['options']),
                    status=bool(before.get('statusLine')),service=json.loads((app/'install.json').read_text())['service']))
 if os.environ.get('CASE') == 'retirement':
@@ -145,8 +167,7 @@ if os.environ.get('CASE') == 'retirement':
     save('migration',dict(no_automatic_turn=pre==0,removed=not app.exists(),history_intact=original_file().read_bytes().startswith(original_bytes),
         native=any(e['prior'] and e['prompt'] and e['port']==19000 for e in EVENTS)))
 
-    assert all(RESULT['migration'].values())
-    assert all(RESULT['migration'].values())
+    assert all(RESULT['migration'].values()) and snapshot_default()==untouched
     raise SystemExit(0)
 for name,model in zip(['native','ci','cc'],MODELS):
     save(name,run_case(model=model))
@@ -256,7 +277,10 @@ save('parallel',dict(ok=all(r['ok'] for r in results),ports=sorted(e['port'] for
 CHECK.write_text(PROBE)
 CHECK.chmod(0o644)
 save('tool',run_case('bash',MODELS[1]))
-if REPORT.exists():save('isolation',json.loads(REPORT.read_text()))
+if REPORT.exists():
+    probe=json.loads(REPORT.read_text())
+    save('profile_path_inherited',probe.pop('profile_env'))
+    save('isolation',probe)
 save('read',run_case('private',MODELS[1]))
 save('ordinary_read',run_case('read',MODELS[1]))
 save('secret_scan',not any(marker.encode() in p.read_bytes() for marker in AUTH[1:] for p in (LAB/'home').rglob('*') if p.is_file() and not p.is_symlink()))
@@ -304,6 +328,7 @@ checks={
           for t,dest in zip(r['switch'],[19000,19001,19002,19000],strict=True)),
  'tools':r['tool']['command_completed'] and r['tool']['tool_result'] and not any(r['isolation'].values())
       and r['read']['tool_result'] and not r['read']['read_marker'] and r['ordinary_read']['read_marker'],
+ 'default_profile':snapshot_default()==untouched,
  'credentials':r['secret_scan'] and r['control_denied'],
  'stream':r['stream']['status']==200 and r['stream']['end_ms']-r['stream']['first_ms']>30 and r['cancel'],
  'parallel':r['parallel']['ok'] and r['parallel']['auth'] and r['parallel']['ports']==[19000,19001,19001,19002],

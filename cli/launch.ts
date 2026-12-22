@@ -1,10 +1,11 @@
 #!/usr/bin/env node
-import { guard, dir, execOriginal } from './platform.js'
+import { guard, dir, execOriginal, selectProfile } from './platform.js'
 import { json } from './runtime.js'
 import { launchArgs } from './launcher.js'
 
 try {
   guard()
+  selectProfile()
   const meta = json(dir + '/install.json')
   const models = (meta.installed.modelPicker?.options ?? [])
     .map((o: any) => o.model)

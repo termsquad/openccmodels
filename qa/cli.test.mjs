@@ -61,3 +61,15 @@ test('identify platform boundaries and reject activation outside the test guest'
     assert.equal(target(os, kernel), expected)
   assert.throws(guard)
 })
+
+import { home, settings, profile, dir } from '../dist/linux.js'
+test('profile paths are outside uninstall scope and covered by tool deny rules', () => {
+  const dedicated = home + '/.local/share/openccmodels-claude'
+  assert.equal(settings, dedicated + '/settings.json')
+  assert.ok(!settings.startsWith(dir + '/'))
+  const rules = profile({})
+  for (const root of [dedicated, home + '/.claude']) {
+    assert.ok(rules.sandbox.filesystem.denyRead.includes(root))
+    assert.ok(rules.permissions.deny.includes('Read(/' + root + '/**)'))
+  }
+})
