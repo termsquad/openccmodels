@@ -1,0 +1,38 @@
+{
+  "cli": "2.1.354 (Claude Code)",
+  "headless_start": [
+    "startup",
+    null,
+    [
+      "cwd",
+      "hook_event_name",
+      "session_id",
+      "source",
+      "transcript_path"
+    ]
+  ],
+  "changed_fork": {
+    "alternate": [],
+    "ports": [
+      19000
+    ],
+    "nonstream": [],
+    "raw": false,
+    "auth": true,
+    "files_unchanged": true,
+    "sources": "on/on",
+    "ok": true,
+    "timeout": false,
+    "rc": 0,
+    "prior": true,
+    "native_history": false
+  },
+  "changed_branch": {
+    "prior": true,
+    "sent": true,
+    "ports": [
+      19000
+    ],
+    "correct": false
+  }
+}

@@ -45,12 +45,13 @@ type gateway struct {
 	keys    [3]string
 	client  http.Client
 	pending map[string]proposal
+	fresh   map[string]startup
 	grant   string
 	active  int
 }
 
 func newGateway(dir string) *gateway {
-	return &gateway{dir: dir, pending: make(map[string]proposal), state: state{Sessions: map[string]record{}},
+	return &gateway{dir: dir, pending: make(map[string]proposal), fresh: make(map[string]startup), state: state{Sessions: map[string]record{}},
 		origins: [3]string{"https://api.anthropic.com", "https://api.cheaperinference.com", "https://api.commandcode.ai/provider"},
 		client: http.Client{Timeout: 10 * time.Minute, Transport: &http.Transport{MaxIdleConnsPerHost: 12, IdleConnTimeout: 60 * time.Second},
 			CheckRedirect: func(*http.Request, []*http.Request) error { return http.ErrUseLastResponse }}}

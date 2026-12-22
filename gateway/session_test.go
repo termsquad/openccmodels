@@ -46,9 +46,20 @@ func switchEvent(g *gateway, op, source, from, to string) int {
 	g.control(w, r)
 	return w.Code
 }
+func register(t *testing.T, g *gateway, id, model string) {
+	t.Helper()
+	b, _ := json.Marshal(action{Op: "start", Source: "startup", Session: id, Model: model})
+	w := httptest.NewRecorder()
+	g.control(w, httptest.NewRequest("POST", "/control", strings.NewReader(string(b))))
+	if w.Code != 200 {
+		t.Fatal("registration failed", w.Code)
+	}
+}
 func TestSessionBoundary(t *testing.T) {
 	for _, first := range []string{nativeID, cheaperID, commandID} {
 		g, hits := sessionFixture(t)
+		register(t, g, "s", first)
+		register(t, g, "independent", cheaperID)
 		if send(g, "s", first, "") != 200 {
 			t.Fatal("initial")
 		}
@@ -69,6 +80,7 @@ func TestSessionBoundary(t *testing.T) {
 }
 func TestExplicitSwitch(t *testing.T) {
 	g, hits := sessionFixture(t)
+	register(t, g, "s", cheaperID)
 	send(g, "s", cheaperID, "")
 	for _, source := range []string{"auto", "resume", "sdk", "command", "unknown", ""} {
 		switchEvent(g, "prepare", source, cheaperID, commandID)
@@ -109,5 +121,53 @@ func TestExplicitSwitch(t *testing.T) {
 	}
 	if sw("prepare", commandID, nativeID) != 200 || sw("selection", commandID, nativeID) != 200 || g.Sessions["s"].NativeOnly {
 		t.Fatal("lost prior external use")
+	}
+}
+
+func TestUnknownSession(t *testing.T) {
+	g, hits := sessionFixture(t)
+	for _, model := range []string{nativeID, cheaperID, commandID} {
+		for _, suffix := range []string{"", "/count_tokens"} {
+			if send(g, "s", model, suffix) != 403 || *hits != 0 {
+				t.Fatal("unregistered session reached an upstream", model, suffix, *hits)
+			}
+		}
+	}
+	for _, source := range []string{"fork", "resume", "compact", "clear", "", "unknown"} {
+		if switchEvent(g, "start", source, "", cheaperID) == 200 {
+			t.Fatal("unexpected admission", source)
+		}
+	}
+	for _, op := range []string{"prepare", "selection"} {
+		if switchEvent(g, op, "picker", nativeID, cheaperID) == 200 {
+			t.Fatal("switch created a session", op)
+		}
+	}
+	if len(g.Sessions) != 0 || *hits != 0 {
+		t.Fatal("session created")
+	}
+	g.Sessions["s"] = record{}
+	if send(g, "s", nativeID, "") != 403 || *hits != 0 {
+		t.Fatal("incomplete record treated as startup")
+	}
+}
+
+func TestStartup(t *testing.T) {
+	g, hits := sessionFixture(t)
+	start := func(model string) int { return switchEvent(g, "start", "startup", "", model) }
+	if start("bogus") == 200 || start(cheaperID) != 200 || start(nativeID) == 200 || send(g, "s", nativeID, "") != 403 || *hits != 0 {
+		t.Fatal("invalid startup or provider")
+	}
+	if send(g, "s", cheaperID, "") != 200 || start(commandID) == 200 || send(g, "s", commandID, "") != 403 || *hits != 1 {
+		t.Fatal("binding replaced")
+	}
+	register(t, g, "headless", "")
+	if send(g, "headless", commandID, "") != 200 || send(g, "headless", nativeID, "") != 403 || *hits != 2 {
+		t.Fatal("headless startup")
+	}
+	register(t, g, "expired", cheaperID)
+	g.fresh["expired"] = startup{cheaperID, time.Now().Add(-time.Second)}
+	if send(g, "expired", cheaperID, "") != 403 || *hits != 2 {
+		t.Fatal("expired startup")
 	}
 }

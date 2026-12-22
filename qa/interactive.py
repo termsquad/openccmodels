@@ -249,6 +249,12 @@ with closing(secure()) as c:
     c.request('POST','/control',json.dumps({'Op':'status'}))
     res=c.getresponse()
     save('control_denied',res.status>=400 and b'Sessions' not in res.read())
+# The load generator has no Claude Code process or SessionStart hook.
+for model in MODELS:
+    with closing(secure('control')) as c:
+        c.request('POST','/control',json.dumps(dict(Op='start',Source='startup',
+            Session='bench-'+model.replace('/','-'),Model=model)))
+        assert c.getresponse().status==200
 pid=snapshot()['PID']
 idle=stats(pid)
 time.sleep(2)
@@ -309,7 +315,7 @@ os.kill(pid,signal.SIGTERM)
 time.sleep(.4)
 start_at=clock()
 EVENTS.clear()
-new=sp.run([*unprivileged(USER),str(LAB/'openccmodels'),'start'],env=env,capture_output=True,timeout=10)
+new=sp.run([*unprivileged(USER),str(LAB/'openccmodels'),'start'],env=env,input=b'{"hook_event_name":"SessionStart","source":"resume"}',capture_output=True,timeout=10)
 assert new.returncode==0
 save('start_ms',round((clock()-start_at)*1000,1))
 save('restart',dict(new_pid=snapshot()['PID']!=pid,available=snapshot()['Available']))

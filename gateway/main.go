@@ -92,6 +92,11 @@ func (s *gateway) control(w http.ResponseWriter, r *http.Request) {
 	}
 	switch a.Op {
 	case "status":
+	case "start":
+		if !s.start(a) {
+			reject(w, 409)
+			return
+		}
 	case "freeze", "cancel", "grant", "revoke":
 		if s.active != 0 {
 			reject(w, 409)
@@ -99,6 +104,7 @@ func (s *gateway) control(w http.ResponseWriter, r *http.Request) {
 		}
 		s.grant = ""
 		clear(s.pending)
+		clear(s.fresh)
 		if a.Op == "grant" {
 			v, ok := s.Sessions[a.Session]
 			if !s.Frozen || !ok || v.NativeOnly || !validSession.MatchString(a.Session) {
@@ -221,7 +227,7 @@ func (s *gateway) control(w http.ResponseWriter, r *http.Request) {
 		reject(w, 400)
 		return
 	}
-	if a.Op != "status" && a.Op != "prepare" && !s.save() {
+	if a.Op != "status" && a.Op != "prepare" && a.Op != "start" && !s.save() {
 		s.Frozen = true
 		reject(w, 500)
 		return

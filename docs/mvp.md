@@ -1,10 +1,10 @@
 # Linux MVP validation
 
-**Decision: NO-GO for real installations.** The offline package exercises the original Claude Code CLI, an unprivileged Go gateway and synthetic providers. It cannot guarantee that a request reaches that gateway in every project. Public distribution and actual subscription usage remain blocked.
+**NO-GO for real installations.** See the [current MVP acceptance review](validation/admission/README.md) for the launcher, independent profile and session checks. The historical results below document the earlier failures and their scope. Public distribution and actual subscription usage remain blocked.
 
 ## Why activation is closed
 
-The [independent profile evaluation](validation/profiles/README.md) separates ordinary stock launches from OpenCCModels history. A project model change can still redirect the first turn of a fork or branch within the dedicated profile. The remaining sections describe the earlier shared-profile baseline.
+The [independent profile evaluation](validation/profiles/README.md) separated ordinary stock launches from OpenCCModels history. It also exposed a provider change on new child IDs. The gateway now blocks those children before dispatch. The remaining sections describe the earlier shared-profile baseline.
 
 The [endpoint precedence follow-up](validation/endpoint/README.md) tests both official settings flags, including model changes during resume. The later [launcher validation](validation/launcher/README.md) adds provider binding and evaluates the remaining direct-launch risk. The default installation remains blocked.
 

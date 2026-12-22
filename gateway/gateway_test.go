@@ -80,6 +80,7 @@ func TestBoundary(t *testing.T) {
 	defer h.Close()
 	s.origins[2] = h.URL
 	s.Providers[2].Models = []string{"shared"}
+	register(t, s, "test-session", commandID)
 	call := func() {
 		r := httptest.NewRequest("POST", "/v1/messages", strings.NewReader(`{"model":"occ/cc/shared"}`))
 		r.Header.Set("X-Claude-Code-Session-Id", "test-session")

@@ -46,19 +46,49 @@ def new_child(previous):
     return new.pop()
 
 
+tracefile = project / "starts"
+obs = LAB / "trace.py"
+obs.write_text(
+    """import sys,json
+d=json.load(sys.stdin)
+with open('PATH','a') as f:
+ print(json.dumps([d.get('source'),d.get('model'),sorted(d),d.get('session_id')]),file=f)
+""".replace("PATH", str(tracefile))
+)
+obs.chmod(0o644)
+conf["hooks"]["SessionStart"].append(
+    dict(hooks=[dict(type="command", command="python3 " + str(obs))])
+)
+write_config(conf)
+
+
+def starts(label, ident=None):
+    rows = (
+        [json.loads(row) for row in tracefile.read_text().splitlines()]
+        if tracefile.exists()
+        else []
+    )
+    tracefile.unlink(missing_ok=True)
+    save("start_" + label, [r[:-1] + [r[-1] == ident] for r in rows])
+
+
 parent = interactive("picker", [], pick="6", marker=0)
+starts("picker", parent)
 assert set(RESULT["picker"]["current"]) == {19001}
 assert correct(turn("resume", ["--resume", parent]))
 assert correct(turn("continue", ["--continue"]))
+starts("resumes", parent)
 old = transcripts()
 fork = turn("fork", ["--resume", parent, "--fork-session"])
 fork_id = new_child(old)
-assert correct(fork)
-assert correct(turn("resume_fork", ["--resume", fork_id]))
+starts("fork", fork_id)
+assert refused(fork)
+assert refused(turn("resume_fork", ["--resume", fork_id]))
 old = transcripts()
 derived = turn("nested_fork", ["--continue", "--fork-session"])
 derived_id = new_child(old)
-assert correct(derived)
+starts("nested", derived_id)
+assert refused(derived)
 
 
 def branch(label):
@@ -68,7 +98,7 @@ def branch(label):
     try:
         ready(fd)
         enter(fd, "/branch " + label, 3)
-        enter(fd, "TURN_MARKER_2", 4)
+        response = enter(fd, "TURN_MARKER_2", 4)
     finally:
         close_session(pid, fd)
     save(
@@ -77,15 +107,17 @@ def branch(label):
             prior=any(e["prior"] for e in EVENTS),
             sent=any(2 in e["markers"] for e in EVENTS),
             ports=[e["port"] for e in EVENTS],
-            correct={e["port"] for e in EVENTS} == {19001} and not wire,
+            blocked=not (EVENTS or wire or nonstream) and "403" in response,
         ),
     )
-    return new_child(old)
+    ident = new_child(old)
+    starts(label, ident)
+    return ident
 
 
 branch_id = branch("branch")
-assert all(RESULT["branch"].values())
-assert correct(turn("resume_branch", ["--resume", branch_id]))
+assert RESULT["branch"]["blocked"]
+assert refused(turn("resume_branch", ["--resume", branch_id]))
 # Project settings must not choose the directory used for transcripts.
 conflict(extra={"CLAUDE_CONFIG_DIR": str(default_config.parent)})
 assert correct(turn("project_profile_override", ["--resume", parent]))
@@ -93,10 +125,14 @@ conflict(extra={"ANTHROPIC_MODEL": MODELS[0]})
 old = transcripts()
 changed = turn("changed_fork", ["--resume", parent, "--fork-session"])
 changed_id = new_child(old)
+starts("changed_fork", changed_id)
 changed_branch = branch("changed_branch")
-assert correct(turn("pinned_fork", ["--resume", parent, "--fork-session", "--model", MODELS[1]]))
-save("branch_inherits_binding", RESULT["changed_branch"]["correct"])
-save("fork_inherits_binding", refused(changed) or correct(changed))
+assert refused(turn("pinned_fork", ["--resume", parent, "--fork-session", "--model", MODELS[1]]))
+save("branch_blocked", RESULT["changed_branch"]["blocked"])
+save("fork_blocked", refused(changed))
+for op in ["fork", "nested", "branch", "changed_fork", "changed_branch"]:
+    assert any(row[0] == "fork" and row[-1] for row in RESULT["start_" + op])
+
 conflict()
 protected = transcripts()
 save(
@@ -148,11 +184,21 @@ def delta(old, new):
 time.sleep(15)
 stock_before = snapshot_default()
 save("stock_only", delta(stock_initial, stock_before))
-assert correct(turn("newest_isolated", ["--resume", fork_id, "--model", MODELS[1]]))
+assert correct(turn("newest_isolated", ["--resume", parent, "--model", MODELS[1]]))
 time.sleep(3)
 stock_after = snapshot_default()
 save("after_isolated_resume", delta(stock_before, stock_after))
 save("stock_byte_preservation", stock_after == stock_before)
+daemon = default_config.parent / "daemon.json"
+save(
+    "daemon",
+    dict(
+        exists=daemon.exists(),
+        empty_object=daemon.exists() and daemon.read_bytes() == b"{}",
+        mode=oct(daemon.stat().st_mode & 0o777) if daemon.exists() else None,
+    ),
+)
+assert RESULT["after_isolated_resume"]["other_files"] == 0
 client_binary = str(binary)
 for name, ident in [
     ("parent", parent),
@@ -272,12 +318,43 @@ shared_profile = turn(
 save(
     "inherited_context_observed", shared_profile["prior"] and shared_profile["alternate"] == [19006]
 )
+# Exercise a real launch with the admission hook missing. Keep the route intact.
+client_binary = "claude"
+hooks = conf["hooks"]["SessionStart"]
+conf["hooks"]["SessionStart"] = hooks[1:]
+write_config(conf)
+try:
+    assert refused(turn("no_start_hook", ["--model", MODELS[1]]))
+    assert refused(turn("no_hook_child", ["--resume", branch_id, "--model", MODELS[1]]))
+finally:
+    conf["hooks"]["SessionStart"] = hooks
+    write_config(conf)
+
+# A background fork uses a separate Claude process. Require a real child
+# event and try to resume its transcript after the observation window.
+starts("before_background")
+conflict(extra={"ANTHROPIC_MODEL": MODELS[0]})
+reset()
+old = transcripts()
+pid, fd = shell(["--resume", parent])
+try:
+    ready(fd)
+    enter(fd, "/fork TURN_MARKER_3", 10)
+finally:
+    close_session(pid, fd)
+time.sleep(5)
+background_id = new_child(old)
+starts("background", background_id)
+assert any(row[0] == "fork" and row[-1] for row in RESULT["start_background"])
+save("background_blocked", not (EVENTS or wire or nonstream))
+assert refused(turn("resume_background", ["--resume", background_id]))
 save(
     "release_gate",
     RESULT["profile_isolation"]
-    and RESULT["fork_inherits_binding"]
-    and RESULT["branch_inherits_binding"],
+    and RESULT["fork_blocked"]
+    and RESULT["branch_blocked"]
+    and RESULT["background_blocked"],
 )
 left.shutdown()
 right.shutdown()
-assert RESULT["profile_isolation"] and RESULT["inherited_context_observed"]
+assert RESULT["release_gate"] and RESULT["inherited_context_observed"]

@@ -47,7 +47,8 @@ func (s *gateway) messages(w http.ResponseWriter, r *http.Request) {
 	}
 	s.mu.Lock()
 	slot, model := s.route(id)
-	allowed := slot >= 0 && !(slot == 2 && count) && (!s.Frozen || (slot == 0 && s.grant == session && id == "claude-sonnet-4-6"))
+	_, known := s.binding(session)
+	allowed := known && slot >= 0 && !(slot == 2 && count) && (!s.Frozen || (slot == 0 && s.grant == session && id == "claude-sonnet-4-6"))
 	key := ""
 	if allowed && slot > 0 {
 		key = s.credential(slot)

@@ -40,7 +40,20 @@ async function main() {
       return
     }
     case 'start': {
-      if (!(await ensure()).Frozen) syncPicker(await control('catalog'))
+      const row = JSON.parse(readFileSync(0, 'utf8'))
+      if (row.hook_event_name !== 'SessionStart') throw Error()
+      const state = await ensure()
+      if (state.Frozen) return
+      if (row.source === 'startup') {
+        await control('start', { Session: row.session_id, Source: row.source, Model: row.model })
+      } else if (row.source === 'fork') {
+        console.error('OpenCCModels blocks forks and branches. Resume the original session.')
+        process.exitCode = 2
+        return
+      } else if (!Object.hasOwn(state.Sessions, row.session_id)) {
+        return
+      }
+      syncPicker(await control('catalog'))
       return
     }
     case 'providers': {

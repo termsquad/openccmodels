@@ -4,7 +4,7 @@
 
 [OpenCCModels](https://github.com/termsquad/openccmodels) is an experimental local extension for the original Claude Code CLI. One Go process routes Messages requests. A TypeScript installer configures the native model picker, a local mod and a compact status line.
 
-**Offline prototype. Do not use real credentials.** The default build refuses activation. The [independent profile](docs/validation/profiles/README.md) keeps conversations out of the default CLI's ordinary resume paths. Forks and branches inside that profile can still send earlier context to a different provider when project settings change.
+**Offline prototype. Do not use real credentials.** The default build refuses activation. The [MVP assessment](docs/validation/admission/README.md) covers the independent profile, session safeguards and remaining limits.
 
 ## Intended workflow
 
@@ -17,9 +17,11 @@ claude
 
 The offline Linux fixture requires Node with `process.execve` (22.15+ on Node 22) and a free `~/.local/bin/claude` earlier on PATH than the original CLI. Setup installs a removable link in that directory and a local marketplace plugin. The launcher replaces itself with the original executable.
 
-OpenCCModels selects a dedicated Claude Code profile for its own processes. The default profile has its own history and login. A two-byte change involving its daemon metadata remains unexplained. A real user would sign in again using Claude Code's official procedure. The offline fixture uses only synthetic identities. Never export the dedicated directory globally.
+OpenCCModels selects a dedicated Claude Code profile for its own processes. The default profile has its own history and login. In the synthetic test the original Claude Code executable created an empty `~/.claude/daemon.json` object. Settings and history stayed intact. A real user would sign in again using Claude Code's official procedure. The offline fixture uses only synthetic identities. Never export the dedicated directory globally.
 
-Use the interactive picker for provider changes. The gateway rejects provider changes on a bound session ID. This check does not carry over to new IDs. Setup asks before replacing an existing status line. Enter provider keys only at the hidden prompt in an independent terminal. The test runner supplies random synthetic values. With no compatible keyring, credentials disappear when the gateway exits. Run setup again to reconnect.
+Use the interactive picker for provider changes. Only a verified fresh start can introduce a new ID. **Forks and branches are unsupported.** Claude Code may create a local copy, but the gateway blocks inference for it. Resume the original conversation by ID or start a fresh `claude` session. A missing startup hook, a new ID after `/clear`, or a gateway restart before the first binding can also require a fresh session.
+
+Setup asks before replacing an existing status line. Enter provider keys only at the hidden prompt in an independent terminal. The test runner supplies random synthetic values. With no compatible keyring, credentials disappear when the gateway exits. Run setup again to reconnect.
 
 | Command | Behavior |
 | --- | --- |
@@ -37,7 +39,7 @@ Switching providers can share previous instructions, files, tool results and mes
 
 Run `npx openccmodels uninstall` from the local package. Close other sessions first. The gateway freezes routing during the review. Choose `pending` to leave the freeze in place or `cancel` to resume normal service. For each affected conversation, explicitly consent before continuing with Claude. The next message is yours to write. A switch may share prior context with Anthropic and incur charges. Deferred, unreadable or uncertain sessions can prevent removal. Never remove the routing settings by hand to bypass a pending migration.
 
-Uninstall retains the separate Claude Code profile and its history in `~/.local/share/openccmodels-claude`. It does not merge conversations into the default profile.
+Uninstall retains the separate Claude Code profile and its history in `~/.local/share/openccmodels-claude`. It does not merge conversations into the default profile. A blocked child containing external history can leave removal pending. This build has no automatic way to migrate an unverified child.
 
 ## Development
 
