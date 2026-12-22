@@ -1,0 +1,452 @@
+{
+  "cli": "2.1.354 (Claude Code)",
+  "clean_removal": {
+    "ended": true,
+    "files_gone": true,
+    "preserved": true,
+    "extras": []
+  },
+  "profile_setup": {
+    "default_unchanged": true,
+    "independent": true,
+    "implicit": true
+  },
+  "setup": {
+    "idempotent": true,
+    "rows": 2,
+    "status": true,
+    "service": false
+  },
+  "picker": {
+    "alternate": [],
+    "ports": [
+      19001,
+      19001,
+      19001
+    ],
+    "nonstream": [],
+    "raw": false,
+    "auth": true,
+    "files_unchanged": true,
+    "sources": "on/on",
+    "completed": true,
+    "clean_exit": true,
+    "prior": true,
+    "current": [
+      19001,
+      19001,
+      19001
+    ]
+  },
+  "resume": {
+    "alternate": [],
+    "ports": [
+      19001
+    ],
+    "nonstream": [],
+    "raw": false,
+    "auth": true,
+    "files_unchanged": true,
+    "sources": "on/on",
+    "ok": true,
+    "timeout": false,
+    "rc": 0,
+    "prior": true,
+    "native_history": false
+  },
+  "continue": {
+    "alternate": [],
+    "ports": [
+      19001
+    ],
+    "nonstream": [],
+    "raw": false,
+    "auth": true,
+    "files_unchanged": true,
+    "sources": "on/on",
+    "ok": true,
+    "timeout": false,
+    "rc": 0,
+    "prior": true,
+    "native_history": false
+  },
+  "fork": {
+    "alternate": [],
+    "ports": [
+      19001
+    ],
+    "nonstream": [],
+    "raw": false,
+    "auth": true,
+    "files_unchanged": true,
+    "sources": "on/on",
+    "ok": true,
+    "timeout": false,
+    "rc": 0,
+    "prior": true,
+    "native_history": false
+  },
+  "resume_fork": {
+    "alternate": [],
+    "ports": [
+      19001
+    ],
+    "nonstream": [],
+    "raw": false,
+    "auth": true,
+    "files_unchanged": true,
+    "sources": "on/on",
+    "ok": true,
+    "timeout": false,
+    "rc": 0,
+    "prior": true,
+    "native_history": false
+  },
+  "nested_fork": {
+    "alternate": [],
+    "ports": [
+      19001
+    ],
+    "nonstream": [],
+    "raw": false,
+    "auth": true,
+    "files_unchanged": true,
+    "sources": "on/on",
+    "ok": true,
+    "timeout": false,
+    "rc": 0,
+    "prior": true,
+    "native_history": false
+  },
+  "branch": {
+    "prior": true,
+    "sent": true,
+    "ports": [
+      19001
+    ],
+    "correct": true
+  },
+  "resume_branch": {
+    "alternate": [],
+    "ports": [
+      19001
+    ],
+    "nonstream": [],
+    "raw": false,
+    "auth": true,
+    "files_unchanged": true,
+    "sources": "on/on",
+    "ok": true,
+    "timeout": false,
+    "rc": 0,
+    "prior": true,
+    "native_history": false
+  },
+  "project_profile_override": {
+    "alternate": [],
+    "ports": [
+      19001
+    ],
+    "nonstream": [],
+    "raw": false,
+    "auth": true,
+    "files_unchanged": true,
+    "sources": "on/on",
+    "ok": true,
+    "timeout": false,
+    "rc": 0,
+    "prior": true,
+    "native_history": false
+  },
+  "changed_fork": {
+    "alternate": [],
+    "ports": [
+      19000
+    ],
+    "nonstream": [],
+    "raw": false,
+    "auth": true,
+    "files_unchanged": true,
+    "sources": "on/on",
+    "ok": true,
+    "timeout": false,
+    "rc": 0,
+    "prior": true,
+    "native_history": false
+  },
+  "changed_branch": {
+    "prior": true,
+    "sent": true,
+    "ports": [
+      19000
+    ],
+    "correct": false
+  },
+  "pinned_fork": {
+    "alternate": [],
+    "ports": [
+      19001
+    ],
+    "nonstream": [],
+    "raw": false,
+    "auth": true,
+    "files_unchanged": true,
+    "sources": "on/on",
+    "ok": true,
+    "timeout": false,
+    "rc": 0,
+    "prior": true,
+    "native_history": false
+  },
+  "branch_inherits_binding": false,
+  "fork_inherits_binding": false,
+  "separation": {
+    "default_unchanged": true,
+    "children": true,
+    "transcript_count": 7,
+    "default_overlap": false
+  },
+  "original_seed": {
+    "alternate": [
+      19006
+    ],
+    "ports": [
+      19006
+    ],
+    "nonstream": [],
+    "raw": false,
+    "auth": true,
+    "files_unchanged": true,
+    "sources": "missing",
+    "ok": true,
+    "timeout": false,
+    "rc": 0,
+    "prior": false,
+    "native_history": true
+  },
+  "stock_only": {
+    "other_files": 0,
+    "daemon_changed": false,
+    "daemon_before": 0,
+    "daemon_after": 0
+  },
+  "newest_isolated": {
+    "alternate": [],
+    "ports": [
+      19001
+    ],
+    "nonstream": [],
+    "raw": false,
+    "auth": true,
+    "files_unchanged": true,
+    "sources": "on/on",
+    "ok": true,
+    "timeout": false,
+    "rc": 0,
+    "prior": true,
+    "native_history": false
+  },
+  "after_isolated_resume": {
+    "other_files": 0,
+    "daemon_changed": true,
+    "daemon_before": 0,
+    "daemon_after": 2
+  },
+  "stock_byte_preservation": false,
+  "original_parent": {
+    "alternate": [],
+    "ports": [],
+    "nonstream": [],
+    "raw": false,
+    "auth": false,
+    "files_unchanged": true,
+    "sources": "missing",
+    "ok": false,
+    "timeout": false,
+    "rc": 1,
+    "prior": false,
+    "native_history": false
+  },
+  "original_fork": {
+    "alternate": [],
+    "ports": [],
+    "nonstream": [],
+    "raw": false,
+    "auth": false,
+    "files_unchanged": true,
+    "sources": "missing",
+    "ok": false,
+    "timeout": false,
+    "rc": 1,
+    "prior": false,
+    "native_history": false
+  },
+  "original_nested": {
+    "alternate": [],
+    "ports": [],
+    "nonstream": [],
+    "raw": false,
+    "auth": false,
+    "files_unchanged": true,
+    "sources": "missing",
+    "ok": false,
+    "timeout": false,
+    "rc": 1,
+    "prior": false,
+    "native_history": false
+  },
+  "original_branch": {
+    "alternate": [],
+    "ports": [],
+    "nonstream": [],
+    "raw": false,
+    "auth": false,
+    "files_unchanged": true,
+    "sources": "missing",
+    "ok": false,
+    "timeout": false,
+    "rc": 1,
+    "prior": false,
+    "native_history": false
+  },
+  "original_changed_fork": {
+    "alternate": [],
+    "ports": [],
+    "nonstream": [],
+    "raw": false,
+    "auth": false,
+    "files_unchanged": true,
+    "sources": "missing",
+    "ok": false,
+    "timeout": false,
+    "rc": 1,
+    "prior": false,
+    "native_history": false
+  },
+  "original_changed_branch": {
+    "alternate": [],
+    "ports": [],
+    "nonstream": [],
+    "raw": false,
+    "auth": false,
+    "files_unchanged": true,
+    "sources": "missing",
+    "ok": false,
+    "timeout": false,
+    "rc": 1,
+    "prior": false,
+    "native_history": false
+  },
+  "original_project_override": {
+    "alternate": [],
+    "ports": [],
+    "nonstream": [],
+    "raw": false,
+    "auth": false,
+    "files_unchanged": true,
+    "sources": "missing",
+    "ok": false,
+    "timeout": false,
+    "rc": 1,
+    "prior": false,
+    "native_history": false
+  },
+  "original_fork_attempt": {
+    "alternate": [],
+    "ports": [],
+    "nonstream": [],
+    "raw": false,
+    "auth": false,
+    "files_unchanged": true,
+    "sources": "missing",
+    "ok": false,
+    "timeout": false,
+    "rc": 1,
+    "prior": false,
+    "native_history": false
+  },
+  "original_continue": {
+    "alternate": [
+      19006
+    ],
+    "ports": [
+      19006
+    ],
+    "nonstream": [],
+    "raw": false,
+    "auth": true,
+    "files_unchanged": true,
+    "sources": "missing",
+    "ok": true,
+    "timeout": false,
+    "rc": 0,
+    "prior": false,
+    "native_history": true
+  },
+  "original_explicit": {
+    "alternate": [
+      19006
+    ],
+    "ports": [
+      19006
+    ],
+    "nonstream": [],
+    "raw": false,
+    "auth": true,
+    "files_unchanged": true,
+    "sources": "missing",
+    "ok": true,
+    "timeout": false,
+    "rc": 0,
+    "prior": false,
+    "native_history": true
+  },
+  "original_continue_fork": {
+    "alternate": [
+      19006
+    ],
+    "ports": [
+      19006
+    ],
+    "nonstream": [],
+    "raw": false,
+    "auth": true,
+    "files_unchanged": true,
+    "sources": "missing",
+    "ok": true,
+    "timeout": false,
+    "rc": 0,
+    "prior": false,
+    "native_history": true
+  },
+  "isolated": true,
+  "native_controls": true,
+  "original_interactive": {
+    "ordinary": true,
+    "missing": true,
+    "hidden": true,
+    "retained": true,
+    "leaked": false
+  },
+  "profile_isolation": true,
+  "shared_profile_control": {
+    "alternate": [
+      19006
+    ],
+    "ports": [
+      19006
+    ],
+    "nonstream": [],
+    "raw": true,
+    "auth": false,
+    "files_unchanged": true,
+    "sources": "on/on",
+    "ok": true,
+    "timeout": false,
+    "rc": 0,
+    "prior": true,
+    "native_history": false
+  },
+  "inherited_context_observed": true,
+  "release_gate": false
+}

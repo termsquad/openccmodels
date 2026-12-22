@@ -1,0 +1,126 @@
+{
+  "cli": "2.1.354 (Claude Code)",
+  "clean_removal": {
+    "ended": true,
+    "files_gone": true,
+    "preserved": true,
+    "extras": []
+  },
+  "profile_setup": {
+    "default_unchanged": true,
+    "independent": true,
+    "implicit": true
+  },
+  "setup": {
+    "idempotent": true,
+    "rows": 2,
+    "status": true,
+    "service": false
+  },
+  "picker": {
+    "alternate": [],
+    "ports": [
+      19001,
+      19001,
+      19001
+    ],
+    "nonstream": [],
+    "raw": false,
+    "auth": true,
+    "files_unchanged": true,
+    "sources": "on/on",
+    "completed": true,
+    "clean_exit": true,
+    "prior": true,
+    "current": [
+      19001,
+      19001,
+      19001
+    ]
+  },
+  "original_seed": {
+    "alternate": [
+      19006
+    ],
+    "ports": [
+      19006
+    ],
+    "nonstream": [],
+    "raw": false,
+    "auth": true,
+    "files_unchanged": true,
+    "sources": "missing",
+    "ok": true,
+    "timeout": false,
+    "rc": 0,
+    "prior": false,
+    "native_history": true
+  },
+  "stock_only": {
+    "other_files": 0,
+    "daemon_changed": false,
+    "daemon_before": 0,
+    "daemon_after": 0
+  },
+  "writes_before": [],
+  "newest_isolated": {
+    "alternate": [],
+    "ports": [
+      19001
+    ],
+    "nonstream": [],
+    "raw": false,
+    "auth": true,
+    "files_unchanged": true,
+    "sources": "on/on",
+    "ok": true,
+    "timeout": false,
+    "rc": 0,
+    "prior": true,
+    "native_history": false
+  },
+  "after_isolated_resume": {
+    "other_files": 0,
+    "daemon_changed": true,
+    "daemon_before": 0,
+    "daemon_after": 2
+  },
+  "stock_byte_preservation": false,
+  "writes_after": [
+    {
+      "stock_executable": true,
+      "exact": true,
+      "size": 2
+    }
+  ],
+  "daemon": {
+    "exists": true,
+    "empty_object": true,
+    "mode": "0o100600"
+  },
+  "original_explicit": {
+    "alternate": [
+      19006
+    ],
+    "ports": [
+      19006
+    ],
+    "nonstream": [],
+    "raw": false,
+    "auth": true,
+    "files_unchanged": true,
+    "sources": "missing",
+    "ok": true,
+    "timeout": false,
+    "rc": 0,
+    "prior": false,
+    "native_history": true
+  },
+  "writes_end": [
+    {
+      "stock_executable": true,
+      "exact": true,
+      "size": 2
+    }
+  ]
+}

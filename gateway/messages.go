@@ -1,0 +1,192 @@
+package main
+
+import (
+	"bytes"
+	"compress/gzip"
+	"encoding/json"
+	"io"
+	"net/http"
+	"strings"
+)
+
+// Only a request addressed to the native HTTPS origin may carry a
+// subscription header. The offline executable uses loopback fixtures.
+func nativeHeaders(out, in *http.Request) bool {
+	if out.URL.Scheme == "http" && out.URL.Hostname() == "127.0.0.1" {
+		if in.Header.Get("X-Api-Key") == "mock-native" {
+			out.Header.Set("X-Api-Key", "mock-native")
+			return true
+		}
+		if in.Header.Get("Authorization") == "Bearer mock-native" {
+			out.Header.Set("Authorization", "Bearer mock-native")
+			out.Header.Set("Anthropic-Beta", in.Header.Get("Anthropic-Beta"))
+			return true
+		}
+		return false
+	}
+	if out.URL.Scheme != "https" || out.URL.Host != "api.anthropic.com" || out.URL.User != nil ||
+		len(in.Header.Values("X-Api-Key")) != 0 || len(in.Header.Values("Authorization")) != 1 ||
+		len(in.Header.Values("Anthropic-Version")) != 1 || in.Header.Get("Anthropic-Version") != "2023-06-01" {
+		return false
+	}
+	bearer, ok := strings.CutPrefix(in.Header.Get("Authorization"), "Bearer ")
+	if !ok || bearer == "" || strings.ContainsAny(bearer, " ,\t\r\n") {
+		return false
+	}
+	oauth := false
+	for _, line := range in.Header.Values("Anthropic-Beta") {
+		for _, feature := range strings.Split(line, ",") {
+			if strings.HasPrefix(strings.TrimSpace(feature), "oauth-") {
+				oauth = true
+			}
+		}
+	}
+	if !oauth {
+		return false
+	}
+	for _, name := range []string{"Authorization", "Anthropic-Beta", "Anthropic-Version"} {
+		out.Header[name] = in.Header.Values(name)
+	}
+	if in.URL.RawQuery == "beta=true" {
+		out.URL.RawQuery = "beta=true"
+	}
+	return true
+}
+
+func reject(w http.ResponseWriter, status int) {
+	http.Error(w, "OpenCCModels blocked this request", status)
+}
+func (s *gateway) messages(w http.ResponseWriter, r *http.Request) {
+	count := r.URL.Path == "/v1/messages/count_tokens"
+	if r.Method != "POST" || (!count && r.URL.Path != "/v1/messages") {
+		reject(w, 404)
+		return
+	}
+	var input io.Reader = http.MaxBytesReader(w, r.Body, 32<<20)
+	switch r.Header.Get("Content-Encoding") {
+	case "gzip":
+		gz, err := gzip.NewReader(input)
+		if err != nil {
+			reject(w, 400)
+			return
+		}
+		defer gz.Close()
+		input = gz
+	case "":
+	default:
+		reject(w, 415)
+		return
+	}
+	b, err := io.ReadAll(io.LimitReader(input, (32<<20)+1))
+	var body map[string]json.RawMessage
+	var id string
+	if err != nil || len(b) > 32<<20 || json.Unmarshal(b, &body) != nil || json.Unmarshal(body["model"], &id) != nil {
+		reject(w, 400)
+		return
+	}
+	session := r.Header.Get("X-Claude-Code-Session-Id")
+	if len(r.Header.Values("X-Claude-Code-Session-Id")) != 1 || !validSession.MatchString(session) {
+		reject(w, 400)
+		return
+	}
+	s.mu.Lock()
+	slot, model := s.route(id)
+	_, known := s.binding(session)
+	allowed := known && slot >= 0 && !(slot == 2 && count) && (!s.Frozen || (slot == 0 && s.grant == session && id == "claude-sonnet-4-6"))
+	key := ""
+	if allowed && slot > 0 {
+		key = s.credential(slot)
+		allowed = key != ""
+	}
+	if allowed && !s.Frozen {
+		allowed = s.admit(session, id, slot)
+	}
+	if !allowed {
+		s.mu.Unlock()
+		reject(w, 403)
+		return
+	}
+	migrating := s.Frozen && !count
+	if migrating {
+		s.grant = ""
+	}
+	s.active++
+	s.mu.Unlock()
+	defer func() { s.mu.Lock(); s.active--; s.mu.Unlock() }()
+	body["model"], _ = json.Marshal(model)
+	payload, err := json.Marshal(body)
+	if err != nil {
+		reject(w, 400)
+		return
+	}
+	req, err := http.NewRequestWithContext(r.Context(), "POST", s.origins[slot]+r.URL.Path, bytes.NewReader(payload))
+	if err != nil {
+		reject(w, 500)
+		return
+	}
+	req.Header.Set("Content-Type", "application/json")
+	req.Header.Set("Anthropic-Version", "2023-06-01")
+	if slot == 0 {
+		if !nativeHeaders(req, r) {
+			reject(w, 401)
+			return
+		}
+	} else {
+		auth(req, slot, key)
+		if slot == 1 && !count {
+			req.Header.Set("X-CI-Model-Lock", "1")
+		}
+		if slot == 2 {
+			req.Header.Set("CommandCode-Session-Id", session)
+		}
+	}
+	res, err := s.client.Do(req)
+	if err != nil {
+		reject(w, 502)
+		return
+	}
+	defer res.Body.Close()
+	typ := strings.Split(res.Header.Get("Content-Type"), ";")[0]
+	if res.StatusCode != 200 || (typ != "text/event-stream" && typ != "application/json") {
+		reject(w, 502)
+		return
+	}
+	w.Header().Set("Content-Type", typ)
+	buf := make([]byte, 8192)
+	var tail []byte
+	for {
+		n, err := res.Body.Read(buf)
+		if n > 0 {
+			if _, e := w.Write(buf[:n]); e != nil {
+				return
+			}
+			w.(http.Flusher).Flush()
+			if migrating {
+				tail = append(tail, buf[:n]...)
+				if len(tail) > 1024 {
+					tail = tail[len(tail)-1024:]
+				}
+			}
+		}
+		if err == io.EOF {
+			break
+		}
+		if err != nil {
+			panic(http.ErrAbortHandler)
+		}
+	}
+	if migrating && bytes.Contains(tail, []byte("\nevent: message_stop\n")) {
+		s.mu.Lock()
+		defer s.mu.Unlock()
+		if s.Frozen {
+			v := s.Sessions[session]
+			v.NativeTurn = true
+			s.Sessions[session] = v
+			s.grant = ""
+			if !s.save() {
+				v.NativeTurn = false
+				s.Sessions[session] = v
+			}
+		}
+	}
+}

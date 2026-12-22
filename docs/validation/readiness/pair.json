@@ -1,0 +1,147 @@
+{
+  "cli": "2.1.354 (Claude Code)",
+  "clean_removal": {
+    "ended": true,
+    "files_gone": true,
+    "preserved": true,
+    "extras": []
+  },
+  "profile_setup": {
+    "default_unchanged": true,
+    "independent": true,
+    "implicit": true
+  },
+  "setup": {
+    "idempotent": true,
+    "rows": 1,
+    "status": true,
+    "service": false
+  },
+  "native": {
+    "ok": true,
+    "timeout": false,
+    "rc": 0,
+    "wall_ms": 586.43,
+    "peak_mib": 337.35,
+    "cpu_ms": 649.03,
+    "ports": [
+      19000
+    ],
+    "auth": true,
+    "raw_ci": false,
+    "tool_result": false,
+    "command_completed": false,
+    "read_marker": false
+  },
+  "ci": {
+    "ok": true,
+    "timeout": false,
+    "rc": 0,
+    "wall_ms": 549.71,
+    "peak_mib": 337.35,
+    "cpu_ms": 618.83,
+    "ports": [
+      19001
+    ],
+    "auth": true,
+    "raw_ci": false,
+    "tool_result": false,
+    "command_completed": false,
+    "read_marker": false
+  },
+  "ui": {
+    "providers": true,
+    "off": true,
+    "on": true,
+    "picker": true,
+    "dispatches": 0
+  },
+  "switch": [
+    {
+      "completed": true,
+      "markers": [
+        19000,
+        19000,
+        19000
+      ],
+      "ports": [
+        19000,
+        19000,
+        19000
+      ],
+      "prompt": [
+        19000,
+        19000,
+        19000
+      ],
+      "prior": true,
+      "auth": true
+    },
+    {
+      "completed": true,
+      "markers": [
+        19001,
+        19001
+      ],
+      "ports": [
+        19001,
+        19001
+      ],
+      "prompt": [
+        19001
+      ],
+      "prior": true,
+      "auth": true
+    },
+    {
+      "completed": true,
+      "markers": [
+        19000
+      ],
+      "ports": [
+        19000
+      ],
+      "prompt": [],
+      "prior": true,
+      "auth": true
+    }
+  ],
+  "trace_conversation": [
+    [
+      "SessionStart",
+      "startup",
+      null,
+      null,
+      null
+    ],
+    [
+      "PreModelSwitch",
+      "picker",
+      "claude-sonnet-4-6",
+      "occ/ci/shared",
+      "occ/ci/shared"
+    ],
+    [
+      "PostModelSwitch",
+      "picker",
+      "claude-sonnet-4-6",
+      "occ/ci/shared",
+      "occ/ci/shared"
+    ],
+    [
+      "PreModelSwitch",
+      "picker",
+      "occ/ci/shared",
+      "claude-sonnet-5-6",
+      "sonnet"
+    ],
+    [
+      "PostModelSwitch",
+      "picker",
+      "occ/ci/shared",
+      "claude-sonnet-5-6",
+      "sonnet"
+    ]
+  ],
+  "pair_passed": true
+}

@@ -1,0 +1,81 @@
+import { isDeepStrictEqual as same } from 'node:util'
+
+export type Settings = Record<string, any>
+export type Snapshot = {
+  Providers: { Models: string[] | null; Stale: boolean; Disabled: boolean; Keyring: boolean }[]
+  Sessions: Record<
+    string,
+    { Model: string; NativeOnly?: boolean; NativeTurn: boolean; Verified: boolean }
+  >
+  Frozen: boolean
+  Available: boolean[]
+  PID: number
+}
+export const names = ['Anthropic', 'CheaperInference', 'Command Code']
+export const codes = ['native', 'ci', 'cc']
+export function rows(data: Snapshot) {
+  return [1, 2].flatMap((i) =>
+    data.Available[i]
+      ? (data.Providers[i].Models ?? []).map((id) => ({
+          model: 'occ/' + codes[i] + '/' + id,
+          label: names[i] + ' · ' + id,
+        }))
+      : [],
+  )
+}
+
+export function merge(base: Settings, own: Settings) {
+  const result = { ...base, ...own }
+  if (own.env) result.env = { ...base.env, ...own.env }
+  return result
+}
+
+// Revert only keys that the installer actually changed.
+export function restore(current: Settings, before: Settings, installed: Settings): Settings {
+  const result = { ...current }
+  for (const k of Object.keys(installed)) {
+    if (same(before[k], installed[k])) continue
+    if (k === 'env') {
+      result.env = restore(current.env ?? {}, before.env ?? {}, installed.env)
+      if (!before.env && !Object.keys(result.env).length) delete result.env
+      continue
+    }
+    if (!same(current[k], installed[k])) throw Error('Configuration changed. Removal paused.')
+    if (k in before) result[k] = before[k]
+    else delete result[k]
+  }
+  return result
+}
+
+export function parseCommand(args: string): [string, number] {
+  if (!args) return ['status', 0]
+  const match = /^(refresh|connect|disconnect|disable|enable) (ci|cc)$/.exec(args)
+  if (!match) throw Error('Use /providers for help.')
+  return [match[1], codes.indexOf(match[2])]
+}
+
+export function render(input: Settings) {
+  const id = String(input.model?.id ?? 'unknown').replace(/[^a-zA-Z0-9._:/-]/g, '')
+  const [, code, external] = /^occ\/(ci|cc)\/(.+)$/.exec(id) ?? []
+  const provider = code
+    ? names[codes.indexOf(code)]
+    : id.startsWith('claude-')
+      ? 'Anthropic'
+      : 'Unknown'
+  const parts = [provider, external ?? id]
+  const ctx = input.context_window ?? {}
+  const pct = ctx.used_percentage
+  if (Number.isFinite(pct) && pct >= 0 && pct <= 100) {
+    const n = Math.round(pct / 10)
+    parts.push('█'.repeat(n) + '░'.repeat(10 - n) + ' ' + Math.round(pct) + '% ctx')
+  }
+  const u = ctx.current_usage
+  if (u) {
+    const total = u.input_tokens + u.cache_read_input_tokens + u.cache_creation_input_tokens
+    if (Number.isFinite(total) && total > 0)
+      parts.push(Math.round((100 * u.cache_read_input_tokens) / total) + '% cache')
+  }
+  if (Number.isSafeInteger(ctx.total_output_tokens))
+    parts.push(ctx.total_output_tokens + ' output tokens')
+  return parts.join(' · ')
+}

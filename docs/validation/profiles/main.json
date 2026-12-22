@@ -1,0 +1,348 @@
+{
+  "cli": "2.1.354 (Claude Code)",
+  "clean_removal": {
+    "ended": true,
+    "files_gone": true,
+    "preserved": true,
+    "extras": []
+  },
+  "profile_setup": {
+    "default_unchanged": true,
+    "independent": true,
+    "implicit": true
+  },
+  "setup": {
+    "idempotent": true,
+    "rows": 2,
+    "status": true,
+    "service": false
+  },
+  "native": {
+    "ok": true,
+    "timeout": false,
+    "rc": 0,
+    "wall_ms": 505.09,
+    "peak_mib": 337.27,
+    "cpu_ms": 496.49,
+    "ports": [
+      19000
+    ],
+    "auth": true,
+    "raw_ci": false,
+    "tool_result": false,
+    "command_completed": false,
+    "read_marker": false
+  },
+  "ci": {
+    "ok": true,
+    "timeout": false,
+    "rc": 0,
+    "wall_ms": 669.87,
+    "peak_mib": 337.27,
+    "cpu_ms": 470.15,
+    "ports": [
+      19001
+    ],
+    "auth": true,
+    "raw_ci": false,
+    "tool_result": false,
+    "command_completed": false,
+    "read_marker": false
+  },
+  "cc": {
+    "ok": true,
+    "timeout": false,
+    "rc": 0,
+    "wall_ms": 741.67,
+    "peak_mib": 337.27,
+    "cpu_ms": 472.19,
+    "ports": [
+      19002
+    ],
+    "auth": true,
+    "raw_ci": false,
+    "tool_result": false,
+    "command_completed": false,
+    "read_marker": false
+  },
+  "ui": {
+    "providers": true,
+    "off": true,
+    "on": true,
+    "picker": true,
+    "dispatches": 0
+  },
+  "switch": [
+    {
+      "completed": true,
+      "markers": [
+        19000,
+        19000,
+        19000
+      ],
+      "ports": [
+        19000,
+        19000,
+        19000
+      ],
+      "prompt": [
+        19000,
+        19000,
+        19000
+      ],
+      "prior": true,
+      "auth": true
+    },
+    {
+      "completed": true,
+      "markers": [
+        19001,
+        19001
+      ],
+      "ports": [
+        19001,
+        19001
+      ],
+      "prompt": [
+        19001
+      ],
+      "prior": true,
+      "auth": true
+    },
+    {
+      "completed": true,
+      "markers": [
+        19002
+      ],
+      "ports": [
+        19002
+      ],
+      "prompt": [],
+      "prior": true,
+      "auth": true
+    },
+    {
+      "completed": true,
+      "markers": [
+        19000
+      ],
+      "ports": [
+        19000
+      ],
+      "prompt": [],
+      "prior": true,
+      "auth": true
+    }
+  ],
+  "trace_conversation": [
+    [
+      "SessionStart",
+      "startup",
+      null,
+      null,
+      null
+    ],
+    [
+      "PreModelSwitch",
+      "picker",
+      "claude-sonnet-4-6",
+      "occ/ci/shared",
+      "occ/ci/shared"
+    ],
+    [
+      "PostModelSwitch",
+      "picker",
+      "claude-sonnet-4-6",
+      "occ/ci/shared",
+      "occ/ci/shared"
+    ],
+    [
+      "PreModelSwitch",
+      "picker",
+      "occ/ci/shared",
+      "occ/cc/shared",
+      "occ/cc/shared"
+    ],
+    [
+      "PostModelSwitch",
+      "picker",
+      "occ/ci/shared",
+      "occ/cc/shared",
+      "occ/cc/shared"
+    ],
+    [
+      "PreModelSwitch",
+      "picker",
+      "occ/cc/shared",
+      "claude-sonnet-5-6",
+      "sonnet"
+    ],
+    [
+      "PostModelSwitch",
+      "picker",
+      "occ/cc/shared",
+      "claude-sonnet-5-6",
+      "sonnet"
+    ]
+  ],
+  "control_denied": true,
+  "idle": {
+    "rss_mib": 12.44,
+    "cpu_ms": 0
+  },
+  "direct": {
+    "ttfb_ms": {
+      "n": 400,
+      "median": 3.279,
+      "p95": 5.794
+    },
+    "end_ms": {
+      "n": 400,
+      "median": 5.959,
+      "p95": 9.613
+    },
+    "wall_s": 0.672,
+    "connections": 4
+  },
+  "gateway": {
+    "ttfb_ms": {
+      "n": 400,
+      "median": 3.144,
+      "p95": 5.252
+    },
+    "end_ms": {
+      "n": 400,
+      "median": 5.712,
+      "p95": 8.691
+    },
+    "wall_s": 0.625,
+    "connections": 4,
+    "cpu_one_core_pct": 46.41,
+    "rss_after_mib": 12.91
+  },
+  "stream": {
+    "status": 200,
+    "first_ms": 3.42,
+    "end_ms": 63.79
+  },
+  "redirect": {
+    "status": 502,
+    "ports": [
+      19002
+    ]
+  },
+  "cancel": true,
+  "parallel": {
+    "ok": true,
+    "ports": [
+      19000,
+      19001,
+      19001,
+      19002
+    ],
+    "auth": true
+  },
+  "tool": {
+    "ok": true,
+    "timeout": false,
+    "rc": 0,
+    "wall_ms": 722.48,
+    "peak_mib": 337.27,
+    "cpu_ms": 696.58,
+    "ports": [
+      19001,
+      19001
+    ],
+    "auth": true,
+    "raw_ci": false,
+    "tool_result": true,
+    "command_completed": true,
+    "read_marker": false
+  },
+  "profile_path_inherited": true,
+  "isolation": {
+    "profile_read": false,
+    "default_read": false,
+    "client": false,
+    "provider": false,
+    "policy": false,
+    "connected": false,
+    "accepted": false,
+    "write": false
+  },
+  "read": {
+    "ok": true,
+    "timeout": false,
+    "rc": 0,
+    "wall_ms": 502.41,
+    "peak_mib": 337.27,
+    "cpu_ms": 514.03,
+    "ports": [
+      19001,
+      19001
+    ],
+    "auth": true,
+    "raw_ci": false,
+    "tool_result": true,
+    "command_completed": false,
+    "read_marker": false
+  },
+  "ordinary_read": {
+    "ok": true,
+    "timeout": false,
+    "rc": 0,
+    "wall_ms": 543.62,
+    "peak_mib": 337.27,
+    "cpu_ms": 560.98,
+    "ports": [
+      19001,
+      19001
+    ],
+    "auth": true,
+    "raw_ci": false,
+    "tool_result": true,
+    "command_completed": false,
+    "read_marker": true
+  },
+  "secret_scan": true,
+  "project_override": {
+    "ports": [
+      19001
+    ],
+    "raw_id": false,
+    "routing_protected": true
+  },
+  "start_ms": 171.2,
+  "restart": {
+    "new_pid": true,
+    "available": [
+      true,
+      false,
+      false
+    ]
+  },
+  "after_restart": {
+    "status": 403,
+    "dispatches": 0
+  },
+  "pending": {
+    "frozen": true,
+    "configuration": true
+  },
+  "checks": {
+    "setup": true,
+    "removal": true,
+    "ui": true,
+    "routes": true,
+    "conversation": true,
+    "tools": true,
+    "default_profile": true,
+    "credentials": true,
+    "stream": true,
+    "parallel": true,
+    "no_redirect": true,
+    "restart": true,
+    "pending": true
+  },
+  "routing_gate": true
+}

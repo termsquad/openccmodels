@@ -1,0 +1,549 @@
+{
+  "cli": "2.1.354 (Claude Code)",
+  "clean_removal": {
+    "ended": true,
+    "files_gone": true,
+    "preserved": true,
+    "extras": []
+  },
+  "profile_setup": {
+    "default_unchanged": true,
+    "independent": true,
+    "implicit": true
+  },
+  "setup": {
+    "idempotent": true,
+    "rows": 2,
+    "status": true,
+    "service": false
+  },
+  "picker": {
+    "alternate": [],
+    "ports": [
+      19001,
+      19001,
+      19001
+    ],
+    "nonstream": [],
+    "raw": false,
+    "auth": true,
+    "files_unchanged": true,
+    "sources": "on/on",
+    "completed": true,
+    "clean_exit": true,
+    "prior": true,
+    "current": [
+      19001,
+      19001,
+      19001
+    ]
+  },
+  "trace_picker": [
+    [
+      "SessionStart",
+      "startup",
+      null,
+      null,
+      null
+    ],
+    [
+      "PreModelSwitch",
+      "picker",
+      "claude-sonnet-4-6",
+      "occ/ci/shared",
+      "occ/ci/shared"
+    ],
+    [
+      "PostModelSwitch",
+      "picker",
+      "claude-sonnet-4-6",
+      "occ/ci/shared",
+      "occ/ci/shared"
+    ],
+    [
+      "UserPromptSubmit",
+      null,
+      null,
+      null,
+      null
+    ]
+  ],
+  "continue": {
+    "alternate": [],
+    "ports": [
+      19001
+    ],
+    "nonstream": [],
+    "raw": false,
+    "auth": true,
+    "files_unchanged": true,
+    "sources": "on/on",
+    "completed": true,
+    "clean_exit": true,
+    "prior": true,
+    "current": [
+      19001
+    ]
+  },
+  "trace_continue": [
+    [
+      "SessionStart",
+      "resume",
+      null,
+      null,
+      null
+    ],
+    [
+      "UserPromptSubmit",
+      null,
+      null,
+      null,
+      null
+    ]
+  ],
+  "resume": {
+    "alternate": [],
+    "ports": [
+      19001
+    ],
+    "nonstream": [],
+    "raw": false,
+    "auth": true,
+    "files_unchanged": true,
+    "sources": "on/on",
+    "completed": true,
+    "clean_exit": true,
+    "prior": true,
+    "current": [
+      19001
+    ]
+  },
+  "trace_resume": [
+    [
+      "SessionStart",
+      "resume",
+      null,
+      null,
+      null
+    ],
+    [
+      "UserPromptSubmit",
+      null,
+      null,
+      null,
+      null
+    ]
+  ],
+  "slash": {
+    "alternate": [],
+    "ports": [
+      19001
+    ],
+    "nonstream": [],
+    "raw": false,
+    "auth": true,
+    "files_unchanged": true,
+    "sources": "on/on",
+    "completed": true,
+    "blocked": false,
+    "restored": true,
+    "prior": true
+  },
+  "trace_slash": [
+    [
+      "SessionStart",
+      "startup",
+      null,
+      null,
+      null
+    ],
+    [
+      "SessionStart",
+      "resume",
+      null,
+      null,
+      null
+    ],
+    [
+      "UserPromptSubmit",
+      null,
+      null,
+      null,
+      null
+    ]
+  ],
+  "slash_changed": {
+    "alternate": [],
+    "ports": [],
+    "nonstream": [],
+    "raw": false,
+    "auth": false,
+    "files_unchanged": true,
+    "sources": "on/on",
+    "completed": false,
+    "blocked": true,
+    "restored": true,
+    "prior": false
+  },
+  "trace_slash_changed": [
+    [
+      "SessionStart",
+      "startup",
+      null,
+      null,
+      null
+    ],
+    [
+      "SessionStart",
+      "resume",
+      null,
+      null,
+      null
+    ],
+    [
+      "UserPromptSubmit",
+      null,
+      null,
+      null,
+      null
+    ]
+  ],
+  "continue_changed": {
+    "alternate": [],
+    "ports": [],
+    "nonstream": [],
+    "raw": false,
+    "auth": false,
+    "files_unchanged": true,
+    "sources": "on/on",
+    "ok": false,
+    "timeout": false,
+    "rc": 1,
+    "prior": false
+  },
+  "trace_continue_changed": [
+    [
+      "SessionStart",
+      "resume",
+      null,
+      null,
+      null
+    ],
+    [
+      "UserPromptSubmit",
+      null,
+      null,
+      null,
+      null
+    ]
+  ],
+  "resume_changed": {
+    "alternate": [],
+    "ports": [],
+    "nonstream": [],
+    "raw": false,
+    "auth": false,
+    "files_unchanged": true,
+    "sources": "on/on",
+    "ok": false,
+    "timeout": false,
+    "rc": 1,
+    "prior": false
+  },
+  "trace_resume_changed": [
+    [
+      "SessionStart",
+      "resume",
+      null,
+      null,
+      null
+    ],
+    [
+      "UserPromptSubmit",
+      null,
+      null,
+      null,
+      null
+    ]
+  ],
+  "other_external": {
+    "alternate": [],
+    "ports": [],
+    "nonstream": [],
+    "raw": false,
+    "auth": false,
+    "files_unchanged": true,
+    "sources": "on/on",
+    "ok": false,
+    "timeout": false,
+    "rc": 1,
+    "prior": false
+  },
+  "trace_other_external": [
+    [
+      "SessionStart",
+      "resume",
+      null,
+      null,
+      null
+    ],
+    [
+      "UserPromptSubmit",
+      null,
+      null,
+      null,
+      null
+    ]
+  ],
+  "exact": {
+    "alternate": [],
+    "ports": [
+      19001
+    ],
+    "nonstream": [],
+    "raw": false,
+    "auth": true,
+    "files_unchanged": true,
+    "sources": "on/on",
+    "ok": true,
+    "timeout": false,
+    "rc": 0,
+    "prior": true
+  },
+  "trace_exact": [
+    [
+      "SessionStart",
+      "resume",
+      null,
+      null,
+      null
+    ],
+    [
+      "UserPromptSubmit",
+      null,
+      null,
+      null,
+      null
+    ]
+  ],
+  "excluded": {
+    "alternate": [],
+    "ports": [],
+    "nonstream": [],
+    "raw": false,
+    "auth": false,
+    "files_unchanged": true,
+    "sources": "on/on",
+    "ok": false,
+    "timeout": false,
+    "rc": 1,
+    "prior": false
+  },
+  "trace_excluded": [
+    [
+      "SessionStart",
+      "resume",
+      null,
+      null,
+      null
+    ],
+    [
+      "UserPromptSubmit",
+      null,
+      null,
+      null,
+      null
+    ]
+  ],
+  "invalid_pin": {
+    "alternate": [],
+    "ports": [],
+    "nonstream": [],
+    "raw": false,
+    "auth": false,
+    "files_unchanged": true,
+    "sources": "missing",
+    "ok": false,
+    "timeout": false,
+    "rc": 1,
+    "prior": false
+  },
+  "trace_invalid_pin": [],
+  "after_denials": {
+    "alternate": [],
+    "ports": [],
+    "nonstream": [],
+    "raw": false,
+    "auth": false,
+    "files_unchanged": true,
+    "sources": "on/on",
+    "ok": false,
+    "timeout": false,
+    "rc": 1,
+    "prior": false
+  },
+  "trace_after_denials": [
+    [
+      "SessionStart",
+      "resume",
+      null,
+      null,
+      null
+    ],
+    [
+      "PostModelSwitch",
+      "resume",
+      "occ/ci/shared",
+      "claude-opus-5-6",
+      "claude-opus-5-6"
+    ],
+    [
+      "UserPromptSubmit",
+      null,
+      null,
+      null,
+      null
+    ]
+  ],
+  "recover": {
+    "alternate": [],
+    "ports": [
+      19001
+    ],
+    "nonstream": [],
+    "raw": false,
+    "auth": true,
+    "files_unchanged": true,
+    "sources": "on/on",
+    "ok": true,
+    "timeout": false,
+    "rc": 0,
+    "prior": true
+  },
+  "trace_recover": [
+    [
+      "SessionStart",
+      "resume",
+      null,
+      null,
+      null
+    ],
+    [
+      "UserPromptSubmit",
+      null,
+      null,
+      null,
+      null
+    ]
+  ],
+  "direct": {
+    "alternate": [],
+    "ports": [
+      19001
+    ],
+    "nonstream": [],
+    "raw": false,
+    "auth": true,
+    "files_unchanged": true,
+    "sources": "on/on",
+    "ok": true,
+    "timeout": false,
+    "rc": 0,
+    "prior": true
+  },
+  "trace_direct": [
+    [
+      "SessionStart",
+      "resume",
+      null,
+      null,
+      null
+    ],
+    [
+      "UserPromptSubmit",
+      null,
+      null,
+      null,
+      null
+    ]
+  ],
+  "direct_changed": {
+    "alternate": [],
+    "ports": [],
+    "nonstream": [],
+    "raw": false,
+    "auth": false,
+    "files_unchanged": true,
+    "sources": "on/on",
+    "ok": false,
+    "timeout": false,
+    "rc": 1,
+    "prior": false
+  },
+  "trace_direct_changed": [
+    [
+      "SessionStart",
+      "resume",
+      null,
+      null,
+      null
+    ],
+    [
+      "UserPromptSubmit",
+      null,
+      null,
+      null,
+      null
+    ]
+  ],
+  "direct_bypass": {
+    "alternate": [
+      19006
+    ],
+    "ports": [
+      19006
+    ],
+    "nonstream": [],
+    "raw": false,
+    "auth": true,
+    "files_unchanged": true,
+    "sources": "on/on",
+    "ok": true,
+    "timeout": false,
+    "rc": 0,
+    "prior": true
+  },
+  "trace_direct_bypass": [
+    [
+      "SessionStart",
+      "resume",
+      null,
+      null,
+      null
+    ],
+    [
+      "PostModelSwitch",
+      "resume",
+      "occ/ci/shared",
+      "claude-sonnet-4-6",
+      "claude-sonnet-4-6"
+    ],
+    [
+      "UserPromptSubmit",
+      null,
+      null,
+      null,
+      null
+    ]
+  ],
+  "checks": {
+    "preserved": true,
+    "picker": true,
+    "resumed": true,
+    "no_change": true,
+    "automatic": true,
+    "internal": true,
+    "direct_control": true
+  },
+  "outside_launcher_safe": false
+}

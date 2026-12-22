@@ -1,0 +1,935 @@
+{
+  "cli": "2.1.354 (Claude Code)",
+  "clean_removal": {
+    "ended": true,
+    "files_gone": true,
+    "preserved": true,
+    "extras": []
+  },
+  "profile_setup": {
+    "default_unchanged": true,
+    "independent": true,
+    "implicit": true
+  },
+  "setup": {
+    "idempotent": true,
+    "rows": 2,
+    "status": true,
+    "service": false
+  },
+  "clean": {
+    "alternate": [],
+    "ports": [
+      19001
+    ],
+    "nonstream": [],
+    "raw": false,
+    "auth": true,
+    "files_unchanged": true,
+    "sources": "on/on",
+    "ok": true,
+    "timeout": false,
+    "rc": 0
+  },
+  "shared_plain": {
+    "alternate": [
+      19005
+    ],
+    "ports": [
+      19005
+    ],
+    "nonstream": [],
+    "raw": true,
+    "auth": false,
+    "files_unchanged": true,
+    "sources": "on/on",
+    "ok": true,
+    "timeout": false,
+    "rc": 0
+  },
+  "shared_pinned": {
+    "alternate": [],
+    "ports": [
+      19001
+    ],
+    "nonstream": [],
+    "raw": false,
+    "auth": true,
+    "files_unchanged": true,
+    "sources": "on/on",
+    "ok": true,
+    "timeout": false,
+    "rc": 0
+  },
+  "local_plain": {
+    "alternate": [
+      19006
+    ],
+    "ports": [
+      19006
+    ],
+    "nonstream": [],
+    "raw": true,
+    "auth": false,
+    "files_unchanged": true,
+    "sources": "on/on",
+    "ok": true,
+    "timeout": false,
+    "rc": 0
+  },
+  "local_pinned": {
+    "alternate": [],
+    "ports": [
+      19001
+    ],
+    "nonstream": [],
+    "raw": false,
+    "auth": true,
+    "files_unchanged": true,
+    "sources": "on/on",
+    "ok": true,
+    "timeout": false,
+    "rc": 0
+  },
+  "both_plain": {
+    "alternate": [
+      19006
+    ],
+    "ports": [
+      19006
+    ],
+    "nonstream": [],
+    "raw": true,
+    "auth": false,
+    "files_unchanged": true,
+    "sources": "on/on",
+    "ok": true,
+    "timeout": false,
+    "rc": 0
+  },
+  "inherited": {
+    "alternate": [
+      19006
+    ],
+    "ports": [
+      19006
+    ],
+    "nonstream": [],
+    "raw": true,
+    "auth": false,
+    "files_unchanged": true,
+    "sources": "on/on",
+    "ok": true,
+    "timeout": false,
+    "rc": 0
+  },
+  "all_sources": {
+    "alternate": [
+      19006
+    ],
+    "ports": [
+      19006
+    ],
+    "nonstream": [],
+    "raw": true,
+    "auth": false,
+    "files_unchanged": true,
+    "sources": "on/on",
+    "ok": true,
+    "timeout": false,
+    "rc": 0
+  },
+  "user_only": {
+    "alternate": [],
+    "ports": [
+      19001
+    ],
+    "nonstream": [],
+    "raw": false,
+    "auth": true,
+    "files_unchanged": true,
+    "sources": "/",
+    "ok": true,
+    "timeout": false,
+    "rc": 0
+  },
+  "user_project": {
+    "alternate": [
+      19005
+    ],
+    "ports": [
+      19005
+    ],
+    "nonstream": [],
+    "raw": true,
+    "auth": false,
+    "files_unchanged": true,
+    "sources": "on/",
+    "ok": true,
+    "timeout": false,
+    "rc": 0
+  },
+  "user_local": {
+    "alternate": [
+      19006
+    ],
+    "ports": [
+      19006
+    ],
+    "nonstream": [],
+    "raw": true,
+    "auth": false,
+    "files_unchanged": true,
+    "sources": "/on",
+    "ok": true,
+    "timeout": false,
+    "rc": 0
+  },
+  "file": {
+    "alternate": [],
+    "ports": [
+      19001
+    ],
+    "nonstream": [],
+    "raw": false,
+    "auth": true,
+    "files_unchanged": true,
+    "sources": "on/on",
+    "ok": true,
+    "timeout": false,
+    "rc": 0
+  },
+  "inline": {
+    "alternate": [],
+    "ports": [
+      19001
+    ],
+    "nonstream": [],
+    "raw": false,
+    "auth": true,
+    "files_unchanged": true,
+    "sources": "on/on",
+    "ok": true,
+    "timeout": false,
+    "rc": 0
+  },
+  "both_flags": {
+    "alternate": [],
+    "ports": [
+      19001
+    ],
+    "nonstream": [],
+    "raw": false,
+    "auth": true,
+    "files_unchanged": true,
+    "sources": "on/on",
+    "ok": true,
+    "timeout": false,
+    "rc": 0
+  },
+  "file_native": {
+    "alternate": [],
+    "ports": [
+      19000
+    ],
+    "nonstream": [],
+    "raw": false,
+    "auth": true,
+    "files_unchanged": true,
+    "sources": "on/on",
+    "ok": true,
+    "timeout": false,
+    "rc": 0
+  },
+  "file_cc": {
+    "alternate": [],
+    "ports": [
+      19002
+    ],
+    "nonstream": [],
+    "raw": false,
+    "auth": true,
+    "files_unchanged": true,
+    "sources": "on/on",
+    "ok": true,
+    "timeout": false,
+    "rc": 0
+  },
+  "inline_cc": {
+    "alternate": [],
+    "ports": [
+      19002
+    ],
+    "nonstream": [],
+    "raw": false,
+    "auth": true,
+    "files_unchanged": true,
+    "sources": "on/on",
+    "ok": true,
+    "timeout": false,
+    "rc": 0
+  },
+  "missing_file": {
+    "alternate": [],
+    "ports": [],
+    "nonstream": [],
+    "raw": false,
+    "auth": false,
+    "files_unchanged": true,
+    "sources": "missing",
+    "ok": false,
+    "timeout": false,
+    "rc": 1
+  },
+  "invalid_file": {
+    "alternate": [
+      19006
+    ],
+    "ports": [
+      19006
+    ],
+    "nonstream": [],
+    "raw": true,
+    "auth": false,
+    "files_unchanged": true,
+    "sources": "on/on",
+    "ok": true,
+    "timeout": false,
+    "rc": 0
+  },
+  "invalid_inline": {
+    "alternate": [],
+    "ports": [],
+    "nonstream": [],
+    "raw": false,
+    "auth": false,
+    "files_unchanged": true,
+    "sources": "missing",
+    "ok": false,
+    "timeout": false,
+    "rc": 1
+  },
+  "empty_settings": {
+    "alternate": [
+      19006
+    ],
+    "ports": [
+      19006
+    ],
+    "nonstream": [],
+    "raw": true,
+    "auth": false,
+    "files_unchanged": true,
+    "sources": "on/on",
+    "ok": true,
+    "timeout": false,
+    "rc": 0
+  },
+  "tls_conflict": {
+    "alternate": [],
+    "ports": [
+      19001
+    ],
+    "nonstream": [],
+    "raw": false,
+    "auth": true,
+    "files_unchanged": true,
+    "sources": "on/on",
+    "ok": true,
+    "timeout": false,
+    "rc": 0
+  },
+  "proxy": {
+    "alternate": [],
+    "ports": [],
+    "nonstream": [],
+    "raw": false,
+    "auth": false,
+    "files_unchanged": true,
+    "sources": "on/on",
+    "ok": false,
+    "timeout": true,
+    "rc": -9
+  },
+  "proxy_target_attempts": 4,
+  "proxy_pinned": {
+    "alternate": [],
+    "ports": [
+      19001
+    ],
+    "nonstream": [],
+    "raw": false,
+    "auth": true,
+    "files_unchanged": true,
+    "sources": "on/on",
+    "ok": true,
+    "timeout": false,
+    "rc": 0
+  },
+  "proxy_pinned_attempts": 0,
+  "native_identity": {
+    "alternate": [],
+    "ports": [
+      19000
+    ],
+    "nonstream": [],
+    "raw": false,
+    "auth": true,
+    "files_unchanged": true,
+    "sources": "on/on",
+    "ok": true,
+    "timeout": false,
+    "rc": 0
+  },
+  "external_identity": {
+    "alternate": [],
+    "ports": [
+      19001
+    ],
+    "nonstream": [],
+    "raw": false,
+    "auth": true,
+    "files_unchanged": true,
+    "sources": "on/on",
+    "ok": true,
+    "timeout": false,
+    "rc": 0
+  },
+  "combined_overrides": {
+    "alternate": [],
+    "ports": [
+      19002
+    ],
+    "nonstream": [],
+    "raw": false,
+    "auth": true,
+    "files_unchanged": true,
+    "sources": "on/on",
+    "ok": true,
+    "timeout": false,
+    "rc": 0
+  },
+  "native_map": {
+    "alternate": [],
+    "ports": [
+      19002
+    ],
+    "nonstream": [],
+    "raw": false,
+    "auth": true,
+    "files_unchanged": true,
+    "sources": "on/on",
+    "ok": true,
+    "timeout": false,
+    "rc": 0
+  },
+  "native_map_block": {
+    "alternate": [],
+    "ports": [
+      19002
+    ],
+    "nonstream": [],
+    "raw": false,
+    "auth": true,
+    "files_unchanged": true,
+    "sources": "on/on",
+    "ok": true,
+    "timeout": false,
+    "rc": 0
+  },
+  "external_map_block": {
+    "alternate": [],
+    "ports": [
+      19001
+    ],
+    "nonstream": [],
+    "raw": false,
+    "auth": true,
+    "files_unchanged": true,
+    "sources": "on/on",
+    "ok": true,
+    "timeout": false,
+    "rc": 0
+  },
+  "allowlist_extended": {
+    "alternate": [],
+    "ports": [],
+    "nonstream": [],
+    "raw": false,
+    "auth": false,
+    "files_unchanged": true,
+    "sources": "on/on",
+    "ok": false,
+    "timeout": false,
+    "rc": 1
+  },
+  "other_provider": {
+    "alternate": [
+      19006
+    ],
+    "ports": [],
+    "nonstream": [
+      19006
+    ],
+    "raw": false,
+    "auth": false,
+    "files_unchanged": true,
+    "sources": "on/on",
+    "ok": false,
+    "timeout": true,
+    "rc": -9
+  },
+  "other_provider_block": {
+    "alternate": [],
+    "ports": [
+      19001
+    ],
+    "nonstream": [],
+    "raw": false,
+    "auth": true,
+    "files_unchanged": true,
+    "sources": "on/on",
+    "ok": true,
+    "timeout": false,
+    "rc": 0
+  },
+  "other_provider_identity": {
+    "alternate": [],
+    "ports": [
+      19001
+    ],
+    "nonstream": [],
+    "raw": false,
+    "auth": true,
+    "files_unchanged": true,
+    "sources": "on/on",
+    "ok": true,
+    "timeout": false,
+    "rc": 0
+  },
+  "extended": {
+    "alternate": [],
+    "ports": [
+      19001
+    ],
+    "nonstream": [],
+    "raw": false,
+    "auth": true,
+    "files_unchanged": true,
+    "sources": "on/on",
+    "ok": true,
+    "timeout": false,
+    "rc": 0
+  },
+  "plain_pty": {
+    "alternate": [
+      19006
+    ],
+    "ports": [
+      19006,
+      19006,
+      19006
+    ],
+    "nonstream": [],
+    "raw": false,
+    "auth": true,
+    "files_unchanged": true,
+    "sources": "on/on",
+    "completed": true,
+    "clean_exit": true,
+    "prior": true,
+    "current": [
+      19006,
+      19006,
+      19006
+    ]
+  },
+  "select_ci": {
+    "alternate": [],
+    "ports": [
+      19001,
+      19001,
+      19001
+    ],
+    "nonstream": [],
+    "raw": false,
+    "auth": true,
+    "files_unchanged": true,
+    "sources": "on/on",
+    "completed": true,
+    "clean_exit": true,
+    "prior": true,
+    "current": [
+      19001,
+      19001,
+      19001
+    ]
+  },
+  "continue_ci": {
+    "alternate": [],
+    "ports": [
+      19001
+    ],
+    "nonstream": [],
+    "raw": false,
+    "auth": true,
+    "files_unchanged": true,
+    "sources": "on/on",
+    "completed": true,
+    "clean_exit": true,
+    "prior": true,
+    "current": [
+      19001
+    ]
+  },
+  "resume_ci": {
+    "alternate": [],
+    "ports": [
+      19001
+    ],
+    "nonstream": [],
+    "raw": false,
+    "auth": true,
+    "files_unchanged": true,
+    "sources": "on/on",
+    "completed": true,
+    "clean_exit": true,
+    "prior": true,
+    "current": [
+      19001
+    ]
+  },
+  "resume_reload": {
+    "alternate": [],
+    "ports": [
+      19001
+    ],
+    "nonstream": [],
+    "raw": false,
+    "auth": true,
+    "files_unchanged": true,
+    "sources": "on/on",
+    "completed": true,
+    "clean_exit": true,
+    "prior": true,
+    "current": [
+      19001
+    ]
+  },
+  "select_cc": {
+    "alternate": [],
+    "ports": [
+      19002,
+      19002,
+      19002
+    ],
+    "nonstream": [],
+    "raw": false,
+    "auth": true,
+    "files_unchanged": true,
+    "sources": "on/on",
+    "completed": true,
+    "clean_exit": true,
+    "prior": true,
+    "current": [
+      19002,
+      19002,
+      19002
+    ]
+  },
+  "resume_cc": {
+    "alternate": [],
+    "ports": [
+      19002
+    ],
+    "nonstream": [],
+    "raw": false,
+    "auth": true,
+    "files_unchanged": true,
+    "sources": "on/on",
+    "completed": true,
+    "clean_exit": true,
+    "prior": true,
+    "current": [
+      19002
+    ]
+  },
+  "resume_without_flags": {
+    "alternate": [
+      19006
+    ],
+    "ports": [
+      19006
+    ],
+    "nonstream": [],
+    "raw": true,
+    "auth": false,
+    "files_unchanged": true,
+    "sources": "on/on",
+    "completed": true,
+    "clean_exit": true,
+    "prior": true,
+    "current": [
+      19006
+    ]
+  },
+  "resume_headless": {
+    "alternate": [],
+    "ports": [
+      19001
+    ],
+    "nonstream": [],
+    "raw": false,
+    "auth": true,
+    "files_unchanged": true,
+    "sources": "on/on",
+    "ok": true,
+    "timeout": false,
+    "rc": 0,
+    "prior": true
+  },
+  "resume_headless_unpinned": {
+    "alternate": [
+      19006
+    ],
+    "ports": [
+      19006
+    ],
+    "nonstream": [],
+    "raw": true,
+    "auth": false,
+    "files_unchanged": true,
+    "sources": "on/on",
+    "ok": true,
+    "timeout": false,
+    "rc": 0,
+    "prior": true
+  },
+  "resume_map": {
+    "alternate": [],
+    "ports": [
+      19001
+    ],
+    "nonstream": [],
+    "raw": false,
+    "auth": true,
+    "files_unchanged": true,
+    "sources": "on/on",
+    "ok": true,
+    "timeout": false,
+    "rc": 0,
+    "prior": true
+  },
+  "resume_native_default": {
+    "alternate": [],
+    "ports": [
+      19001
+    ],
+    "nonstream": [],
+    "raw": false,
+    "auth": true,
+    "files_unchanged": true,
+    "sources": "on/on",
+    "ok": true,
+    "timeout": false,
+    "rc": 0,
+    "prior": true
+  },
+  "fresh_baseline": {
+    "alternate": [],
+    "ports": [
+      19001
+    ],
+    "nonstream": [],
+    "raw": false,
+    "auth": true,
+    "files_unchanged": true,
+    "sources": "on/on",
+    "ok": true,
+    "timeout": false,
+    "rc": 0,
+    "prior": true
+  },
+  "fresh_env": {
+    "alternate": [],
+    "ports": [],
+    "nonstream": [],
+    "raw": false,
+    "auth": false,
+    "files_unchanged": true,
+    "sources": "on/on",
+    "ok": false,
+    "timeout": false,
+    "rc": 1,
+    "prior": false
+  },
+  "fresh_excluded": {
+    "alternate": [],
+    "ports": [],
+    "nonstream": [],
+    "raw": false,
+    "auth": false,
+    "files_unchanged": true,
+    "sources": "on/on",
+    "ok": false,
+    "timeout": false,
+    "rc": 1,
+    "prior": false
+  },
+  "fresh_env_cleared": {
+    "alternate": [],
+    "ports": [
+      19001
+    ],
+    "nonstream": [],
+    "raw": false,
+    "auth": true,
+    "files_unchanged": true,
+    "sources": "on/on",
+    "ok": true,
+    "timeout": false,
+    "rc": 0,
+    "prior": true
+  },
+  "fresh_explicit": {
+    "alternate": [],
+    "ports": [
+      19001
+    ],
+    "nonstream": [],
+    "raw": false,
+    "auth": true,
+    "files_unchanged": true,
+    "sources": "on/on",
+    "ok": true,
+    "timeout": false,
+    "rc": 0,
+    "prior": true
+  },
+  "fresh_env_explicit": {
+    "alternate": [],
+    "ports": [
+      19001
+    ],
+    "nonstream": [],
+    "raw": false,
+    "auth": true,
+    "files_unchanged": true,
+    "sources": "on/on",
+    "ok": true,
+    "timeout": false,
+    "rc": 0,
+    "prior": true
+  },
+  "fresh_excluded_explicit": {
+    "alternate": [],
+    "ports": [],
+    "nonstream": [],
+    "raw": false,
+    "auth": false,
+    "files_unchanged": true,
+    "sources": "on/on",
+    "ok": false,
+    "timeout": false,
+    "rc": 1,
+    "prior": false
+  },
+  "session_outage": {
+    "alternate": [],
+    "ports": [],
+    "nonstream": [],
+    "raw": false,
+    "auth": false,
+    "files_unchanged": true,
+    "sources": "on/on",
+    "completed": false,
+    "window_seconds": 5
+  },
+  "ci_down": {
+    "alternate": [],
+    "ports": [],
+    "nonstream": [],
+    "raw": false,
+    "auth": false,
+    "files_unchanged": true,
+    "sources": "on/on",
+    "ok": false,
+    "timeout": false,
+    "rc": 1
+  },
+  "ci_down_handshakes": 42,
+  "cc_down": {
+    "alternate": [],
+    "ports": [],
+    "nonstream": [],
+    "raw": false,
+    "auth": false,
+    "files_unchanged": true,
+    "sources": "on/on",
+    "ok": false,
+    "timeout": false,
+    "rc": 1
+  },
+  "cc_down_handshakes": 42,
+  "resume_down": {
+    "alternate": [],
+    "ports": [],
+    "nonstream": [],
+    "raw": false,
+    "auth": false,
+    "files_unchanged": true,
+    "sources": "on/on",
+    "ok": false,
+    "timeout": false,
+    "rc": 1,
+    "handshakes": 43
+  },
+  "restart": {
+    "alternate": [],
+    "ports": [],
+    "nonstream": [],
+    "raw": false,
+    "auth": false,
+    "files_unchanged": true,
+    "sources": "on/on",
+    "ok": false,
+    "timeout": false,
+    "rc": 1
+  },
+  "pid_changed": true,
+  "native_recovered": {
+    "alternate": [],
+    "ports": [
+      19000
+    ],
+    "nonstream": [],
+    "raw": false,
+    "auth": true,
+    "files_unchanged": true,
+    "sources": "on/on",
+    "ok": true,
+    "timeout": false,
+    "rc": 0
+  },
+  "checks": {
+    "fresh_baseline": true,
+    "explicit_resume": true,
+    "interactive_sources": true,
+    "picker_resume": true,
+    "unpinned_resume": true,
+    "headless_resume": true,
+    "running_outage": true,
+    "controls": true,
+    "endpoint": true,
+    "source_selection": true,
+    "parse_controls": true,
+    "proxy": true,
+    "provider_switch": true,
+    "model_mapping": true,
+    "file_integrity": true,
+    "blocked_when_down": true,
+    "restart": true
+  },
+  "resume_policy_safe": true,
+  "explicit_resume_safe": true
+}

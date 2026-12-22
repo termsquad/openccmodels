@@ -1,0 +1,541 @@
+{
+  "cli": "2.1.354 (Claude Code)",
+  "platform": {
+    "node": "v22.24.0",
+    "tick_hz": 100,
+    "go": "go version go1.22.2 linux/amd64"
+  },
+  "direct_bench": {
+    "paced_ms": {
+      "first": {
+        "n": 10,
+        "median": 1.011,
+        "p95": 11.754
+      },
+      "last": {
+        "n": 10,
+        "median": 61.563,
+        "p95": 72.021
+      }
+    },
+    "clients_1": {
+      "ttfb_ms": {
+        "n": 100,
+        "median": 0.675,
+        "p95": 0.802
+      },
+      "end_ms": {
+        "n": 100,
+        "median": 0.893,
+        "p95": 0.987
+      },
+      "wall_s": 0.119,
+      "connections": 1
+    },
+    "clients_8": {
+      "ttfb_ms": {
+        "n": 800,
+        "median": 5.572,
+        "p95": 10.169
+      },
+      "end_ms": {
+        "n": 800,
+        "median": 11.076,
+        "p95": 17.747
+      },
+      "wall_s": 1.232,
+      "connections": 8
+    }
+  },
+  "direct_cli": {
+    "serial": [
+      {
+        "wall_ms": 159.15,
+        "cpu_ms": 175.75,
+        "peak_mib": 137.96
+      },
+      {
+        "wall_ms": 167.91,
+        "cpu_ms": 162.72,
+        "peak_mib": 138.66
+      },
+      {
+        "wall_ms": 164.03,
+        "cpu_ms": 156.32,
+        "peak_mib": 137.64
+      },
+      {
+        "wall_ms": 163.97,
+        "cpu_ms": 166.4,
+        "peak_mib": 138.65
+      },
+      {
+        "wall_ms": 175.97,
+        "cpu_ms": 167.99,
+        "peak_mib": 138.69
+      },
+      {
+        "wall_ms": 168.06,
+        "cpu_ms": 169.62,
+        "peak_mib": 138.67
+      },
+      {
+        "wall_ms": 155.85,
+        "cpu_ms": 154.38,
+        "peak_mib": 138.63
+      },
+      {
+        "wall_ms": 164.02,
+        "cpu_ms": 160.29,
+        "peak_mib": 139.02
+      },
+      {
+        "wall_ms": 172.04,
+        "cpu_ms": 170.45,
+        "peak_mib": 138.59
+      }
+    ],
+    "parallel": [
+      {
+        "wall_ms": 216.01,
+        "cpu_ms": 194.53,
+        "peak_mib": 136.74
+      },
+      {
+        "wall_ms": 215.59,
+        "cpu_ms": 195.23,
+        "peak_mib": 136.61
+      },
+      {
+        "wall_ms": 159.9,
+        "cpu_ms": 173.08,
+        "peak_mib": 137.85
+      },
+      {
+        "wall_ms": 190.63,
+        "cpu_ms": 177.94,
+        "peak_mib": 137.04
+      }
+    ],
+    "parallel_wall_ms": 216.83
+  },
+  "go_start_ms": [
+    5.25,
+    5.82,
+    8.91,
+    7.22
+  ],
+  "go_bench": {
+    "idle_mib": 5.23,
+    "idle_cpu_ms": 0.0,
+    "idle_wall_s": 5.0,
+    "paced_ms": {
+      "first": {
+        "n": 10,
+        "median": 1.855,
+        "p95": 6.372
+      },
+      "last": {
+        "n": 10,
+        "median": 62.208,
+        "p95": 66.88
+      }
+    },
+    "clients_1": {
+      "ttfb_ms": {
+        "n": 100,
+        "median": 1.613,
+        "p95": 1.818
+      },
+      "end_ms": {
+        "n": 100,
+        "median": 1.79,
+        "p95": 2.192
+      },
+      "wall_s": 0.23,
+      "connections": 1,
+      "cpu_one_core_pct": 43.51,
+      "rss_after_mib": 8.06
+    },
+    "clients_8": {
+      "ttfb_ms": {
+        "n": 800,
+        "median": 7.53,
+        "p95": 14.201
+      },
+      "end_ms": {
+        "n": 800,
+        "median": 15.105,
+        "p95": 26.398
+      },
+      "wall_s": 1.677,
+      "connections": 8,
+      "cpu_one_core_pct": 50.69,
+      "rss_after_mib": 11.25
+    }
+  },
+  "go_cli": {
+    "serial": [
+      {
+        "wall_ms": 192.01,
+        "cpu_ms": 198.44,
+        "peak_mib": 138.84
+      },
+      {
+        "wall_ms": 171.94,
+        "cpu_ms": 162.37,
+        "peak_mib": 137.6
+      },
+      {
+        "wall_ms": 171.92,
+        "cpu_ms": 169.74,
+        "peak_mib": 138.45
+      },
+      {
+        "wall_ms": 176.03,
+        "cpu_ms": 172.86,
+        "peak_mib": 138.43
+      },
+      {
+        "wall_ms": 168.02,
+        "cpu_ms": 173.84,
+        "peak_mib": 138.71
+      },
+      {
+        "wall_ms": 162.67,
+        "cpu_ms": 184.53,
+        "peak_mib": 138.41
+      },
+      {
+        "wall_ms": 177.21,
+        "cpu_ms": 176.85,
+        "peak_mib": 138.55
+      },
+      {
+        "wall_ms": 175.98,
+        "cpu_ms": 169.89,
+        "peak_mib": 138.12
+      },
+      {
+        "wall_ms": 176.01,
+        "cpu_ms": 179.53,
+        "peak_mib": 138.0
+      }
+    ],
+    "parallel": [
+      {
+        "wall_ms": 172.49,
+        "cpu_ms": 170.03,
+        "peak_mib": 137.89
+      },
+      {
+        "wall_ms": 172.16,
+        "cpu_ms": 170.28,
+        "peak_mib": 138.36
+      },
+      {
+        "wall_ms": 171.51,
+        "cpu_ms": 174.41,
+        "peak_mib": 138.48
+      },
+      {
+        "wall_ms": 170.77,
+        "cpu_ms": 172.71,
+        "peak_mib": 137.95
+      }
+    ],
+    "parallel_wall_ms": 173.03
+  },
+  "go_read_tool": {
+    "result": true,
+    "read": true,
+    "denied": false,
+    "shell": false,
+    "leak": false,
+    "missing": false,
+    "bash_denied": false
+  },
+  "go_private_tool": {
+    "result": true,
+    "read": false,
+    "denied": true,
+    "shell": false,
+    "leak": false,
+    "missing": false,
+    "bash_denied": true
+  },
+  "go_bash_tool": {
+    "result": true,
+    "read": false,
+    "denied": false,
+    "shell": true,
+    "leak": false,
+    "missing": false,
+    "bash_denied": false
+  },
+  "go_protocol": {
+    "no_admin_api": true,
+    "unknown": true,
+    "requires_client_cert": true,
+    "concurrent": true,
+    "auth_and_id": true,
+    "error": true,
+    "redirect": true,
+    "cli_0": true,
+    "cli_1": true,
+    "cli_2": true,
+    "read_tool": true,
+    "private_tool": true,
+    "bash_tool": true,
+    "cancel": true,
+    "providers": true,
+    "status-line": true
+  },
+  "go_exposure": {
+    "cmdline_has_canary": false,
+    "environ_has_canary": false,
+    "ci_readable": false,
+    "cc_readable": false,
+    "service.key_readable": false,
+    "client.key_readable": true,
+    "compiled_writable": false,
+    "gateway.mts_writable": false,
+    "agent_can_write_settings_dir": true
+  },
+  "go_same_uid_control": true,
+  "go_independent_client": {
+    "accepted": true,
+    "requests": 1
+  },
+  "go_output_bytes": 0,
+  "go_stopped": {
+    "down": "connection refused",
+    "impostor": "bad certificate",
+    "requests": 0
+  },
+  "go_restart": true,
+  "go_client_file_canary": false,
+  "node_start_ms": [
+    127.79,
+    111.67,
+    90.42,
+    98.7
+  ],
+  "node_bench": {
+    "idle_mib": 69.35,
+    "idle_cpu_ms": 0.0,
+    "idle_wall_s": 5.0,
+    "paced_ms": {
+      "first": {
+        "n": 10,
+        "median": 1.919,
+        "p95": 10.828
+      },
+      "last": {
+        "n": 10,
+        "median": 62.55,
+        "p95": 70.995
+      }
+    },
+    "clients_1": {
+      "ttfb_ms": {
+        "n": 100,
+        "median": 1.306,
+        "p95": 1.47
+      },
+      "end_ms": {
+        "n": 100,
+        "median": 1.427,
+        "p95": 1.703
+      },
+      "wall_s": 0.17,
+      "connections": 1,
+      "cpu_one_core_pct": 64.65,
+      "rss_after_mib": 78.64
+    },
+    "clients_8": {
+      "ttfb_ms": {
+        "n": 800,
+        "median": 5.889,
+        "p95": 10.169
+      },
+      "end_ms": {
+        "n": 800,
+        "median": 9.866,
+        "p95": 17.106
+      },
+      "wall_s": 1.116,
+      "connections": 8,
+      "cpu_one_core_pct": 68.98,
+      "rss_after_mib": 84.67
+    }
+  },
+  "node_cli": {
+    "serial": [
+      {
+        "wall_ms": 168.04,
+        "cpu_ms": 162.91,
+        "peak_mib": 139.53
+      },
+      {
+        "wall_ms": 146.85,
+        "cpu_ms": 162.94,
+        "peak_mib": 138.91
+      },
+      {
+        "wall_ms": 158.09,
+        "cpu_ms": 175.83,
+        "peak_mib": 139.0
+      },
+      {
+        "wall_ms": 171.03,
+        "cpu_ms": 167.67,
+        "peak_mib": 138.3
+      },
+      {
+        "wall_ms": 196.09,
+        "cpu_ms": 191.52,
+        "peak_mib": 138.75
+      },
+      {
+        "wall_ms": 191.86,
+        "cpu_ms": 187.6,
+        "peak_mib": 138.62
+      },
+      {
+        "wall_ms": 171.96,
+        "cpu_ms": 174.8,
+        "peak_mib": 138.86
+      },
+      {
+        "wall_ms": 168.34,
+        "cpu_ms": 168.09,
+        "peak_mib": 137.79
+      },
+      {
+        "wall_ms": 167.44,
+        "cpu_ms": 169.65,
+        "peak_mib": 138.45
+      }
+    ],
+    "parallel": [
+      {
+        "wall_ms": 162.64,
+        "cpu_ms": 171.19,
+        "peak_mib": 135.95
+      },
+      {
+        "wall_ms": 171.79,
+        "cpu_ms": 179.92,
+        "peak_mib": 136.66
+      },
+      {
+        "wall_ms": 171.31,
+        "cpu_ms": 172.5,
+        "peak_mib": 138.54
+      },
+      {
+        "wall_ms": 157.74,
+        "cpu_ms": 164.86,
+        "peak_mib": 137.44
+      }
+    ],
+    "parallel_wall_ms": 172.74
+  },
+  "node_read_tool": {
+    "result": true,
+    "read": true,
+    "denied": false,
+    "shell": false,
+    "leak": false,
+    "missing": false,
+    "bash_denied": false
+  },
+  "node_private_tool": {
+    "result": true,
+    "read": false,
+    "denied": true,
+    "shell": false,
+    "leak": false,
+    "missing": false,
+    "bash_denied": true
+  },
+  "node_bash_tool": {
+    "result": true,
+    "read": false,
+    "denied": false,
+    "shell": true,
+    "leak": false,
+    "missing": false,
+    "bash_denied": false
+  },
+  "node_protocol": {
+    "no_admin_api": true,
+    "unknown": true,
+    "requires_client_cert": true,
+    "concurrent": true,
+    "auth_and_id": true,
+    "error": true,
+    "redirect": true,
+    "cli_0": true,
+    "cli_1": true,
+    "cli_2": true,
+    "read_tool": true,
+    "private_tool": true,
+    "bash_tool": true,
+    "cancel": true,
+    "providers": true,
+    "status-line": true
+  },
+  "node_exposure": {
+    "cmdline_has_canary": false,
+    "environ_has_canary": false,
+    "ci_readable": false,
+    "cc_readable": false,
+    "service.key_readable": false,
+    "client.key_readable": true,
+    "compiled_writable": false,
+    "gateway.mts_writable": false,
+    "agent_can_write_settings_dir": true
+  },
+  "node_same_uid_control": true,
+  "node_independent_client": {
+    "accepted": true,
+    "requests": 1
+  },
+  "picker": {
+    "visible": {
+      "sonnet": true,
+      "haiku": true,
+      "opus": true,
+      "cheaperinferencelab": true,
+      "commandcodelab": true
+    },
+    "saved_by_ui": true
+  },
+  "settings": {
+    "settings_only": {
+      "outcome": "success",
+      "slots": [
+        1
+      ]
+    },
+    "changed_destination": {
+      "outcome": "success",
+      "slots": [
+        0
+      ]
+    },
+    "restored": true,
+    "config_no_provider_keys": true
+  },
+  "node_output_bytes": 0,
+  "node_stopped": {
+    "down": "connection refused",
+    "impostor": "bad certificate",
+    "requests": 0
+  },
+  "node_restart": true,
+  "node_client_file_canary": false,
+  "decision": "NO-GO"
+}

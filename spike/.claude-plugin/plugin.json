@@ -1,0 +1,7 @@
+{
+  "name": "openccmodels-spike",
+  "description": "Isolated loopback routing experiment. Never install for real use.",
+  "license": "MIT",
+  "version": "0.0.1",
+  "author": { "name": "OpenCCModels" }
+}
