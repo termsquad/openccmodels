@@ -4,8 +4,9 @@ def catalog(self):
     slot=self.server.slot
     key=self.headers.get('x-api-key') if slot==1 else self.headers.get('authorization')
     assert key==('Bearer ' if slot==2 else '')+AUTH[slot]
-    assert self.path==('/v1/models?type=text' if slot==1 else '/provider/v1/models')
-    data=json.dumps(dict(data=[dict(id='shared',tools=True,supported_endpoints=['/v1/messages'])])).encode()
+    assert self.path==('/v1/models?type=text&streaming=true' if slot==1 else '/provider/v1/models')
+    capabilities = dict(type='text', features=['tool-use']) if slot == 1 else dict(tools=True)
+    data=json.dumps(dict(data=[dict(id='shared',supported_endpoints=['/v1/messages'],**capabilities)])).encode()
     self.send_response(200)
     self.send_header('Content-Length',str(len(data)))
     self.end_headers()
@@ -14,6 +15,9 @@ Mock.do_GET=catalog
 nonstream=[]
 streaming_post=Mock.do_POST
 def messages(self):
+    if self.server.slot == 1 and self.path == '/v1/messages':
+        assert self.headers.get('x-ci-model-lock') == '1'
+        assert not self.headers.get('authorization') and not self.headers.get('anthropic-beta')
     # The native model validator also makes non-streaming requests.
     size=int(self.headers.get('content-length',0))
     data=self.rfile.read(size)
@@ -86,6 +90,9 @@ def admin(command,steps):
     finally:
         terminal.stop(pid,fd)
 steps=[('Configure ci','ci'),('hidden',AUTH[1]),('Configure ci','cc'),('hidden',AUTH[2]),('Configure ci','')]
+pair = os.environ.get('CASE') == 'pair'
+if pair:
+    steps = steps[:2] + steps[-1:]
 shim=LAB/'home/.local/bin/claude'
 binary=LAB/'claude'
 import hashlib
@@ -169,7 +176,7 @@ if os.environ.get('CASE') == 'retirement':
 
     assert all(RESULT['migration'].values()) and snapshot_default()==untouched
     raise SystemExit(0)
-for name,model in zip(['native','ci','cc'],MODELS):
+for name,model in zip(['native','ci','cc'],MODELS[:2] if pair else MODELS):
     save(name,run_case(model=model))
 EVENTS.clear()
 nonstream.clear()
@@ -202,11 +209,12 @@ try:
     menu=enter(fd,'/model',1.5).lower().replace(' ','')
 
     save('ui',dict(providers='CheaperInference' in screen,off=active,on=bool(json.loads(CONFIG.read_text()).get('statusLine')),
-                   picker=all(label in menu for label in ('cheaperinference','commandcode','sonnet')),dispatches=len(EVENTS)+len(nonstream)))
+                   picker='cheaperinference' in menu and 'sonnet' in menu and (('commandcode' in menu) != pair),dispatches=len(EVENTS)+len(nonstream)))
     os.write(fd,b'\x1b')
     terminal.read(fd,.6)
     turns=[]
-    for number,pick in enumerate(['','6','7','native']):
+    choices = ['', '6', 'native'] if pair else ['', '6', '7', 'native']
+    for number,pick in enumerate(choices):
         if pick=='native':
             menu=enter(fd,'/model',1.5)
             clean_menu=menu.lower().replace(" ","")
@@ -233,6 +241,16 @@ try:
     write_config(before)
 finally:
     close_session(pid,fd)
+
+if pair:
+    assert RESULT['setup']['rows'] == 1
+    assert all(RESULT['ui'][k] for k in ('providers','picker','off','on'))
+    assert RESULT['ui']['dispatches'] == 0
+    assert all(t['completed'] and t['auth'] and t['prior'] and set(t['markers']) == {dest}
+               for t,dest in zip(turns, [19000,19001,19000], strict=True))
+    assert snapshot_default() == untouched
+    save('pair_passed',True)
+    raise SystemExit(0)
 
 def secure(which='client'):
     ctx=ssl.create_default_context(cafile=str(app/'service.crt'))

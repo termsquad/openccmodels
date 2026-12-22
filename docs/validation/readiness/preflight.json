@@ -1,0 +1,29 @@
+{
+  "checks": {
+    "pinned": true,
+    "subscription_option": true,
+    "independent": true,
+    "no_swap": true,
+    "terminal": false,
+    "reachable": false,
+    "public_catalog": false
+  },
+  "https": {
+    "api.anthropic.com": {
+      "error": "dns"
+    },
+    "claude.ai": {
+      "error": "dns"
+    },
+    "claude.com": {
+      "error": "dns"
+    },
+    "platform.claude.com": {
+      "error": "dns"
+    },
+    "api.cheaperinference.com": {
+      "error": "dns"
+    }
+  },
+  "privacy_verified": false
+}

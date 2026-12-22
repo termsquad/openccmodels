@@ -8,6 +8,7 @@ import (
 
 	"path/filepath"
 	"regexp"
+	"slices"
 
 	"sync"
 	"time"
@@ -120,6 +121,8 @@ type catalog struct {
 		ID        string
 		Endpoints []string `json:"supported_endpoints"`
 		Tools     bool
+		Type      string
+		Features  []string
 	}
 }
 
@@ -142,7 +145,7 @@ func (s *gateway) fetch(i int, manual bool) bool {
 	}
 	path := "/v1/models"
 	if i == 1 {
-		path += "?type=text"
+		path += "?type=text&streaming=true"
 	}
 	req, err := http.NewRequest("GET", s.origins[i]+path, nil)
 	if err != nil {
@@ -165,7 +168,11 @@ func (s *gateway) fetch(i int, manual bool) bool {
 	rows := []string{}
 	seen := map[string]bool{}
 	for _, m := range c.Data {
-		if !m.Tools || !validID.MatchString(m.ID) || seen[m.ID] {
+		coding := m.Tools
+		if i == 1 {
+			coding = m.Type == "text" && slices.Contains(m.Features, "tool-use")
+		}
+		if !coding || !validID.MatchString(m.ID) || seen[m.ID] {
 			continue
 		}
 		for _, endpoint := range m.Endpoints {

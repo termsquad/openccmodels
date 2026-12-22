@@ -4,7 +4,7 @@
 
 [OpenCCModels](https://github.com/termsquad/openccmodels) is an experimental local extension for the original Claude Code CLI. One Go process routes Messages requests. A TypeScript installer configures the native model picker, a local mod and a compact status line.
 
-**Offline prototype. Do not use real credentials.** The default build refuses activation. The [MVP assessment](docs/validation/admission/README.md) covers the independent profile, session safeguards and remaining limits.
+**Offline prototype. Do not use real credentials.** The default build refuses activation. See the [Claude and CheaperInference readiness checks](docs/validation/readiness/README.md) and [MVP assessment](docs/validation/admission/README.md) for session safeguards and remaining limits.
 
 ## Intended workflow
 
@@ -56,6 +56,7 @@ The product has no TermSquad runtime dependency. The test harness is for isolate
 
 ```sh
 termsquad sandbox run --artifact export -- bash qa/run.sh
+termsquad sandbox run --artifact export -- bash qa/run.sh pair
 termsquad sandbox run --artifact export -- bash qa/run.sh launcher
 termsquad sandbox run --artifact export -- bash qa/run.sh profiles
 termsquad sandbox run --artifact export -- bash qa/run.sh retirement

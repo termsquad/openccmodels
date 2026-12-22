@@ -35,7 +35,7 @@ func TestCache(t *testing.T) {
 		if r.Header.Get("X-Api-Key") != "fixture" {
 			t.Error("wrong credential")
 		}
-		fmt.Fprint(w, `{"data":[{"id":"shared","supported_endpoints":["/v1/messages"],"tools":true},{"id":"chat-only"},{"id":"unsafe@bad","tools":true,"supported_endpoints":["/v1/messages"]}]}`)
+		fmt.Fprint(w, `{"data":[{"id":"shared","supported_endpoints":["/v1/messages"],"type":"text","features":["tool-use"]},{"id":"chat-only"},{"id":"unsafe@bad","type":"text","features":["tool-use"],"supported_endpoints":["/v1/messages"]}]}`)
 	}))
 	defer h.Close()
 	s.origins[1] = h.URL

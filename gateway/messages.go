@@ -9,6 +9,50 @@ import (
 	"strings"
 )
 
+// Only a request addressed to the native HTTPS origin may carry a
+// subscription header. The offline executable uses loopback fixtures.
+func nativeHeaders(out, in *http.Request) bool {
+	if out.URL.Scheme == "http" && out.URL.Hostname() == "127.0.0.1" {
+		if in.Header.Get("X-Api-Key") == "mock-native" {
+			out.Header.Set("X-Api-Key", "mock-native")
+			return true
+		}
+		if in.Header.Get("Authorization") == "Bearer mock-native" {
+			out.Header.Set("Authorization", "Bearer mock-native")
+			out.Header.Set("Anthropic-Beta", in.Header.Get("Anthropic-Beta"))
+			return true
+		}
+		return false
+	}
+	if out.URL.Scheme != "https" || out.URL.Host != "api.anthropic.com" || out.URL.User != nil ||
+		len(in.Header.Values("X-Api-Key")) != 0 || len(in.Header.Values("Authorization")) != 1 ||
+		len(in.Header.Values("Anthropic-Version")) != 1 || in.Header.Get("Anthropic-Version") != "2023-06-01" {
+		return false
+	}
+	bearer, ok := strings.CutPrefix(in.Header.Get("Authorization"), "Bearer ")
+	if !ok || bearer == "" || strings.ContainsAny(bearer, " ,\t\r\n") {
+		return false
+	}
+	oauth := false
+	for _, line := range in.Header.Values("Anthropic-Beta") {
+		for _, feature := range strings.Split(line, ",") {
+			if strings.HasPrefix(strings.TrimSpace(feature), "oauth-") {
+				oauth = true
+			}
+		}
+	}
+	if !oauth {
+		return false
+	}
+	for _, name := range []string{"Authorization", "Anthropic-Beta", "Anthropic-Version"} {
+		out.Header[name] = in.Header.Values(name)
+	}
+	if in.URL.RawQuery == "beta=true" {
+		out.URL.RawQuery = "beta=true"
+	}
+	return true
+}
+
 func reject(w http.ResponseWriter, status int) {
 	http.Error(w, "OpenCCModels blocked this request", status)
 }
@@ -83,19 +127,15 @@ func (s *gateway) messages(w http.ResponseWriter, r *http.Request) {
 	req.Header.Set("Content-Type", "application/json")
 	req.Header.Set("Anthropic-Version", "2023-06-01")
 	if slot == 0 {
-		// Only fixed synthetic identities are accepted by the experimental build.
-		switch {
-		case r.Header.Get("X-Api-Key") == "mock-native":
-			req.Header.Set("X-Api-Key", "mock-native")
-		case r.Header.Get("Authorization") == "Bearer mock-native":
-			req.Header.Set("Authorization", "Bearer mock-native")
-			req.Header.Set("Anthropic-Beta", r.Header.Get("Anthropic-Beta"))
-		default:
+		if !nativeHeaders(req, r) {
 			reject(w, 401)
 			return
 		}
 	} else {
 		auth(req, slot, key)
+		if slot == 1 && !count {
+			req.Header.Set("X-CI-Model-Lock", "1")
+		}
 		if slot == 2 {
 			req.Header.Set("CommandCode-Session-Id", session)
 		}

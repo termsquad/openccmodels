@@ -1,0 +1,33 @@
+# Claude and CheaperInference readiness
+
+This stage exercises the two-provider path without a login, a real key or paid requests. The launcher, separate profile and gateway lifecycle are unchanged. The default artifacts remain blocked. The offline executable replaces all origins with loopback fixtures. No environment variable enables live routing.
+
+## Changes and evidence
+
+- The [CheaperInference API reference](https://www.cheaperinference.com/api-reference) advertises model types, feature tags and endpoint lists. The authenticated catalog request filters text and streaming. The adapter requires a text entry with `tool-use` and `/v1/messages`. A capability tag does not establish that a specific request will work. The old synthetic tools boolean alone no longer qualifies a CheaperInference model.
+- CheaperInference Messages requests set `X-CI-Model-Lock: 1` to prevent model substitution. The provider can still select infrastructure for the requested model. Only its own key is attached. No incoming authorization, cookies, OAuth capabilities or routing overrides are copied there.
+- [Anthropic's gateway protocol](https://code.claude.com/docs/en/llm-gateway-protocol#request-headers) describes subscription request headers. A synthetic transport captures the final Messages and count requests in memory, without connecting. The native HTTPS path requires the exact API host, a single bearer header, the tested API version and an OAuth capability. It preserves beta values and rejects mixed credentials. This validates request construction only. It cannot establish the exact shape of a live request, billing, eligibility or authorization.
+- [Contract tests](../../../gateway/validation_test.go) failed against the earlier adapter. The protected mock flow remains separate from the HTTPS path. No OAuth values, transcripts, keys, account details or response bodies are needed for the readiness report.
+
+## Remote checks
+
+The [preflight](../../../qa/preflight.py) uses a temporary HOME and a separate empty profile. It checks the pinned CLI, the presence of the official subscription login option, logged-out status, swap, terminal availability and direct HTTPS. It only requests public metadata and never follows redirects. A nonzero exit indicates missing prerequisites. A TTY or HTTP response alone does not establish privacy or usable authentication.
+
+The [guest report](preflight.json) found a clean Claude Code 2.1.354 profile, no swap, no controlling terminal and DNS failures for all five tested hosts. npm installation succeeded separately. Do not start login in the batch job. Its stdout and stderr are returned to the coordinator. An automated PTY is suitable for fake values only. Keep the product disabled while these requirements remain unresolved.
+
+Run the following on fresh remote snapshots only.
+
+```sh
+termsquad sandbox run --artifact export -- bash qa/run.sh pair
+termsquad sandbox run --artifact export -- bash qa/run.sh main
+```
+
+The pair fixture installs only one external catalog row and switches from Claude to CheaperInference and back in the same conversation. [Pair evidence](pair.json) includes the observed picker events. The [broader regression](main.json) retains the pre-existing Command Code mock only. No Command Code account is needed. The pair job `520fffcd-fb8b-49a8-99cd-f19bb621d71f` ran Go tests with the race detector. The earlier combined job `c981f397-c1ae-4c69-9a93-5c4972ea14e7` completed all 13 main checks and the routing check, then returned the preflight failure code 2. Neither result qualifies as a live test.
+
+## Before the first authenticated turn
+
+1. Verify [network access](https://code.claude.com/docs/en/network-config) and an independent human terminal with no assistant visibility or recording. Verify with a harmless marker first. Do not forward the owner's environment, OAuth material or secrets into a job. Do not export artifacts from a credentialed guest.
+2. Use a fresh isolated profile, the tested unprivileged user, protected launcher, sandbox and memory-only key path. Recheck confinement and endpoint pinning before enabling a dedicated validation build. Never point the offline fixture at real services. Do not use the mock helper, a global Anthropic API key or a copied login.
+3. Only in that private environment, the user completes [official subscription sign-in](https://code.claude.com/docs/en/authentication). The user enters a restricted CheaperInference key through the hidden setup prompt in a separate terminal. Verify catalog access and choose an eligible coding model through the picker.
+4. Confirm the user's spend authorization before inference. Use only a synthetic project and harmless context. Send a short native turn, switch to CheaperInference, verify a small coding task and return to Claude. Check provider-side usage independently. Stop on any unexpected destination, missing identity, incompatible history or missing capability.
+5. Keep only a manually reviewed, non-sensitive outcome. End the test session and destroy the guest after the user finishes. Do not publish the package.
