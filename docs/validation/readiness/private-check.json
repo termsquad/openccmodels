@@ -1,0 +1,105 @@
+{
+  "signed_out": {
+    "job": "5b344554-f991-4e46-aa43-86a028a220ca",
+    "cli": "2.1.354 (Claude Code)",
+    "private_setup": {
+      "independent": true,
+      "retained_preference": true,
+      "signed_out": true,
+      "official_login": true,
+      "subscription": true,
+      "pinned": true,
+      "only_ci": true,
+      "blocked_identity": true,
+      "no_inference": true
+    },
+    "clean_removal": {
+      "ended": true,
+      "files_gone": true,
+      "preserved": true,
+      "extras": []
+    }
+  },
+  "mock_regression": {
+    "job": "58a1cb43-074b-4b83-9393-0fac561c0b34",
+    "cli": "2.1.354 (Claude Code)",
+    "checks": {
+      "setup": true,
+      "removal": true,
+      "ui": true,
+      "routes": true,
+      "conversation": true,
+      "tools": true,
+      "default_profile": true,
+      "credentials": true,
+      "stream": true,
+      "parallel": true,
+      "no_redirect": true,
+      "restart": true,
+      "pending": true
+    },
+    "routing_gate": true
+  },
+  "mock_pair": {
+    "job": "0d76e8d8-3850-4040-850e-e9eed13d2640",
+    "cli": "2.1.354 (Claude Code)",
+    "pair_passed": true,
+    "turns": [
+      {
+        "completed": true,
+        "auth": true,
+        "prior": true,
+        "ports": [
+          19000
+        ]
+      },
+      {
+        "completed": true,
+        "auth": true,
+        "prior": true,
+        "ports": [
+          19001
+        ]
+      },
+      {
+        "completed": true,
+        "auth": true,
+        "prior": true,
+        "ports": [
+          19001
+        ]
+      },
+      {
+        "completed": true,
+        "auth": true,
+        "prior": true,
+        "ports": [
+          19001
+        ]
+      },
+      {
+        "completed": true,
+        "auth": true,
+        "prior": true,
+        "ports": [
+          19000
+        ]
+      }
+    ]
+  },
+  "guest_network": {
+    "dns_failures": [
+      "api.anthropic.com",
+      "claude.ai",
+      "claude.com",
+      "platform.claude.com",
+      "api.cheaperinference.com"
+    ],
+    "http_response_received": [
+      "registry.npmjs.org",
+      "archive.ubuntu.com"
+    ]
+  },
+  "live_sign_in": false,
+  "live_inference": false
+}

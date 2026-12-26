@@ -4,6 +4,7 @@ import http.client
 import json
 import os
 from pathlib import Path
+import shutil
 import socket
 import ssl
 import subprocess
@@ -75,6 +76,7 @@ def preflight(binary):
             and status.get("configDirectory") == str(profile),
             no_swap=len(Path("/proc/swaps").read_text().splitlines()) == 1,
             terminal=terminal,
+            dependencies=all(shutil.which(x) for x in ("bwrap", "socat", "openssl")),
         )
     hosts = {
         name: endpoint(name)
@@ -84,7 +86,10 @@ def preflight(binary):
         "api.cheaperinference.com",
         "/public/models?view=compact&endpoint=%2Fv1%2Fmessages&feature=tool-use&limit=5",
     )
-    checks["reachable"] = all("status" in result for result in hosts.values())
+    checks["reachable"] = all(
+        200 <= result.get("status", 0) < 400 or result.get("status") in (401, 404, 405)
+        for result in hosts.values()
+    )
     checks["public_catalog"] = bool(hosts["api.cheaperinference.com"].get("eligible"))
     # Even a PTY cannot establish who can see or record its input/output.
     print(json.dumps({"checks": checks, "https": hosts, "privacy_verified": False}, indent=2))

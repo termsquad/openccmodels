@@ -203,3 +203,22 @@ test('speed bar uses 50 TPS per cell and requires matching usage', () => {
     assert.match(line, /20 tokens in \/ 42 tokens out/)
   }
 })
+
+test('private validation refuses inherited identities, shared homes and active swap', async () => {
+  const linux = await import('../dist/linux.js')
+  const tmp = '/tmp/occ.abcdefgh/home'
+  assert.equal(linux.cleanPair(tmp, tmp, {}, false), true)
+  for (const name of [
+    'ANTHROPIC_AUTH_TOKEN',
+    'ANTHROPIC_API_KEY',
+    'CLAUDE_CODE_OAUTH_TOKEN',
+    'ANTHROPIC_BASE_URL',
+    'CLAUDE_CONFIG_DIR',
+    'CLAUDE_CODE_USE_BEDROCK',
+  ]) {
+    assert.equal(linux.cleanPair(tmp, tmp, { [name]: 'fixture' }, false), false)
+  }
+  assert.equal(linux.cleanPair(tmp, tmp, {}, true), false)
+  assert.equal(linux.cleanPair('/home/user', '/home/user', {}, false), false)
+  assert.equal(linux.cleanPair(tmp, '/tmp/occ.ijklmnop/home', {}, false), false)
+})

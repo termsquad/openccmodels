@@ -38,9 +38,14 @@ wait "$compile"
 cp "$lab/compiled" dist/gateway
 (cd gateway && gofmt -w *.go && go test ./... && go vet ./...)
 cp gateway/*.go export/gateway/
-# Build a disposable lab package. The default CLI and gateway both refuse activation.
-sed -i 's/export const lab = false/export const lab = true/' dist/linux.js
-grep 'export const lab = true' dist/linux.js
+# Rehearse the private package only inside the same loopback-only fixture.
+if [[ ${1:-main} == private-check ]]; then
+  sed -n '/^# Bind both halves/,/^[(]cd gateway.*go build/p' qa/prepare-pair.sh > "$lab/bind.sh"
+  lab="$lab" bash -eu "$lab/bind.sh"
+else
+  sed -i 's/export const lab = false/export const lab = true/' dist/linux.js
+  grep 'export const lab = true' dist/linux.js
+fi
 npm pack --silent
 mkdir -p "$lab/app/node_modules/openccmodels" "$lab/app/node_modules/.bin"
 cp -R node_modules/. "$lab/app/node_modules/"
@@ -91,6 +96,7 @@ fi
 sed -n '/^sudo -n unshare/,$p' experiments/isolation/run.sh | sed '/mkdir -m755 \/etc\/claude-code/d; s|755 /etc/claude-code identity|755 identity|;s|PATH=/usr/local/bin:|PATH=/usr/local/bin:|' > "$lab/isolate"
 case "${1:-main}" in
   main|routing|launcher|profiles) ;;
+  private-check) sed -i 's|exec env -i PATH=|exec env -i CASE=private-check PATH=|' "$lab/isolate" ;;
   pair) sed -i 's|exec env -i PATH=|exec env -i CASE=pair PATH=|' "$lab/isolate" ;;
   retirement) sed -i 's|exec env -i PATH=|exec env -i CASE=retirement PATH=|' "$lab/isolate" ;;
   *) exit 2 ;;

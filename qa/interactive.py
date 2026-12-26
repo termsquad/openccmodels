@@ -116,8 +116,43 @@ os.chown(shim,USER,USER)
 assert 'Existing claude' in admin('setup',[]) and shim.read_text()=='existing executable'
 assert not app.exists()
 shim.unlink()
+if os.getenv('CASE') == 'private-check':
+    # Reserve the same empty, private profile before installing the launcher.
+    env['CLAUDE_CONFIG_DIR']=str(CONFIG.parent)
+    original={'language':'English'}
+    sp.run([*unprivileged(USER),'/bin/sh','-ec',
+            """umask 077
+mkdir -p "$CLAUDE_CONFIG_DIR"
+echo 1 > "$CLAUDE_CONFIG_DIR/.openccmodels-profile"
+printf '%s' "$1" > "$CLAUDE_CONFIG_DIR/settings.json"
+""",'profile',json.dumps(original)],env=env,check=True)
+    prior=json.loads(sp.run([*unprivileged(USER),str(binary),'auth','status','--json'],
+                            cwd=LAB/'project',env=env,stdin=sp.DEVNULL,
+                            capture_output=True,timeout=12).stdout)
+    assert prior.get('loggedIn') is False and prior.get('configDirectory')==str(CONFIG.parent)
 assert 'Ready.' in admin('setup',steps[-1:])
 assert shim.is_symlink() and original_hash()==digest
+if os.getenv('CASE') == 'private-check':
+    # No auth login, tokens or inference. Only the original CLI's own status and help.
+    def check_cli(args, extra=None):
+        return sp.run([*unprivileged(USER),str(shim),*args],env=dict(env,**(extra or {})),
+                      cwd=LAB/'project',stdin=sp.DEVNULL,capture_output=True,timeout=12)
+    status=json.loads(check_cli(['auth','status','--json']).stdout)
+    login=check_cli(['auth','login','--help'])
+    config=json.loads(CONFIG.read_text())
+    providers=sp.run([*unprivileged(USER),str(LAB/'openccmodels'),'providers'],env=env,
+                     capture_output=True,timeout=12)
+    save('private_setup',dict(
+        independent=status.get('configDirectory')==prior['configDirectory'],
+        retained_preference=config.get('language')=='English',
+        signed_out=status.get('loggedIn') is False,
+        official_login=login.returncode==0 and b'--claudeai' in login.stdout,
+        subscription=config.get('forceLoginMethod')=='claudeai' and 'apiKeyHelper' not in config,
+        pinned=config['env']['ANTHROPIC_BASE_URL']=='https://127.0.0.1:19003',
+        only_ci=[p['code'] for p in json.loads(providers.stdout)]==['ci'],
+        blocked_identity=check_cli(['--version'],{'ANTHROPIC_API_KEY':'fixture'}).returncode!=0,
+        no_inference=not EVENTS and not nonstream))
+    assert all(RESULT['private_setup'].values())
 removed=admin('uninstall',[('Continue removal','yes')])
 assert not shim.is_symlink() and original_hash()==digest
 assert snapshot_default()==untouched
@@ -125,6 +160,9 @@ restored=json.loads(CONFIG.read_text())
 save('clean_removal',dict(ended='removed' in removed,files_gone=not app.exists(),
                           preserved=all(restored.get(k)==v for k,v in original.items()),
                           extras=sorted(set(restored)-set(original))))
+if os.getenv('CASE') == 'private-check':
+    assert RESULT['clean_removal']['ended'] and not app.exists() and restored==original
+    raise SystemExit(0)
 # Seed only this disposable secondary profile with its own synthetic login helper.
 write_config(dict(BASE,apiKeyHelper=synthetic_identity()))
 assert 'Ready.' in admin('setup',steps)

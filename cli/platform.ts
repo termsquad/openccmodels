@@ -13,6 +13,8 @@ export function guard() {
   linux.guard()
 }
 export const {
+  privatePair,
+  checkPairShell,
   selectProfile,
   launcherPath,
   originalCLI,

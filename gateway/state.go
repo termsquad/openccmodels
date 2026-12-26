@@ -58,6 +58,11 @@ func newGateway(dir string) *gateway {
 		client: http.Client{Timeout: 10 * time.Minute, Transport: &http.Transport{MaxIdleConnsPerHost: 12, IdleConnTimeout: 60 * time.Second},
 			CheckRedirect: func(*http.Request, []*http.Request) error { return http.ErrUseLastResponse }}}
 }
+
+// No third destination is available during two-provider validation.
+func (s *gateway) restrictPair() {
+	s.origins[2] = ""
+}
 func (s *gateway) save() bool {
 	b, err := json.Marshal(s.state)
 	if err != nil {
@@ -86,6 +91,9 @@ func (s *gateway) route(id string) (int, string) {
 		return 0, id
 	}
 	for i := 1; i <= 2; i++ {
+		if s.origins[i] == "" {
+			continue
+		}
 		for _, m := range s.Providers[i].Models {
 			if "occ/"+codes[i]+"/"+m == id {
 				return i, m
@@ -97,7 +105,7 @@ func (s *gateway) route(id string) (int, string) {
 
 func (s *gateway) credential(i int) string {
 	p := s.Providers[i]
-	if p.Disabled {
+	if s.origins[i] == "" || p.Disabled {
 		return ""
 	}
 	if p.Keyring {

@@ -31,7 +31,7 @@ func protectProcess() *os.File {
 
 // Never pass provider keys in process arguments or return them in management responses.
 func keyring(action string, i int, key string) (string, bool) {
-	if labBuild {
+	if labBuild || pairHome != "" {
 		return "", false
 	}
 	args := []string{action}

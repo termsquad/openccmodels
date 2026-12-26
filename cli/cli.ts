@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-import { selectProfile } from './platform.js'
+import { privatePair, selectProfile } from './platform.js'
 import { existsSync, readFileSync } from 'node:fs'
 import { type Speed, codes, names, parseCommand, render } from './config.js'
 import { control, dir, ensure, guard, json } from './runtime.js'
@@ -66,6 +66,8 @@ async function main() {
     }
     case 'providers': {
       const [action, Slot] = parseCommand(args)
+      if (privatePair && Slot === 2)
+        throw Error('Request refused. Command Code is outside this validation.')
       if (action === 'connect') {
         console.log(
           names[Slot] +
@@ -73,14 +75,16 @@ async function main() {
             'Choose ' +
             codes[Slot] +
             ' and use the hidden prompt. Return here and run /providers.\n' +
-            'Offline test only. Use synthetic keys. Never paste a key into Claude Code.',
+            (privatePair
+              ? 'Never paste a key into Claude Code.'
+              : 'Offline test only. Use synthetic keys. Never paste a key into Claude Code.'),
         )
         return
       }
       const data = await control(action === 'status' ? 'catalog' : action, { Slot })
       if (!data.Frozen) syncPicker(data)
       // Only public menu fields may cross into the mod.
-      const providers = [1, 2].map((i) => {
+      const providers = (privatePair ? [1] : [1, 2]).map((i) => {
         const p = data.Providers[i]
         return {
           name: names[i],

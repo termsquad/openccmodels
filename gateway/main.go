@@ -11,26 +11,43 @@ import (
 	"net"
 	"net/http"
 	"os"
+	"regexp"
 	"strings"
 
 	"time"
 )
 
+// Only a private validation build can bind this to a fresh temporary home.
+var pairHome string
+
 func main() {
-	if !labBuild || !platformReady() || len(os.Args) != 2 || os.Chdir(os.Args[1]) != nil {
+	if !platformReady() || len(os.Args) != 2 || os.Chdir(os.Args[1]) != nil {
 		os.Exit(1)
 	}
-	// The fixture package must be isolated even on accidental invocation.
-	interfaces, err := net.Interfaces()
-	if err != nil || len(interfaces) != 1 || interfaces[0].Name != "lo" {
+	g := newGateway(".")
+	switch {
+	case labBuild && pairHome == "":
+		interfaces, err := net.Interfaces()
+		if err != nil || len(interfaces) != 1 || interfaces[0].Name != "lo" {
+			os.Exit(1)
+		}
+		g.origins = [3]string{"http://127.0.0.1:19000", "http://127.0.0.1:19001", "http://127.0.0.1:19002/provider"}
+	case !labBuild && pairHome != "":
+		cwd, err := os.Getwd()
+		swap, e := os.ReadFile("/proc/swaps")
+		if err != nil || e != nil || bytes.Count(swap, []byte("\n")) != 1 ||
+			!regexp.MustCompile("^/tmp/occ[.][a-zA-Z0-9]+/home$").MatchString(pairHome) ||
+			os.Getenv("HOME") != pairHome || cwd != pairHome+"/.local/share/openccmodels" {
+			os.Exit(1)
+		}
+		g.restrictPair()
+	default:
 		os.Exit(1)
 	}
 	lock := protectProcess()
 	defer lock.Close()
-	g := newGateway(".")
-	g.origins = [3]string{"http://127.0.0.1:19000", "http://127.0.0.1:19001", "http://127.0.0.1:19002/provider"}
 	raw, err := os.ReadFile("state.json")
-	if err != nil || json.Unmarshal(raw, &g.state) != nil || g.Sessions == nil {
+	if err != nil || json.Unmarshal(raw, &g.state) != nil || g.Sessions == nil || (pairHome != "" && (g.Providers[1].Keyring || g.Providers[2].Keyring || len(g.Providers[2].Models) > 0)) {
 		os.Exit(1)
 	}
 	pool := x509.NewCertPool()
@@ -82,7 +99,7 @@ func (s *gateway) control(w http.ResponseWriter, r *http.Request) {
 	s.mu.Lock()
 	defer s.mu.Unlock()
 	i := a.Slot
-	if i < 0 || i > 2 || (labBuild && a.Keyring) {
+	if i < 0 || i > 2 || ((labBuild || s.origins[2] == "") && a.Keyring) || s.origins[i] == "" {
 		reject(w, 400)
 		return
 	}

@@ -15,6 +15,8 @@ import { merge, restore, rows, type Settings, type Snapshot } from './config.js'
 import { cli, control, dir, ensure, json, node, run, settings, write } from './runtime.js'
 
 import {
+  checkPairShell,
+  privatePair,
   selectProfile,
   profile,
   originalCLI,
@@ -105,7 +107,16 @@ function installPlugin() {
   mkdirSync(base + '/.claude-plugin', { recursive: true })
   cpSync(root + 'plugin', base + '/plugin', { recursive: true })
   const js = base + '/plugin/hooks/register.js'
-  writeFileSync(js, readFileSync(js, 'utf8').replace('__NODE__', node).replace('__CLI__', cli))
+  writeFileSync(
+    js,
+    readFileSync(js, 'utf8')
+      .replace('__NODE__', node)
+      .replace('__CLI__', cli)
+      .replace(
+        'Native subscription (simulated)',
+        privatePair ? 'Check subscription with /status' : 'Native subscription (simulated)',
+      ),
+  )
   write(base + '/.claude-plugin/marketplace.json', {
     name: market,
     owner: { name: 'TermSquad' },
@@ -133,6 +144,7 @@ function removePlugin() {
 }
 
 export async function setup() {
+  checkPairShell()
   const original = originalCLI(existsSync(meta) ? json(meta).original : undefined)
   selectProfile(!existsSync(meta))
   if (!run(original, '--version').startsWith('2.1.354 '))
@@ -145,6 +157,10 @@ export async function setup() {
     if (
       existsSync(dir) ||
       existsSync(service) ||
+      (privatePair &&
+        ['env', 'apiKeyHelper', 'forceLoginMethod', 'model', 'modelOverrides'].some(
+          (k) => k in before,
+        )) ||
       before.sandbox ||
       before.hooks ||
       before.modelPicker?.replace ||
@@ -230,14 +246,18 @@ export async function setup() {
     line(true)
   }
   console.log(
-    'Offline laboratory only. Use synthetic credentials. Switching providers can share previous context.',
+    privatePair
+      ? 'Private validation. Usage may incur charges. Switching providers may share previous context.'
+      : 'Offline laboratory only. Use synthetic credentials. Switching providers can share previous context.',
   )
   for (;;) {
     const type = await ask(
-      'Configure ci (CheaperInference), cc (Command Code), or press Enter to finish: ',
+      privatePair
+        ? 'Configure ci (CheaperInference) or press Enter to finish: '
+        : 'Configure ci (CheaperInference), cc (Command Code), or press Enter to finish: ',
     )
     if (!type) break
-    if (!['ci', 'cc'].includes(type)) continue
+    if (type !== 'ci' && (privatePair || type !== 'cc')) continue
     console.log(
       type === 'ci'
         ? 'CheaperInference may route internally for the same model.'
@@ -255,6 +275,8 @@ export async function finish(data: Snapshot) {
   const m = json(meta),
     current = json(settings)
   checkLauncher()
+  // The native picker may replace the validation profile's initial model.
+  if (privatePair && current.model !== m.installed.model) delete m.installed.model
   // Check for conflicts before changing either the plugin or the gateway.
   restore(current, m.before, m.installed)
   removePlugin()

@@ -23,17 +23,48 @@ export const cli = dir + '/dist/cli.js'
 export const systemctl = '/usr/bin/systemctl'
 export const node = process.execPath
 export const lab = false
+// Bound at build time to a single fresh home, never read from an environment override.
+const pairHome: string = ''
+export const privatePair = Boolean(pairHome)
+export function cleanPair(path: string, bound: string, env: NodeJS.ProcessEnv, swap: boolean) {
+  return (
+    !swap &&
+    /^\/tmp\/occ\.[a-zA-Z0-9]+\/home$/.test(path) &&
+    path === bound &&
+    !Object.keys(env).some((k) => {
+      // Setup checks the new launcher with the dedicated profile already selected.
+      if (k === 'CLAUDE_CONFIG_DIR' && env[k] === profileDir) return false
+      return /^(ANTHROPIC_|CLAUDE_CONFIG_DIR$|CLAUDE_CODE_(USE_|OAUTH|CLIENT_)|CLAUDE_AUTH_|NODE_EXTRA_CA_CERTS$)/.test(
+        k,
+      )
+    })
+  )
+}
+
+export function checkPairShell() {
+  if (
+    privatePair &&
+    !cleanPair(
+      home,
+      pairHome,
+      process.env,
+      readFileSync('/proc/swaps', 'utf8').trim().split('\n').length > 1,
+    )
+  )
+    throw Error('Activation blocked. Use the clean private validation shell.')
+}
 
 export function guard() {
   if (
-    !lab ||
+    (!lab && !privatePair) ||
+    (privatePair && (lab || home !== pairHome || realpathSync(home) !== home)) ||
     process.env.DBUS_SESSION_BUS_ADDRESS ||
     process.env.XDG_RUNTIME_DIR ||
     process.getuid?.() === 0 ||
     !/^\/tmp\/occ\.[a-zA-Z0-9]+\/home$/.test(home) ||
-    Object.keys(networkInterfaces()).join() !== 'lo'
+    (lab && Object.keys(networkInterfaces()).join() !== 'lo')
   ) {
-    throw Error('Activation blocked. Only disposable, offline Linux test profiles are supported.')
+    throw Error('Activation blocked. Use a dedicated Linux test profile.')
   }
 }
 
@@ -80,7 +111,10 @@ export function checkPlatform() {
 }
 export function useKeyring() {
   const Keyring =
-    !lab && existsSync('/usr/bin/secret-tool') && !!process.env.DBUS_SESSION_BUS_ADDRESS
+    !lab &&
+    !privatePair &&
+    existsSync('/usr/bin/secret-tool') &&
+    !!process.env.DBUS_SESSION_BUS_ADDRESS
   if (!Keyring) {
     if (readFileSync('/proc/swaps', 'utf8').trim().split('\n').length > 1)
       throw Error('Memory-only mode requires swap disabled in this build.')
@@ -98,10 +132,16 @@ export function profile(before: Settings) {
     home + '/.config/systemd/user',
   ]
   const locked = [...identity, launcherPath, home + '/.claude.json', '.claude']
+  if (privatePair) {
+    locked.push(home + '/.local/bin', home + '/.npm')
+    for (const name of ['admin', 'original', 'tools', 'node_modules', 'src'])
+      locked.push(join(home, '..', name))
+  }
   const hook = (op: string) => [
     { hooks: [{ type: 'command', command: node + ' ' + cli + ' ' + op }] },
   ]
   return {
+    ...(privatePair ? { forceLoginMethod: 'claudeai', model: 'claude-sonnet-5-6' } : {}),
     env: {
       ANTHROPIC_BASE_URL: 'https://127.0.0.1:19003',
       NODE_EXTRA_CA_CERTS: dir + '/service.crt',
@@ -146,6 +186,7 @@ export function profile(before: Settings) {
 export function provisionService() {
   if (
     lab ||
+    privatePair ||
     !existsSync(systemctl) ||
     spawnSync(systemctl, ['--user', 'show-environment'], { stdio: 'ignore' }).status !== 0
   )
