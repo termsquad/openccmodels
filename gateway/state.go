@@ -27,12 +27,13 @@ type provider struct {
 	Disabled bool
 }
 type record struct {
-	last       speed
-	Model      string
-	NativeOnly bool `json:",omitempty"`
-	Revision   uint64
-	NativeTurn bool
-	Verified   bool
+	last              speed
+	Model             string
+	NativeOnly        bool `json:",omitempty"`
+	Revision          uint64
+	UnsignedReasoning bool `json:",omitempty"`
+	NativeTurn        bool
+	Verified          bool
 }
 type state struct {
 	Providers [3]provider

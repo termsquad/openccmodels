@@ -10,6 +10,7 @@ test('launcher preserves ordinary arguments and settings while pinning transport
   const settings = JSON.parse(result[1])
   assert.equal(settings.env.ANTHROPIC_BASE_URL, 'https://127.0.0.1:19003')
   assert.equal(settings.env.CLAUDE_CODE_USE_BEDROCK, '0')
+  assert.equal(settings.env.CLAUDE_CODE_DISABLE_REPLAYED_THINKING_PROBE, '1')
   assert.ok(settings.env.NO_PROXY.includes('internal'))
   assert.equal(settings.modelOverrides['occ/ci/shared'], 'occ/ci/shared')
   assert.equal(settings.env.ANTHROPIC_API_KEY, undefined)
@@ -28,6 +29,7 @@ test('launcher preserves ordinary arguments and settings while pinning transport
   for (const flags of [
     ['--settings'],
     ['--settings', 'bad'],
+    ['--settings', '{"env":{"CLAUDE_CODE_DISABLE_REPLAYED_THINKING_PROBE":"0"}}'],
     ['--settings=broken'],
     ['--setting-sources=project'],
     ['--settings', './personal.json'],

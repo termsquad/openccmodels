@@ -4,6 +4,7 @@ import (
 	"bytes"
 	"compress/gzip"
 	"encoding/json"
+	"fmt"
 	"io"
 	"net/http"
 	"strings"
@@ -55,8 +56,45 @@ func nativeHeaders(out, in *http.Request) bool {
 }
 
 func reject(w http.ResponseWriter, status int) {
+	if status >= 400 && status < 500 {
+		w.Header().Set("X-Should-Retry", "false")
+	}
 	http.Error(w, "OpenCCModels blocked this request", status)
 }
+
+const unsignedReasoning = "OpenCCModels found unsigned reasoning in this conversation. Nothing was sent. Use /model to return to the previous provider or start a new Claude session."
+
+// Inspect only outbound assistant blocks in mixed sessions. A nonempty
+// signature is a structural requirement. Only Anthropic can validate it.
+func checkHistory(raw json.RawMessage) string {
+	if len(raw) == 0 {
+		return ""
+	}
+	const invalid = "OpenCCModels could not validate the conversation for Claude. Nothing was sent."
+	var turns []struct {
+		Role    string
+		Content json.RawMessage
+	}
+	if json.Unmarshal(raw, &turns) != nil {
+		return invalid
+	}
+	for _, turn := range turns {
+		if turn.Role != "assistant" || len(turn.Content) == 0 || turn.Content[0] == '"' {
+			continue
+		}
+		var blocks []struct{ Type, Signature string }
+		if json.Unmarshal(turn.Content, &blocks) != nil {
+			return invalid
+		}
+		for _, block := range blocks {
+			if block.Type == "thinking" && strings.TrimSpace(block.Signature) == "" {
+				return unsignedReasoning
+			}
+		}
+	}
+	return ""
+}
+
 func (s *gateway) messages(w http.ResponseWriter, r *http.Request) {
 	count := r.URL.Path == "/v1/messages/count_tokens"
 	if r.Method != "POST" || (!count && r.URL.Path != "/v1/messages") {
@@ -111,6 +149,7 @@ func (s *gateway) messages(w http.ResponseWriter, r *http.Request) {
 	if migrating {
 		s.grant = ""
 	}
+	mixed := slot == 0 && !s.Sessions[session].NativeOnly
 	revision := s.Sessions[session].Revision
 	s.active++
 	s.mu.Unlock()
@@ -127,6 +166,28 @@ func (s *gateway) messages(w http.ResponseWriter, r *http.Request) {
 			s.Sessions[session] = rec
 		}
 	}()
+	if mixed {
+		reason := checkHistory(body["messages"])
+		// The CLI can resubmit the same turn without the incompatible block.
+		// Keep the rejection across retries, model switches and restarts.
+		s.mu.Lock()
+		rec := s.Sessions[session]
+		if rec.UnsignedReasoning {
+			reason = unsignedReasoning
+		} else if reason == unsignedReasoning {
+			rec.UnsignedReasoning = true
+			s.Sessions[session] = rec
+			if !s.save() {
+				s.Frozen = true
+			}
+		}
+		s.mu.Unlock()
+		if reason != "" {
+			w.Header().Set("X-Should-Retry", "false")
+			http.Error(w, reason, http.StatusBadRequest)
+			return
+		}
+	}
 	body["model"], _ = json.Marshal(model)
 	payload, err := json.Marshal(body)
 	if err != nil {
@@ -156,13 +217,23 @@ func (s *gateway) messages(w http.ResponseWriter, r *http.Request) {
 	}
 	res, err := s.client.Do(req)
 	if err != nil {
-		reject(w, 502)
+		http.Error(w, "OpenCCModels could not complete the connection to the selected provider.", http.StatusBadGateway)
 		return
 	}
 	defer res.Body.Close()
+	if res.StatusCode != http.StatusOK {
+		// Avoid exposing upstream headers or error text, which may echo private input.
+		status := http.StatusBadGateway
+		if res.StatusCode == http.StatusBadRequest || res.StatusCode == http.StatusUnprocessableEntity {
+			status = res.StatusCode
+			w.Header().Set("X-Should-Retry", "false")
+		}
+		http.Error(w, fmt.Sprintf("OpenCCModels received HTTP %d from the selected provider.", res.StatusCode), status)
+		return
+	}
 	typ := strings.Split(res.Header.Get("Content-Type"), ";")[0]
-	if res.StatusCode != 200 || (typ != "text/event-stream" && typ != "application/json") {
-		reject(w, 502)
+	if typ != "text/event-stream" && typ != "application/json" {
+		http.Error(w, "OpenCCModels received an unexpected response format from the selected provider.", http.StatusBadGateway)
 		return
 	}
 	w.Header().Set("Content-Type", typ)

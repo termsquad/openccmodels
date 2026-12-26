@@ -1,6 +1,6 @@
 # Claude and CheaperInference readiness
 
-This stage exercises the two-provider path without a login, a real key or paid requests. The launcher, separate profile and gateway lifecycle are unchanged. The default artifacts remain blocked. The offline executable replaces all origins with loopback fixtures. No environment variable enables live routing.
+Automated tests exercise the two-provider path without a login, a real key or paid requests. The manual check below used a separate guest. The default artifacts remain blocked. The offline executable replaces all origins with loopback fixtures. No environment variable enables live routing.
 
 ## Changes and evidence
 
@@ -48,13 +48,27 @@ The [gateway test](../../../gateway/pair_test.go) uses an in-memory HTTP transpo
 
 The [private preparation script](../../../qa/prepare-pair.sh) is for an independently controlled, disposable Linux terminal with a clean source snapshot. It refuses batch input, checks connectivity before the handoff and reserves a dedicated profile. The validation binaries are bound to that guest home at build time. The ordinary build stays disabled. The offline build remains loopback-only. A path check does not protect against arbitrary code running as the same user. The private build requires confined tools, a clean project, no extra integrations, no swap and a private terminal. Only CheaperInference can be added, with an in-memory key that must be re-entered after restart.
 
-**Network and login follow-up.** The original guests failed to resolve all five hosts. A fresh guest with public outbound access reached the API hosts and the public catalog. The automated request to the Claude web page received a browser challenge, so the automated preflight still reported a failure. The original CLI accepted browser sign-in in a separate user terminal. Its status reported a subscription in the same dedicated profile before and after installation. These checks cover login only. Authenticated inference, subscription billing and the key-scoped catalog remain unverified.
+**Network and login follow-up.** The original guests failed to resolve all five hosts. A fresh guest with public outbound access reached the API hosts and the public catalog. The automated request to the Claude web page received a browser challenge, so the automated preflight still reported a failure. The original CLI accepted browser sign-in in a separate user terminal. Its status reported a subscription in the same dedicated profile before and after installation. This initial check covered login only. The later manual test below covered the catalog and first turns.
 
 ## Terminal provider menu
 
 The [menu checks](occ-menu.json) used synthetic credentials and the original CLI. Reproduce with the `main`, `pair` and `private-check` jobs above. Setup and the installed `occ` command use the same menu. The tests exercise provider selection by number and by name, retry after a native selection, blank input, hidden key entry, a pre-existing command, and removal. The private rehearsal accepts only CheaperInference and skips key entry. The broader fixtures exercise the controller and mock catalog, including Command Code. The connection guidance inside Claude Code points back to the terminal. No slash command receives a key.
 
-## Before the first authenticated turn
+## Returning to Claude
+
+The manual check reached Claude, connected the authenticated CheaperInference catalog and received a DeepSeek response after a picker change. The picker returned to Sonnet in the same session, but the next turn failed with HTTP 502. The earlier gateway collapsed connection failures, provider errors and unsupported response formats into that code. The upstream status from that turn is unknown. Billing and successful continuation on Claude remain unverified.
+
+The [Anthropic troubleshooting guide](https://platform.claude.com/docs/en/build-with-claude/thinking-troubleshooting) describes a missing thinking signature as an invalid request. A synthetic external stream with an unsigned thinking block reproduced the failure on Claude Code 2.1.354. The native fixture returned 400, which the old gateway turned into 502. It received the same return turn four times during the observation window. This demonstrates one cause of the symptom. The original provider error was never recorded.
+
+In the first local rejection test, the CLI submitted another request containing the prior conversation without the reasoning block. The launcher now sets `CLAUDE_CODE_DISABLE_REPLAYED_THINKING_PROBE=1` to disable the [documented retry without earlier thinking](https://code.claude.com/docs/en/llm-gateway-protocol#retry-unchanged-then-without-earlier-thinking). This setting requires Claude Code 2.1.334 or later.
+
+The gateway also retains one boolean in the existing session record after detecting unsigned reasoning in a mixed conversation addressed to Claude. The flag prevents a subsequent request from bypassing the block, including after a restart. No signature, reasoning text or prompt is recorded. OpenCCModels never edits the transcript. A nonempty signature can still be rejected by the provider. A flagged session stays blocked for Claude even if later requests omit the block.
+
+To reproduce, run `termsquad sandbox run --artifact export -- bash qa/run.sh unsigned` and compare against the `pair` job. The unsigned case expects a visible local error and zero dispatches for the return turn. The ordinary pair case expects successful continuation. These tests use mock providers. Leave incompatible conversations on the prior provider or start a separate Claude conversation. Retirement can remain pending for an affected conversation.
+
+The [mock results](return.json) show five completed turns with compatible history. The incompatible return produced the local explanation and no provider received its marker during observation. The CLI still displayed a retry notice with a local 403. The test records this UI limitation separately from the absence of a 502 and provider dispatch. The source of that 403 was not isolated. Both jobs passed 12 Node tests, Go tests and Go vet. The updated gateway has not been tested with live inference.
+
+## Authenticated test procedure
 
 1. Verify [network access](https://code.claude.com/docs/en/network-config) and an independent human terminal with no assistant visibility or recording. Verify with a harmless marker first. Do not forward the owner's environment, OAuth material or secrets into a job. Do not export artifacts from a credentialed guest.
 2. Use a fresh isolated profile, the tested unprivileged user, protected launcher, sandbox and memory-only key path. Recheck confinement and endpoint pinning before enabling a dedicated validation build. Never point the offline fixture at real services. Do not use the mock helper, a global Anthropic API key or a copied login.

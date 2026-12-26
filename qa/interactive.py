@@ -1,6 +1,8 @@
 # Appended to the reviewed synthetic fixture inside a clean guest only.
 import re
 expected_ci = 'shared'
+unsigned = os.getenv('CASE') == 'unsigned'
+return_hits = []
 def catalog(self):
     slot=self.server.slot
     key=self.headers.get('x-api-key') if slot==1 else self.headers.get('authorization')
@@ -29,6 +31,26 @@ def messages(self):
     size=int(self.headers.get('content-length',0))
     data=self.rfile.read(size)
     body=json.loads(data)
+    if unsigned and 'TURN_MARKER_2' in str(body):
+        return_hits.append(self.server.slot)
+    if unsigned and self.server.slot==1 and body.get('stream') and 'TURN_MARKER_1' in str(body):
+        frames=[
+          dict(type='message_start',message=dict(id='msg_unsigned',type='message',role='assistant',model=body['model'],content=[],stop_reason=None,stop_sequence=None,usage=dict(input_tokens=10,output_tokens=1))),
+          dict(type='content_block_start',index=0,content_block=dict(type='thinking',thinking='')),
+          dict(type='content_block_delta',index=0,delta=dict(type='thinking_delta',thinking='Synthetic fixture')),
+          dict(type='content_block_stop',index=0),
+          dict(type='content_block_start',index=1,content_block=dict(type='text',text='')),
+          dict(type='content_block_delta',index=1,delta=dict(type='text_delta',text='MOCK_OK')),
+          dict(type='content_block_stop',index=1),
+          dict(type='message_delta',delta=dict(stop_reason='end_turn',stop_sequence=None),usage=dict(output_tokens=9)),
+          dict(type='message_stop')]
+        stream=''.join('event: '+f['type']+'\ndata: '+json.dumps(f)+'\n\n' for f in frames).encode()
+        self.send_response(200)
+        self.send_header('Content-Type','text/event-stream')
+        self.send_header('Content-Length',str(len(stream)))
+        self.end_headers()
+        self.wfile.write(stream)
+        return
     if body.get('stream'):
         original=self.rfile
         self.rfile=__import__('io').BytesIO(data)
@@ -100,7 +122,7 @@ def admin(command,steps):
         terminal.stop(pid,fd)
 prompt='Provider number or name'
 skip=[(prompt,'')]
-pair = os.environ.get('CASE') == 'pair'
+pair = unsigned or os.environ.get('CASE') == 'pair'
 occ=LAB/'home/.local/bin/occ'
 shim=LAB/'home/.local/bin/claude'
 binary=LAB/'claude'
@@ -272,7 +294,7 @@ try:
     refreshed='catalogrefreshed' in feedback.lower().replace(' ','')
     save('menu',dict(refresh=refreshed,connected='Connected' in screen))
     assert refreshed
-    if pair:
+    if pair and not unsigned:
         def picker_ids():
             return [item['model'] for item in json.loads(CONFIG.read_text())['modelPicker']['options']]
         available=picker_ids()
@@ -291,7 +313,7 @@ try:
     enter(fd,'/status-line on',1.5)
     menu=enter(fd,'/model',1.5).lower().replace(' ','')
 
-    if pair:
+    if pair and not unsigned:
         save('catalog',dict(ids=available,visible=all('cheaperinference·'+m in menu for m in ['shared','lab-coder','lab-reasoner']),filtered='incompatible' not in menu))
     save('ui',dict(providers='CheaperInference' in screen,off=active,on=bool(json.loads(CONFIG.read_text()).get('statusLine')),
                    picker='cheaperinference' in menu and 'sonnet' in menu and (('commandcode·shared' in menu) != pair),dispatches=len(EVENTS)+len(nonstream)))
@@ -299,6 +321,8 @@ try:
     terminal.read(fd,.6)
     turns=[]
     choices = ['', '6', '7', '8', 'native'] if pair else ['', '6', '7', 'native']
+    if unsigned:
+        choices = ['', '6', 'native']
     for number,pick in enumerate(choices):
         if pair and pick in ('6','7','8'):
             expected_ci = {'6':'shared', '7':'lab-coder', '8':'lab-reasoner'}[pick]
@@ -319,7 +343,20 @@ try:
             terminal.read(fd,1)
         EVENTS.clear()
         response=enter(fd,'TURN_MARKER_'+str(number),4)
-        if pair and number in (0,1,4):
+        if unsigned and number == 2:
+            text=(response+press(b'\x0c')).replace(' ','').lower()
+            save('retry_notice',dict(visible='retrying' in text,local_403='403openccmodelsblockedthisrequest' in text))
+            save('unsigned_return',dict(
+                earlier_turns=all(t['completed'] for t in turns),
+                actionable='unsigned' in text and 'nothingwassent' in text,
+                blocked=any(r.get('UnsignedReasoning') for r in json.loads((app/'state.json').read_text())['Sessions'].values()),
+                no_502='502openccmodels' not in text,
+                no_dispatch=not return_hits))
+            assert all(RESULT['unsigned_return'].values())
+            if RESULT['retry_notice']['visible']:
+                assert RESULT['retry_notice']['local_403']
+            raise SystemExit(0)
+        if pair and not unsigned and number in (0,1,4):
             # The terminal updates only changed cells. Force a full redraw for the status line.
             compact=(response+press(b'\x0c')).replace(' ','')
             save('tokens', RESULT.get('tokens',True) and '10tokensin/30tokensout' in compact)

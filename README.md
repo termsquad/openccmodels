@@ -21,6 +21,8 @@ OpenCCModels selects a dedicated Claude Code profile for its own processes. The 
 
 Use the interactive picker for provider changes. Only a verified fresh start can introduce a new ID. **Forks and branches are unsupported.** Claude Code may create a local copy, but the gateway blocks inference for it. Resume the original conversation by ID or start a fresh `claude` session. A missing startup hook, a new ID after `/clear`, or a gateway restart before the first binding can also require a fresh session.
 
+**Returning to Claude can be blocked by unsigned reasoning.** Some external responses include a `thinking` block without the [signature Claude requires](https://platform.claude.com/docs/en/build-with-claude/thinking-troubleshooting). The gateway checks mixed conversations before sending them to Anthropic. If it finds such a block, use `/model` to return to the previous provider or start a separate Claude conversation. The original history stays intact. A blocked conversation can also leave uninstall pending.
+
 ### Connect a provider
 
 Setup opens the provider menu. You can press Enter to skip it. To add another provider or update a key later, run **`occ`** in a private terminal. No arguments are needed.

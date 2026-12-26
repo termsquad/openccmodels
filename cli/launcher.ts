@@ -21,6 +21,8 @@ export function launchArgs(args: string[], models: string[], env: NodeJS.Process
     rest.splice(i--, flag === '--settings' ? 2 : 1)
   }
   const route: Record<string, string> = { ...profile({}).env }
+  // A retry without prior reasoning would silently change the conversation.
+  route.CLAUDE_CODE_DISABLE_REPLAYED_THINKING_PROBE = '1'
   for (const id of [
     'BEDROCK',
     'MANTLE',

@@ -77,7 +77,7 @@ func (s *gateway) switchModel(a action) bool {
 		return false
 	}
 	delete(s.fresh, a.Session)
-	s.Sessions[a.Session] = record{Model: a.Model, Revision: old.Revision + 1, NativeOnly: to == 0 && from == 0 && old.NativeOnly}
+	s.Sessions[a.Session] = record{Model: a.Model, Revision: old.Revision + 1, UnsignedReasoning: old.UnsignedReasoning, NativeOnly: to == 0 && from == 0 && old.NativeOnly}
 	return true
 }
 
@@ -98,7 +98,7 @@ func (s *gateway) admit(session, id string, slot int) bool {
 		}
 	}
 	delete(s.fresh, session)
-	s.Sessions[session] = record{Model: id, Revision: old.Revision + 1, NativeOnly: slot == 0 && old.NativeOnly}
+	s.Sessions[session] = record{Model: id, Revision: old.Revision + 1, UnsignedReasoning: old.UnsignedReasoning, NativeOnly: slot == 0 && old.NativeOnly}
 	if !s.save() {
 		s.Frozen = true
 		return false
