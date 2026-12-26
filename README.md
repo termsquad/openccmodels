@@ -37,10 +37,10 @@ In `/providers`, use the arrow keys and Enter. **Connect** and **Update API key*
 
 Each eligible catalog ID gets its own row in `/model`. For example, the offline pair fixture lists `CheaperInference · shared`, `CheaperInference · lab-coder` and `CheaperInference · lab-reasoner`. Duplicate IDs within a provider are collapsed. The same ID at two providers stays separate. Catalogs refresh on demand after 24 hours or immediately with **Refresh models**. Switching providers can share previous instructions, files, tool results and messages with the provider.
 
-The speed bar shows approximate output tokens per second for the last completed stream. Each block represents 10 TPS, rounded to the nearest block. The bar fills at 100 TPS and the number continues above it.
+The speed bar shows approximate output tokens per second for the last completed stream. Each full block (`█`) represents 50 TPS. The next cell uses the terminal's text color at different densities. At 75 TPS, one block is full and the next is half shaded (`▒`). A darker shade (`▓`) marks a nearly full block. The bar fills at 500 TPS and the number continues above it.
 
 ```text
-CheaperInference · lab-coder · ████░░░░░░ ~42 TPS · 80% cache · 125 in / 42 out
+CheaperInference · lab-coder · █▒░░░░░░░░ ~75 TPS · 80% cache · 125 in / 30 out
 ```
 
 The gateway divides the provider's [cumulative output count](https://platform.claude.com/docs/en/build-with-claude/streaming) by the time from `message_start` to the final usage delta. This measures delivery at the gateway and can include network delays. It excludes time before the stream and tool execution between requests. A read-only local lookup retrieves the latest in-memory sample for the session and model. The bar stays hidden for incomplete streams, content deltas spanning less than 250 ms, or a token count that differs from Claude Code's.

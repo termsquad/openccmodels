@@ -269,8 +269,8 @@ try:
         if pair and number in (0,1,4):
             # The terminal updates only changed cells. Force a full redraw for the status line.
             compact=(response+press(b'\x0c')).replace(' ','')
-            save('tokens', RESULT.get('tokens',True) and '10in/3out' in compact)
-            save('speed_bar', RESULT.get('speed_bar',True) and bool(re.search(r'[█░]{10}~[0-9.]+TPS',compact)) and '%ctx' not in compact)
+            save('tokens', RESULT.get('tokens',True) and '10in/30out' in compact)
+            save('speed_bar', RESULT.get('speed_bar',True) and bool(re.search(r'█▒░{8}~[0-9.]+TPS',compact)) and '%ctx' not in compact)
         print('turn',number,'completed', 'MOCK_OK' in response)
         turns.append(dict(completed='MOCK_OK' in response,markers=[e['port'] for e in EVENTS if number in e['markers']],ports=[e['port'] for e in EVENTS],prompt=[e['port'] for e in EVENTS if e['prompt']],
               prior=any(e['prior'] for e in EVENTS),auth=all(e['correct'] and e['model_ok'] for e in EVENTS)))

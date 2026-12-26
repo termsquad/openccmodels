@@ -71,12 +71,17 @@ export function render(input: Settings, speed?: Speed) {
     Number.isFinite(speed.TPS) &&
     speed.TPS > 0
   ) {
-    const n = Math.min(10, Math.round(speed.TPS / 10))
+    // Use the terminal foreground at different densities so light themes work too.
+    const cells = Math.min(10, speed.TPS / 50)
+    const full = Math.floor(cells)
+    const fraction = cells - full
+    const shade = fraction >= 0.75 ? '▓' : fraction >= 0.25 ? '▒' : ''
+    const bar = ('█'.repeat(full) + shade).padEnd(10, '░')
     const rate =
       speed.TPS < 0.1
         ? '<0.1'
         : '~' + (speed.TPS < 10 ? speed.TPS.toFixed(1) : Math.round(speed.TPS))
-    parts.push('█'.repeat(n) + '░'.repeat(10 - n) + ' ' + rate + ' TPS')
+    parts.push(bar + ' ' + rate + ' TPS')
   }
   const u = ctx.current_usage
   if (u) {

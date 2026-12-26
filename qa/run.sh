@@ -59,9 +59,10 @@ sed -i 's/IS_DEMO="1"/CLAUDE_CODE_ENABLE_PROMPT_SUGGESTION="0", CLAUDE_CODE_DISA
 sed -i "s|str(LAB/'identity')|str(LAB/'home/.local/share/openccmodels')|" "$lab/measure.py"
 sed -i "s|json.dumps({'model':'occ/cc/shared'}))|json.dumps({'model':'occ/cc/shared','stream':True}),{'x-claude-code-session-id':'probe'})|" "$lab/probe.py"
 sed -i "s|lab / 'home/.claude/settings.json'|lab / 'home/.local/share/openccmodels-claude/settings.json'|" "$lab/probe.py"
-# Feed a paced two-chunk answer to the pair UI without changing the frozen fixture.
+# Pace 30 synthetic output tokens over 400 ms to exercise the half-shaded cell at ~75 TPS.
 if [[ ${1:-main} == pair ]]; then
-  sed -i '/text="MOCK_OK"/i\            send("content_block_delta",index=0,delta=dict(type="text_delta",text=" "))\n            time.sleep(0.35)' "$lab/measure.py"
+  sed -i 's/usage={"output_tokens":3}/usage={"output_tokens":30}/' "$lab/measure.py"
+  sed -i '/text="MOCK_OK"/i\            send("content_block_delta",index=0,delta=dict(type="text_delta",text=" "))\n            time.sleep(0.4)' "$lab/measure.py"
 fi
 # Verify effective agent confinement and inheritance in the synthetic home.
 sed -i "/^data = dict(client=/i profile = lab / 'home/.local/share/openccmodels-claude'" "$lab/probe.py"

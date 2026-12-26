@@ -38,6 +38,8 @@ The pair run `91a49b33-c6d6-4c3c-b8b9-92422337cea2` paced two synthetic content 
 
 The main run `22894771-2f24-48e9-b706-d0dac503b88d` passed all 13 checks and the routing check with the Go unit tests run under `go test -race ./...`. Both jobs passed all ten Node tests. [Gateway tests](../../../gateway/speed_test.go) cover partial frames, unusable samples, isolation, overlap and the exclusion of time after the last usage delta. Concurrent responses with the same session, model and output count cannot be distinguished by those fields alone. The value represents the last completed stream observed by the gateway.
 
+Pair run `19a5e93f-3aa7-452d-a334-c1278b57f63b` checked the revised 50 TPS scale. The fixture reported 30 output tokens over roughly 400 ms. Claude Code displayed `█▒░░░░░░░░` with the numeric rate and both token counts on the initial Claude turn, the first CheaperInference turn and the return to Claude. The unit tests cover partial blocks, full blocks and rates above 500 TPS.
+
 ## Before the first authenticated turn
 
 1. Verify [network access](https://code.claude.com/docs/en/network-config) and an independent human terminal with no assistant visibility or recording. Verify with a harmless marker first. Do not forward the owner's environment, OAuth material or secrets into a job. Do not export artifacts from a credentialed guest.

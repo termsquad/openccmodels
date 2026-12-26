@@ -177,13 +177,19 @@ test('provider menu offers relevant actions and never sends typed input to the C
   assert.deepEqual(quick.menus, [])
 })
 
-test('speed bar keeps the rate visible above the display scale and requires matching usage', () => {
+test('speed bar uses 50 TPS per cell and requires matching usage', () => {
   const input = {
     model: { id: 'occ/ci/shared' },
     context_window: { total_input_tokens: 20, total_output_tokens: 42, used_percentage: 50 },
   }
   const status = (TPS, Tokens = 42) => render(input, { TPS, Tokens })
-  assert.match(status(42.4), /████░░░░░░ ~42 TPS · 20 in \/ 42 out/)
+  assert.match(status(25), /▒░░░░░░░░░ ~25 TPS/)
+  assert.match(status(42.4), /▓░░░░░░░░░ ~42 TPS · 20 in \/ 42 out/)
+  assert.match(status(50), /█░░░░░░░░░ ~50 TPS/)
+  assert.match(status(75), /█▒░░░░░░░░ ~75 TPS/)
+  assert.match(status(100), /██░░░░░░░░ ~100 TPS/)
+  assert.match(status(475), /█████████▒ ~475 TPS/)
+  assert.match(status(500), /██████████ ~500 TPS/)
   assert.match(status(1234), /██████████ ~1234 TPS/)
   for (const line of [
     status(42, 41),
