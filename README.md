@@ -39,6 +39,8 @@ Never pass keys on the command line or paste them into Claude Code. Memory-only 
 
 Setup asks before replacing an existing status line.
 
+**Tool approvals.** In a live DeepSeek session through CheaperInference, Claude Code warned that its server-side Auto Mode check was unavailable. Actions requiring that check may prompt for approval even when the footer says Auto Mode is on. Review each prompt. The [Auto mode server row in `/status`](https://code.claude.com/docs/en/llm-gateway-protocol#debug-auto-mode-checks) shows whether the check reaches the session.
+
 | Command | Behavior |
 | --- | --- |
 | `/model` | Select a native model or any compatible model from a connected provider |
