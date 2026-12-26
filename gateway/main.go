@@ -91,6 +91,14 @@ func (s *gateway) control(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	switch a.Op {
+	case "speed":
+		rec := s.Sessions[a.Session]
+		if rec.Model == a.Model {
+			json.NewEncoder(w).Encode(rec.last)
+		} else {
+			json.NewEncoder(w).Encode(speed{})
+		}
+		return
 	case "status":
 	case "start":
 		if !s.start(a) {

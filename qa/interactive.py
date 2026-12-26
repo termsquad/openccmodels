@@ -266,8 +266,11 @@ try:
             terminal.read(fd,1)
         EVENTS.clear()
         response=enter(fd,'TURN_MARKER_'+str(number),4)
-        if pair and not number:
-            save('tokens', '10in/3out' in response.replace(' ',''))
+        if pair and number in (0,1,4):
+            # The terminal updates only changed cells. Force a full redraw for the status line.
+            compact=(response+press(b'\x0c')).replace(' ','')
+            save('tokens', RESULT.get('tokens',True) and '10in/3out' in compact)
+            save('speed_bar', RESULT.get('speed_bar',True) and bool(re.search(r'[█░]{10}~[0-9.]+TPS',compact)) and '%ctx' not in compact)
         print('turn',number,'completed', 'MOCK_OK' in response)
         turns.append(dict(completed='MOCK_OK' in response,markers=[e['port'] for e in EVENTS if number in e['markers']],ports=[e['port'] for e in EVENTS],prompt=[e['port'] for e in EVENTS if e['prompt']],
               prior=any(e['prior'] for e in EVENTS),auth=all(e['correct'] and e['model_ok'] for e in EVENTS)))
@@ -298,7 +301,7 @@ finally:
     close_session(pid,fd)
 
 if pair:
-    assert RESULT['tokens']
+    assert RESULT['tokens'] and RESULT['speed_bar']
     assert RESULT['setup']['rows'] == 3
     assert RESULT['catalog']['ids'] == ['occ/ci/shared','occ/ci/lab-coder','occ/ci/lab-reasoner']
     assert RESULT['catalog']['visible'] and RESULT['catalog']['filtered']

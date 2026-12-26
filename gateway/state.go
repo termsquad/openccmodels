@@ -27,6 +27,7 @@ type provider struct {
 	Disabled bool
 }
 type record struct {
+	last       speed
 	Model      string
 	NativeOnly bool `json:",omitempty"`
 	Revision   uint64

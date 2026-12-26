@@ -54,7 +54,8 @@ export function parseCommand(args: string): [string, number] {
   return [match[1], codes.indexOf(match[2])]
 }
 
-export function render(input: Settings) {
+export type Speed = { Tokens: number; TPS: number }
+export function render(input: Settings, speed?: Speed) {
   const id = String(input.model?.id ?? 'unknown').replace(/[^a-zA-Z0-9._:/-]/g, '')
   const [, code, external] = /^occ\/(ci|cc)\/(.+)$/.exec(id) ?? []
   const provider = code
@@ -64,10 +65,18 @@ export function render(input: Settings) {
       : 'Unknown'
   const parts = [provider, external ?? id]
   const ctx = input.context_window ?? {}
-  const pct = ctx.used_percentage
-  if (Number.isFinite(pct) && pct >= 0 && pct <= 100) {
-    const n = Math.round(pct / 10)
-    parts.push('█'.repeat(n) + '░'.repeat(10 - n) + ' ' + Math.round(pct) + '% ctx')
+  if (
+    speed &&
+    speed.Tokens === ctx.total_output_tokens &&
+    Number.isFinite(speed.TPS) &&
+    speed.TPS > 0
+  ) {
+    const n = Math.min(10, Math.round(speed.TPS / 10))
+    const rate =
+      speed.TPS < 0.1
+        ? '<0.1'
+        : '~' + (speed.TPS < 10 ? speed.TPS.toFixed(1) : Math.round(speed.TPS))
+    parts.push('█'.repeat(n) + '░'.repeat(10 - n) + ' ' + rate + ' TPS')
   }
   const u = ctx.current_usage
   if (u) {

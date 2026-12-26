@@ -43,7 +43,7 @@ test('commands use a fixed vocabulary and never accept keys', () => {
   assert.throws(() => parseCommand('connect ci value'))
   assert.throws(() => parseCommand('model ci'))
 })
-test('status line uses only measured context and cache reads', () => {
+test('status line keeps cache reads without displaying context or guessing throughput', () => {
   const text = render({
     model: { id: 'occ/ci/shared' },
     context_window: {
@@ -55,8 +55,8 @@ test('status line uses only measured context and cache reads', () => {
       },
     },
   })
-  assert.match(text, /CheaperInference.*shared.*40%.*80% cache/)
-  assert.doesNotMatch(text, /TPS|\$/)
+  assert.match(text, /CheaperInference.*shared.*80% cache/)
+  assert.doesNotMatch(text, /ctx|TPS|\$/)
 })
 
 import { target, guard } from '../dist/platform.js'
@@ -175,4 +175,25 @@ test('provider menu offers relevant actions and never sends typed input to the C
   await quick.run('connect ci fake-input')
   assert.deepEqual(quick.commands, ['refresh ci'])
   assert.deepEqual(quick.menus, [])
+})
+
+test('speed bar keeps the rate visible above the display scale and requires matching usage', () => {
+  const input = {
+    model: { id: 'occ/ci/shared' },
+    context_window: { total_input_tokens: 20, total_output_tokens: 42, used_percentage: 50 },
+  }
+  const status = (TPS, Tokens = 42) => render(input, { TPS, Tokens })
+  assert.match(status(42.4), /████░░░░░░ ~42 TPS · 20 in \/ 42 out/)
+  assert.match(status(1234), /██████████ ~1234 TPS/)
+  for (const line of [
+    status(42, 41),
+    status(0),
+    status(-1),
+    status(Infinity),
+    status(NaN),
+    render(input),
+  ]) {
+    assert.doesNotMatch(line, /ctx|TPS|█/)
+    assert.match(line, /20 in \/ 42 out/)
+  }
 })

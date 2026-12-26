@@ -37,7 +37,15 @@ In `/providers`, use the arrow keys and Enter. **Connect** and **Update API key*
 
 Each eligible catalog ID gets its own row in `/model`. For example, the offline pair fixture lists `CheaperInference · shared`, `CheaperInference · lab-coder` and `CheaperInference · lab-reasoner`. Duplicate IDs within a provider are collapsed. The same ID at two providers stays separate. Catalogs refresh on demand after 24 hours or immediately with **Refresh models**. Switching providers can share previous instructions, files, tool results and messages with the provider.
 
-The status line reads [Claude Code's local context fields](https://code.claude.com/docs/en/statusline#context-window-fields). It shows available context usage, cache reads and paired counts such as `10 in / 3 out` for the latest response. Input includes cache reads and writes. These counts do not measure cumulative session spend. Missing or invalid counts hide the pair. Unknown prices and throughput are omitted.
+The speed bar shows approximate output tokens per second for the last completed stream. Each block represents 10 TPS, rounded to the nearest block. The bar fills at 100 TPS and the number continues above it.
+
+```text
+CheaperInference · lab-coder · ████░░░░░░ ~42 TPS · 80% cache · 125 in / 42 out
+```
+
+The gateway divides the provider's [cumulative output count](https://platform.claude.com/docs/en/build-with-claude/streaming) by the time from `message_start` to the final usage delta. This measures delivery at the gateway and can include network delays. It excludes time before the stream and tool execution between requests. A read-only local lookup retrieves the latest in-memory sample for the session and model. The bar stays hidden for incomplete streams, content deltas spanning less than 250 ms, or a token count that differs from Claude Code's.
+
+Cache and input/output counts come from [Claude Code's local status fields](https://code.claude.com/docs/en/statusline#context-window-fields) for the latest response. Input includes cache reads and writes. Missing or invalid counts hide the pair.
 
 ## Safe removal
 

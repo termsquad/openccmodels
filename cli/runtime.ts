@@ -16,7 +16,7 @@ export function write(file: string, data: unknown) {
   writeFileSync(temp, JSON.stringify(data, null, 2) + '\n', { mode: 0o600, flag: 'wx' })
   renameSync(temp, file)
 }
-export function control(Op: string, extra: Settings = {}): Promise<Snapshot> {
+export function control<T = Snapshot>(Op: string, extra: Settings = {}): Promise<T> {
   return new Promise((resolve, reject) => {
     const req = request(
       {
@@ -28,7 +28,7 @@ export function control(Op: string, extra: Settings = {}): Promise<Snapshot> {
         cert: readFileSync(dir + '/control.crt'),
         key: readFileSync(dir + '/control.key'),
         agent: false,
-        timeout: 18000,
+        timeout: Op === 'speed' ? 250 : 18000,
       },
       (res) => {
         let text = ''

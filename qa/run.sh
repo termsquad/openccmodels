@@ -59,6 +59,10 @@ sed -i 's/IS_DEMO="1"/CLAUDE_CODE_ENABLE_PROMPT_SUGGESTION="0", CLAUDE_CODE_DISA
 sed -i "s|str(LAB/'identity')|str(LAB/'home/.local/share/openccmodels')|" "$lab/measure.py"
 sed -i "s|json.dumps({'model':'occ/cc/shared'}))|json.dumps({'model':'occ/cc/shared','stream':True}),{'x-claude-code-session-id':'probe'})|" "$lab/probe.py"
 sed -i "s|lab / 'home/.claude/settings.json'|lab / 'home/.local/share/openccmodels-claude/settings.json'|" "$lab/probe.py"
+# Feed a paced two-chunk answer to the pair UI without changing the frozen fixture.
+if [[ ${1:-main} == pair ]]; then
+  sed -i '/text="MOCK_OK"/i\            send("content_block_delta",index=0,delta=dict(type="text_delta",text=" "))\n            time.sleep(0.35)' "$lab/measure.py"
+fi
 # Verify effective agent confinement and inheritance in the synthetic home.
 sed -i "/^data = dict(client=/i profile = lab / 'home/.local/share/openccmodels-claude'" "$lab/probe.py"
 sed -i "s|data = dict(client=|data = dict(profile_env='CLAUDE_CONFIG_DIR' in os.environ, profile_read=os.access(profile/'settings.json',os.R_OK), default_read=os.access(lab/'home/.claude/settings.json',os.R_OK), client=|" "$lab/probe.py"

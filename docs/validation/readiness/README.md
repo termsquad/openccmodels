@@ -32,6 +32,12 @@ The [offline regression results](provider-menu.json) record the current pair and
 - The [mod dialog](https://code.claude.com/docs/en/plugins/mods/events) accepts up to four choices on the pinned version. The interactive test refreshed the catalog, opened connection guidance for the disconnected provider, cancelled a disconnect and then confirmed it. The direct disable and enable shortcuts removed and restored all three rows. Management and status commands caused zero observed inference calls. The status line rendered `10 in / 3 out` after the first mock turn.
 - Main job `5a5c8e35-4634-4556-a39f-8a21549330b6` passed all 13 regression checks and the independent routing check. The two external mocks advertised the same ID under different provider names.
 
+## Streaming speed follow-up
+
+The pair run `91a49b33-c6d6-4c3c-b8b9-92422337cea2` paced two synthetic content deltas 350 ms apart. The CLI displayed the ten-block TPS bar and both token counts for the initial Claude turn, the first CheaperInference turn and the return to Claude. The fixture checks the rendered status after a full terminal redraw. Synthetic timing exercises the display only. It cannot establish real provider performance.
+
+The main run `22894771-2f24-48e9-b706-d0dac503b88d` passed all 13 checks and the routing check with the Go unit tests run under `go test -race ./...`. Both jobs passed all ten Node tests. [Gateway tests](../../../gateway/speed_test.go) cover partial frames, unusable samples, isolation, overlap and the exclusion of time after the last usage delta. Concurrent responses with the same session, model and output count cannot be distinguished by those fields alone. The value represents the last completed stream observed by the gateway.
+
 ## Before the first authenticated turn
 
 1. Verify [network access](https://code.claude.com/docs/en/network-config) and an independent human terminal with no assistant visibility or recording. Verify with a harmless marker first. Do not forward the owner's environment, OAuth material or secrets into a job. Do not export artifacts from a credentialed guest.

@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 import { selectProfile } from './platform.js'
 import { existsSync, readFileSync } from 'node:fs'
-import { codes, names, parseCommand, render } from './config.js'
+import { type Speed, codes, names, parseCommand, render } from './config.js'
 import { control, dir, ensure, guard, json } from './runtime.js'
 import { line, setup, syncPicker } from './install.js'
 async function main() {
@@ -15,9 +15,17 @@ async function main() {
     case 'uninstall':
       if (existsSync(dir + '/install.json')) await (await import('./retire.js')).retire()
       return
-    case 'render':
-      console.log(render(JSON.parse(readFileSync(0, 'utf8'))))
+    case 'render': {
+      const input = JSON.parse(readFileSync(0, 'utf8'))
+      const Session = input.session_id,
+        Model = input.model?.id
+      let speed: Speed | undefined
+      if (Session && Model && input.context_window?.total_output_tokens > 0) {
+        speed = await control<Speed>('speed', { Session, Model }).catch(() => undefined)
+      }
+      console.log(render(input, speed))
       return
+    }
     case 'prepare':
     case 'selection': {
       const row = JSON.parse(readFileSync(0, 'utf8'))

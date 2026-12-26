@@ -7,6 +7,7 @@ import (
 	"io"
 	"net/http"
 	"strings"
+	"time"
 )
 
 // Only a request addressed to the native HTTPS origin may carry a
@@ -110,9 +111,22 @@ func (s *gateway) messages(w http.ResponseWriter, r *http.Request) {
 	if migrating {
 		s.grant = ""
 	}
+	revision := s.Sessions[session].Revision
 	s.active++
 	s.mu.Unlock()
-	defer func() { s.mu.Lock(); s.active--; s.mu.Unlock() }()
+	var sample speed
+	defer func() {
+		s.mu.Lock()
+		defer s.mu.Unlock()
+		s.active--
+		// Background requests can overlap a turn. Publish on completion only,
+		// and never carry a late result across a model change.
+		rec, ok := s.Sessions[session]
+		if ok && !count && !migrating && rec.Revision == revision && rec.Model == id {
+			rec.last = sample
+			s.Sessions[session] = rec
+		}
+	}()
 	body["model"], _ = json.Marshal(model)
 	payload, err := json.Marshal(body)
 	if err != nil {
@@ -154,13 +168,19 @@ func (s *gateway) messages(w http.ResponseWriter, r *http.Request) {
 	w.Header().Set("Content-Type", typ)
 	buf := make([]byte, 8192)
 	var tail []byte
+	var meter streamMeter
+	measure := !count && !migrating && typ == "text/event-stream"
 	for {
 		n, err := res.Body.Read(buf)
 		if n > 0 {
+			now := time.Now()
 			if _, e := w.Write(buf[:n]); e != nil {
 				return
 			}
 			w.(http.Flusher).Flush()
+			if measure {
+				meter.read(buf[:n], now)
+			}
 			if migrating {
 				tail = append(tail, buf[:n]...)
 				if len(tail) > 1024 {
@@ -174,6 +194,9 @@ func (s *gateway) messages(w http.ResponseWriter, r *http.Request) {
 		if err != nil {
 			panic(http.ErrAbortHandler)
 		}
+	}
+	if measure && r.Context().Err() == nil {
+		sample = meter.result()
 	}
 	if migrating && bytes.Contains(tail, []byte("\nevent: message_stop\n")) {
 		s.mu.Lock()
