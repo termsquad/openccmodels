@@ -62,11 +62,9 @@ func reject(w http.ResponseWriter, status int) {
 	http.Error(w, "OpenCCModels blocked this request", status)
 }
 
-const unsignedReasoning = "OpenCCModels found unsigned reasoning in this conversation. Nothing was sent. Run setup to allow omitting unsigned reasoning from earlier turns, or use /model to return to the previous provider."
-
 // Adapt only the request copy. An ordinary user message closes the previous
 // turn. A tool result alone continues it, so its thinking must stay intact.
-func claudeHistory(raw json.RawMessage, omit bool) (json.RawMessage, string) {
+func claudeHistory(raw json.RawMessage) (json.RawMessage, string) {
 	if len(raw) == 0 {
 		return raw, ""
 	}
@@ -119,9 +117,6 @@ func claudeHistory(raw json.RawMessage, omit bool) (json.RawMessage, string) {
 				return nil, invalid
 			}
 			if meta.Type == "thinking" && strings.TrimSpace(meta.Signature) == "" {
-				if !omit {
-					return nil, unsignedReasoning
-				}
 				if !completed {
 					return nil, invalid
 				}
@@ -199,7 +194,6 @@ func (s *gateway) messages(w http.ResponseWriter, r *http.Request) {
 		s.grant = ""
 	}
 	mixed := slot == 0 && !s.Sessions[session].NativeOnly
-	omit := s.OmitUnsignedThinking
 	revision := s.Sessions[session].Revision
 	s.active++
 	s.mu.Unlock()
@@ -217,21 +211,7 @@ func (s *gateway) messages(w http.ResponseWriter, r *http.Request) {
 		}
 	}()
 	if mixed {
-		history, reason := claudeHistory(body["messages"], omit)
-		// The CLI can resubmit the same turn without the incompatible block.
-		// Keep the rejection across retries, model switches and restarts.
-		s.mu.Lock()
-		rec := s.Sessions[session]
-		if rec.UnsignedReasoning && !omit {
-			reason = unsignedReasoning
-		} else if reason == unsignedReasoning {
-			rec.UnsignedReasoning = true
-			s.Sessions[session] = rec
-			if !s.save() {
-				s.Frozen = true
-			}
-		}
-		s.mu.Unlock()
+		history, reason := claudeHistory(body["messages"])
 		if reason != "" {
 			w.Header().Set("X-Should-Retry", "false")
 			http.Error(w, reason, http.StatusBadRequest)

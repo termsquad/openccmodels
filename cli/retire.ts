@@ -30,8 +30,6 @@ export async function retire() {
     )
       continue
     console.log(id + ' · ' + rec.Model + ' → ' + exact)
-    if (locked.OmitUnsignedThinking)
-      console.log('Claude will skip unsigned reasoning from completed turns. Saved history stays intact.')
     const answer = await ask(
       'Anthropic may receive prior context and charge usage. Resume and type your own next message? [yes/pending/cancel] ',
     )

@@ -21,9 +21,9 @@ OpenCCModels selects a dedicated Claude Code profile for its own processes. The 
 
 Use the interactive picker for provider changes. Only a verified fresh start can introduce a new ID. **Forks and branches are unsupported.** Claude Code may create a local copy, but the gateway blocks inference for it. Resume the original conversation by ID or start a fresh `claude` session. A missing startup hook, a new ID after `/clear`, or a gateway restart before the first binding can also require a fresh session.
 
-**Returning to Claude.** Some external responses include reasoning without the [signature Claude requires](https://platform.claude.com/docs/en/build-with-claude/thinking-troubleshooting). Choose `y` in setup to omit unsigned reasoning from completed turns when sending a mixed conversation to Claude. This applies to all conversations in the dedicated profile. The saved history, visible replies, signed blocks and tool exchanges stay intact. Use `/model` as usual.
+**Returning to Claude.** Select Claude in `/model` and continue the conversation. Some external models produce reasoning without the [signature Claude requires](https://platform.claude.com/docs/en/build-with-claude/thinking-troubleshooting). OpenCCModels automatically omits those blocks from completed turns only in the copy sent to Claude. Saved history, visible replies, signed blocks and tool exchanges stay intact.
 
-The option starts off. Run setup again to change it. Enter keeps your current choice. Without consent the gateway blocks an incompatible return. It also blocks requests that would empty a message or change an unfinished tool turn. Continue with the previous provider or start a new Claude conversation in those cases. A blocked session can leave uninstall pending.
+If omitting a block would empty a message or change an unfinished tool turn, the gateway stops before sending the request. Continue with the previous provider or start a new Claude conversation in those cases. A blocked session can leave uninstall pending.
 
 ### Connect a provider
 

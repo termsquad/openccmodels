@@ -97,7 +97,6 @@ sed -n '/^sudo -n unshare/,$p' experiments/isolation/run.sh | sed '/mkdir -m755 
 case "${1:-main}" in
   main|routing|launcher|profiles) ;;
   private-check) sed -i 's|exec env -i PATH=|exec env -i CASE=private-check PATH=|' "$lab/isolate" ;;
-  declined) sed -i 's|exec env -i PATH=|exec env -i CASE=declined PATH=|' "$lab/isolate" ;;
   unsigned) sed -i 's|exec env -i PATH=|exec env -i CASE=unsigned PATH=|' "$lab/isolate" ;;
   pair) sed -i 's|exec env -i PATH=|exec env -i CASE=pair PATH=|' "$lab/isolate" ;;
   retirement) sed -i 's|exec env -i PATH=|exec env -i CASE=retirement PATH=|' "$lab/isolate" ;;

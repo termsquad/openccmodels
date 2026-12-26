@@ -70,57 +70,34 @@ func TestClaudeReturn(t *testing.T) {
 			t.Fatalf("status=%d", w.Code)
 		}
 	})
-	status = 200
-	t.Run("unsigned history never leaves the gateway", func(t *testing.T) {
-		before := hits
-		for _, path := range []string{"", "/count_tokens"} {
-			for _, block := range []string{`{"type":"thinking","thinking":"private-history"}`, `{"type":"thinking","signature":""}`, `{"type":"thinking","signature":null}`} {
-				if _, reason := claudeHistory(json.RawMessage(`[{"role":"assistant","content":[`+block+`]}]`), false); reason != unsignedReasoning {
-					t.Fatal("missing signature check")
-				}
-				w := call(block, path)
-				if w.Code != 400 || !strings.Contains(w.Body.String(), "unsigned") || hits != before {
-					t.Fatalf("status=%d sent=%d", w.Code, hits)
-				}
-			}
-		}
-	})
-	before := hits
-	if call(`{"type":"text","text":"retry"}`, "").Code != 400 || hits != before {
-		t.Fatal("rewritten retry escaped")
-	}
 	raw, err := os.ReadFile(filepath.Join(g.dir, "state.json"))
 	if err != nil || strings.Contains(string(raw), "private-history") || strings.Contains(string(raw), "fixture-signature") {
 		t.Fatal("unsafe registry")
 	}
-	g = newGateway(g.dir)
-	if json.Unmarshal(raw, &g.state) != nil {
-		t.Fatal("state")
-	}
-	g.client.Transport = captureTransport(func(*http.Request) (*http.Response, error) { t.Fatal("unexpected dispatch"); return nil, nil })
-	for _, change := range [][2]string{{nativeID, cheaperID}, {cheaperID, nativeID}} {
-		for _, op := range []string{"prepare", "selection"} {
-			if switchEvent(g, op, "picker", change[0], change[1]) != 200 {
-				t.Fatal("explicit picker switch failed")
-			}
+}
+
+func TestUnsignedThinkingVariants(t *testing.T) {
+	const visible = `{"type":"text","text":"keep"}`
+	for _, signature := range []string{"", `,"signature":""`, `,"signature":null`, `,"signature":"  "`} {
+		input := `[{"role":"assistant","content":[{"type":"thinking","thinking":"private"` + signature + `},{"type":"text","text":"keep"}]},{"role":"user","content":"next"}]`
+		got, reason := claudeHistory(json.RawMessage(input))
+		if reason != "" || strings.Contains(string(got), "thinking") || !strings.Contains(string(got), visible) || !strings.Contains(string(got), "next") {
+			t.Fatal("unexpected history after returning to Claude")
 		}
-	}
-	if call(signed, "").Code != 400 {
-		t.Fatal("restart or picker cleared incompatibility")
 	}
 }
 
-func TestConsentedReturn(t *testing.T) {
+func TestAutomaticReturn(t *testing.T) {
 	g := newGateway(t.TempDir())
-	g.OmitUnsignedThinking = true
-	g.Sessions["s"] = record{Model: nativeID, Revision: 3, UnsignedReasoning: true}
+	g.Sessions["s"] = record{Model: nativeID, Revision: 3}
 	const unsigned = `{"type":"thinking","thinking":"private"}`
 	const signed = `{"type":"thinking","thinking":"keep","signature":"fixture"}`
+	const redacted = `{"type":"redacted_thinking","data":"opaque"}`
 	const visible = `{"type":"text","text":"answer"}`
 	const use = `{"type":"tool_use","id":"abc","name":"read","input":{}}`
 	const result = `{"role":"user","content":[{"type":"tool_result","tool_use_id":"abc","content":"ok"}]}`
 	const next = `{"role":"user","content":[{"type":"text","text":"next"}]}`
-	const old = `{"role":"assistant","content":[` + signed + `,` + unsigned + `,` + visible + `,` + use + `]}`
+	const old = `{"role":"assistant","content":[` + signed + `,` + unsigned + `,` + redacted + `,` + visible + `,` + use + `]}`
 	hits := 0
 	g.client.Transport = captureTransport(func(req *http.Request) (*http.Response, error) {
 		hits++
@@ -128,7 +105,7 @@ func TestConsentedReturn(t *testing.T) {
 		if err != nil || req.URL.Host != "api.anthropic.com" || strings.Contains(string(data), "private") {
 			t.Fatal("unsafe request")
 		}
-		for _, item := range []string{signed, visible, use, result, next} {
+		for _, item := range []string{signed, redacted, visible, use, result, next} {
 			if !strings.Contains(string(data), item) {
 				t.Fatal("missing content")
 			}

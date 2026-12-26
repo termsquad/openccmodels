@@ -1,0 +1,29 @@
+{
+  "cli": "2.1.354 (Claude Code)",
+  "unsigned": {
+    "job": "364ec489-2e13-4de6-8d48-7f547514d0ba",
+    "unsigned_return": {
+      "earlier_turns": true,
+      "completed": true,
+      "native_only": true,
+      "prior": true,
+      "clean": true,
+      "history_preserved": true,
+      "no_retry": true
+    }
+  },
+  "retirement": {
+    "job": "47f4cabf-8d31-4109-8cd2-667d6333a3c0",
+    "migration": {
+      "no_automatic_turn": true,
+      "removed": true,
+      "history_intact": true,
+      "native": true
+    }
+  },
+  "pair": {
+    "job": "dd63820e-3be4-4e8f-ad92-76b2e6c08681",
+    "pair_passed": true,
+    "turns": 5
+  }
+}

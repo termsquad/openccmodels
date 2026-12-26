@@ -1,8 +1,7 @@
 # Appended to the reviewed synthetic fixture inside a clean guest only.
 import re
 expected_ci = 'shared'
-consent = os.getenv('CASE') == 'unsigned'
-unsigned = consent or os.getenv('CASE') == 'declined'
+unsigned = os.getenv('CASE') == 'unsigned'
 return_hits = []
 def catalog(self):
     slot=self.server.slot
@@ -113,6 +112,8 @@ def admin(command,steps):
             if needle not in out:
                 print('Expected',needle,'received',out[-350:])
                 raise AssertionError('missing prompt')
+            if command == 'setup' and needle == prompt:
+                assert 'unsigned reasoning' not in out.lower()
             if command == 'occ' and needle == prompt:
                 assert 'Native subscription' not in out
             os.write(fd,answer.encode()+b'\r')
@@ -123,7 +124,7 @@ def admin(command,steps):
     finally:
         terminal.stop(pid,fd)
 prompt='Provider number or name'
-skip=[('omit unsigned reasoning',''),(prompt,'')]
+skip=[(prompt,'')]
 pair = unsigned or os.environ.get('CASE') == 'pair'
 occ=LAB/'home/.local/bin/occ'
 shim=LAB/'home/.local/bin/claude'
@@ -198,7 +199,7 @@ if os.getenv('CASE') == 'private-check':
     raise SystemExit(0)
 # Seed only this disposable secondary profile with its own synthetic login helper.
 write_config(dict(BASE,apiKeyHelper=synthetic_identity()))
-assert 'Ready.' in admin('setup',[('omit unsigned reasoning','y' if consent else ''),(prompt,'')])
+assert 'Ready.' in admin('setup',skip)
 assert 'CheaperInference connected' in admin('occ',[(prompt,'1'),('API key (hidden)',AUTH[1])])
 if not pair:
     assert 'Command Code connected' in admin('occ',[(prompt,'command code'),('API key (hidden)',AUTH[2])])
@@ -345,24 +346,10 @@ try:
             terminal.read(fd,1)
         EVENTS.clear()
         response=enter(fd,'TURN_MARKER_'+str(number),4)
-        if unsigned and number == 2 and not consent:
-            text=(response+press(b'\x0c')).replace(' ','').lower()
-            save('retry_notice',dict(visible='retrying' in text,local_403='403openccmodelsblockedthisrequest' in text))
-            save('unsigned_return',dict(
-                earlier_turns=all(t['completed'] for t in turns),
-                actionable='unsigned' in text and 'nothingwassent' in text,
-                blocked=any(r.get('UnsignedReasoning') for r in json.loads((app/'state.json').read_text())['Sessions'].values()),
-                no_502='502openccmodels' not in text,
-                no_dispatch=not return_hits))
-            assert all(RESULT['unsigned_return'].values())
-            if RESULT['retry_notice']['visible']:
-                assert RESULT['retry_notice']['local_403']
-            raise SystemExit(0)
-        if consent and number == 2:
+        if unsigned and number == 2:
             save('unsigned_return',dict(
                 earlier_turns=all(t['completed'] for t in turns),
                 completed='MOCK_OK' in response,
-                consent=json.loads((app/'state.json').read_text()).get('OmitUnsignedThinking',False),
                 native_only=bool(return_hits) and all(t['slot']==0 for t in return_hits),
                 prior=any(t['stream'] and t['prior'] for t in return_hits),
                 clean=all(t['clean'] for t in return_hits),
