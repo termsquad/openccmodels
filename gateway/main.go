@@ -11,13 +11,14 @@ import (
 	"net"
 	"net/http"
 	"os"
+	"os/user"
 	"regexp"
 	"strings"
 
 	"time"
 )
 
-// Only a private validation build can bind this to a fresh temporary home.
+// Empty builds stay disabled. Only the staged package binds to the OS account.
 var pairHome string
 
 func main() {
@@ -35,9 +36,18 @@ func main() {
 	case !labBuild && pairHome != "":
 		cwd, err := os.Getwd()
 		swap, e := os.ReadFile("/proc/swaps")
+		home := pairHome
+		if pairHome == "@account" {
+			account, lookup := user.Current()
+			if lookup != nil || !regexp.MustCompile("^/home/[a-zA-Z0-9._-]+$").MatchString(account.HomeDir) {
+				os.Exit(1)
+			}
+			home = account.HomeDir
+		} else if !regexp.MustCompile("^/tmp/occ[.][a-zA-Z0-9]+/home$").MatchString(home) {
+			os.Exit(1)
+		}
 		if err != nil || e != nil || bytes.Count(swap, []byte("\n")) != 1 ||
-			!regexp.MustCompile("^/tmp/occ[.][a-zA-Z0-9]+/home$").MatchString(pairHome) ||
-			os.Getenv("HOME") != pairHome || cwd != pairHome+"/.local/share/openccmodels" {
+			os.Getenv("HOME") != home || cwd != home+"/.local/share/openccmodels" {
 			os.Exit(1)
 		}
 		g.restrictPair()

@@ -1,8 +1,10 @@
 # Linux MVP validation
 
-**NO-GO for real installations.** See the [current MVP acceptance review](validation/admission/README.md) for the launcher, independent profile and session checks. The historical results below document the earlier failures and their scope. Public distribution and actual subscription usage remain blocked.
+**Private Linux x64 preview only.** The [archive validation](validation/package/README.md) covers installation and removal on a dedicated Linux account. The [manual validation](validation/readiness/README.md) covers a separate build used for Claude and CheaperInference. Neither establishes contractual authorization. Public distribution remains on hold.
 
-## Why activation is closed
+## Historical baseline and default build
+
+The [MVP acceptance review](validation/admission/README.md) records the launcher, independent profile and session checks before the private preview. The findings below describe the earlier experiments and the disabled default build. Only the explicit preview packaging step enables account-based installation.
 
 The [independent profile evaluation](validation/profiles/README.md) separated ordinary stock launches from OpenCCModels history. It also exposed a provider change on new child IDs. The gateway now blocks those children before dispatch. The remaining sections describe the earlier shared-profile baseline.
 

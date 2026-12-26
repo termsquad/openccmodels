@@ -6,8 +6,16 @@ import { control, dir, ensure, guard, json } from './runtime.js'
 import { line, setup, syncPicker } from './install.js'
 async function main() {
   process.umask(0o077)
-  guard()
   const [, , op, args = ''] = process.argv
+  if (op === '--version' || op === '-v') {
+    console.log(JSON.parse(readFileSync(new URL('../package.json', import.meta.url), 'utf8')).version)
+    return
+  }
+  if (!op || op === '--help' || op === '-h') {
+    console.log('OpenCCModels\n  npx openccmodels setup\n  occ\n  npx openccmodels uninstall')
+    return
+  }
+  guard()
   if (op !== 'setup' && existsSync(dir + '/install.json')) selectProfile()
   switch (op) {
     case 'setup':

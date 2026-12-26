@@ -38,6 +38,11 @@ wait "$compile"
 cp "$lab/compiled" dist/gateway
 (cd gateway && gofmt -w *.go && go test ./... && go vet ./...)
 cp gateway/*.go export/gateway/
+if [[ ${1:-main} == package ]]; then
+  cp -r scripts package-lock.json export/
+  bash qa/package.sh "$lab"
+  exit
+fi
 # Rehearse the private package only inside the same loopback-only fixture.
 if [[ ${1:-main} == private-check ]]; then
   sed -n '/^# Bind both halves/,/^[(]cd gateway.*go build/p' qa/prepare-pair.sh > "$lab/bind.sh"

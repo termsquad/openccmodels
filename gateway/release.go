@@ -2,5 +2,5 @@
 
 package main
 
-// Activation remains blocked until user-scope routing is enforceable.
+// Live origins require an explicit build target and a matching home.
 const labBuild = false

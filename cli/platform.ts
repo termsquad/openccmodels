@@ -9,7 +9,7 @@ export function target(os: string, kernel: string) {
 export function guard() {
   const name = target(process.platform, release())
   if (name !== 'linux' || process.arch !== 'x64')
-    throw Error('Unsupported platform. This build requires a Linux x64 test guest.')
+    throw Error('Unsupported platform. This build requires native Linux x64.')
   linux.guard()
 }
 export const {

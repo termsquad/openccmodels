@@ -152,12 +152,13 @@ function removePlugin() {
 }
 
 export async function setup() {
+  if (!stdin.isTTY || !stdout.isTTY) throw Error('Use an independent interactive terminal.')
   checkPairShell()
   const original = originalCLI(existsSync(meta) ? json(meta).original : undefined)
+  checkPlatform()
   selectProfile(!existsSync(meta))
   if (!run(original, '--version').startsWith('2.1.354 '))
     throw Error('Unsupported Claude Code version.')
-  checkPlatform()
   const firstInstall = !existsSync(meta)
   if (firstInstall) {
     const before = existsSync(settings) ? json(settings) : {}
@@ -259,6 +260,7 @@ export async function setup() {
   )
   await providerMenu(state)
   console.log('Ready. Open claude and use /model.')
+  if (privatePair) console.log('Use the official Claude sign-in in this separate profile if prompted.')
 }
 
 export async function providerMenu(state: Snapshot) {

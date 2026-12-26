@@ -18,11 +18,12 @@
     "plugin"
   ],
   "engines": {
-    "node": ">=22"
+    "node": "^22.15.0 || >=24"
   },
   "scripts": {
     "build": "tsc && cd gateway && go build -trimpath -o ../dist/gateway .",
-    "test": "node --test qa/*.test.mjs && cd gateway && go test ./..."
+    "test": "node --test qa/*.test.mjs && cd gateway && go test ./...",
+    "pack:linux": "node scripts/pack-linux.mjs"
   },
   "dependencies": {
     "@anthropic-ai/claude-agent-sdk": "0.3.354"

@@ -9,7 +9,8 @@ import {
 } from 'node:fs'
 import { join, isAbsolute } from 'node:path'
 import { existsSync, readFileSync, mkdirSync, rmSync, writeFileSync } from 'node:fs'
-import { homedir, networkInterfaces } from 'node:os'
+import { accountBuild } from './target.js'
+import { homedir, networkInterfaces, userInfo } from 'node:os'
 import { execFileSync, spawn, spawnSync } from 'node:child_process'
 import type { Settings } from './config.js'
 
@@ -25,12 +26,15 @@ export const node = process.execPath
 export const lab = false
 // Bound at build time to a single fresh home, never read from an environment override.
 const pairHome: string = ''
-export const privatePair = Boolean(pairHome)
+export const privatePair = accountBuild || Boolean(pairHome)
+
+function accountHome(path: string) {
+  return /^\/home\/[a-zA-Z0-9._-]+$/.test(path) && userInfo().homedir === path
+}
 export function cleanPair(path: string, bound: string, env: NodeJS.ProcessEnv, swap: boolean) {
   return (
     !swap &&
-    /^\/tmp\/occ\.[a-zA-Z0-9]+\/home$/.test(path) &&
-    path === bound &&
+    (accountBuild ? accountHome(path) : /^\/tmp\/occ\.[a-zA-Z0-9]+\/home$/.test(path) && path === bound) &&
     !Object.keys(env).some((k) => {
       // Setup checks the new launcher with the dedicated profile already selected.
       if (k === 'CLAUDE_CONFIG_DIR' && env[k] === profileDir) return false
@@ -51,20 +55,21 @@ export function checkPairShell() {
       readFileSync('/proc/swaps', 'utf8').trim().split('\n').length > 1,
     )
   )
-    throw Error('Activation blocked. Use the clean private validation shell.')
+    throw Error('Activation blocked. Use the dedicated profile with no inherited provider settings or active swap.')
 }
 
 export function guard() {
   if (
     (!lab && !privatePair) ||
-    (privatePair && (lab || home !== pairHome || realpathSync(home) !== home)) ||
+    (privatePair && (lab || realpathSync(home) !== home)) ||
+    (accountBuild ? !accountHome(home) : privatePair && home !== pairHome) ||
     process.env.DBUS_SESSION_BUS_ADDRESS ||
     process.env.XDG_RUNTIME_DIR ||
     process.getuid?.() === 0 ||
-    !/^\/tmp\/occ\.[a-zA-Z0-9]+\/home$/.test(home) ||
+    (!accountBuild && !/^\/tmp\/occ\.[a-zA-Z0-9]+\/home$/.test(home)) ||
     (lab && Object.keys(networkInterfaces()).join() !== 'lo')
   ) {
-    throw Error('Activation blocked. Use a dedicated Linux test profile.')
+    throw Error('Activation blocked. Use an isolated, unprivileged Linux account without a desktop session bus or runtime directory.')
   }
 }
 
@@ -99,8 +104,13 @@ export function run(bin: string, ...args: string[]) {
 }
 
 export function checkPlatform() {
-  run('bwrap', '--version')
-  run('socat', '-V')
+  try {
+    run('bwrap', '--unshare-user', '--unshare-pid', '--unshare-net', '--ro-bind', '/', '/', '--', '/usr/bin/true')
+    run('socat', '-V')
+    run('openssl', 'version')
+  } catch {
+    throw Error('Activation blocked. Check Bubblewrap, unprivileged namespaces, socat and OpenSSL.')
+  }
   if (
     existsSync('/etc/claude-code') ||
     existsSync('.claude/settings.json') ||
@@ -134,8 +144,10 @@ export function profile(before: Settings) {
   const locked = [...identity, launcherPath, occ, home + '/.claude.json', '.claude']
   if (privatePair) {
     locked.push(home + '/.local/bin', home + '/.npm')
-    for (const name of ['admin', 'original', 'tools', 'node_modules', 'src'])
-      locked.push(join(home, '..', name))
+    if (!accountBuild) {
+      for (const name of ['admin', 'original', 'tools', 'node_modules', 'src'])
+        locked.push(join(home, '..', name))
+    }
   }
   const hook = (op: string) => [
     { hooks: [{ type: 'command', command: node + ' ' + cli + ' ' + op }] },
@@ -244,6 +256,8 @@ const menu = dir + '/dist/occ.js'
 export function originalCLI(installed?: string) {
   if (typeof process.execve !== 'function')
     throw Error('Unsupported platform. Node with execve is required.')
+  if (accountBuild && !/^[a-zA-Z0-9_./+-]+$/.test(node))
+    throw Error('Unsupported platform. Node needs a simple absolute path for Claude hooks.')
   if (!installed && lstatSync(occ, { throwIfNoEntry: false }))
     throw Error('Existing occ in ~/.local/bin. Setup stopped.')
   let found = false
