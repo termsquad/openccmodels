@@ -1,6 +1,6 @@
 # Claude and CheaperInference readiness
 
-Automated tests exercise the two-provider path without a login, a real key or paid requests. The manual check below used a separate guest. The default artifacts remain blocked. The offline executable replaces all origins with loopback fixtures. No environment variable enables live routing.
+Automated tests exercise the two-provider path without a login, a real key or paid requests. The [manual retest](#manual-retest-on-5558b9b) used a private validation build in a separate guest. The default artifacts remain blocked. The offline executable replaces all origins with loopback fixtures. No environment variable enables live routing.
 
 ## Changes and evidence
 
@@ -56,7 +56,7 @@ The [menu checks](occ-menu.json) used synthetic credentials and the original CLI
 
 ## Returning to Claude
 
-The manual check reached Claude, connected the authenticated CheaperInference catalog and received a DeepSeek response after a picker change. The picker returned to Sonnet in the same session, but the next turn failed with HTTP 502. The earlier gateway collapsed connection failures, provider errors and unsupported response formats into that code. The upstream status from that turn is unknown. Billing and successful continuation on Claude remain unverified.
+The first manual check reached Claude, connected the authenticated CheaperInference catalog and received a DeepSeek response after a picker change. The picker returned to Sonnet in the same session, but the next turn failed with HTTP 502. The earlier gateway collapsed connection failures, provider errors and unsupported response formats into that code. The upstream status from that turn is unknown.
 
 The [Anthropic troubleshooting guide](https://platform.claude.com/docs/en/build-with-claude/thinking-troubleshooting) describes a missing thinking signature as an invalid request. A synthetic external stream with an unsigned thinking block reproduced the failure on Claude Code 2.1.354. The native fixture returned 400, which the old gateway turned into 502. It received the same return turn four times during the observation window. This demonstrates one cause of the symptom. The original provider error was never recorded.
 
@@ -66,9 +66,15 @@ The [initial blocking tests](return.json) and [opt-in tests](consent.json) docum
 
 After verifying the session and destination, the gateway adapts only mixed conversations sent to Claude for Messages or token counting. A later user text message marks a prior turn as complete. Tool results alone do not. Only unsigned thinking from completed turns is omitted. Signed thinking, redacted blocks, text and tool exchanges stay in place. The gateway refuses to empty a message or change an unfinished tool turn. A nonempty signature can still be rejected by the provider. Uninstall still requires explicit approval before migrating a session.
 
-To reproduce the automatic return test with mock providers, run `termsquad sandbox run --artifact export -- bash qa/run.sh unsigned`. Repeat with `pair` for the ordinary five-turn conversation and `retirement` for the separate migration and removal test. The updated gateway has not been tested with live inference.
+To reproduce the automatic return test with mock providers, run `termsquad sandbox run --artifact export -- bash qa/run.sh unsigned`. Repeat with `pair` for the ordinary five-turn conversation and `retirement` for the separate migration and removal test.
 
 The [automatic return checks](automatic-return.json) passed on Claude Code 2.1.354. The native mock received the prior exchange without the synthetic unsigned reasoning. The transcript retained that reasoning and the return completed without a retry notice. The ordinary conversation completed all five turns. The removal test preserved history and waited for the user's next message before sending a turn.
+
+## Manual retest on 5558b9b
+
+**Passed for one live conversation on Linux, 2026-12-26.** The operator used Claude Code 2.1.354 and the native `/model` picker to switch from Claude to CheaperInference (`deepseek-v4.1-flash-1214-ultrafast`) and back to Sonnet 5.6. DeepSeek and Sonnet each completed a shell command. Sonnet understood a follow-up that depended on the preceding exchange and explicitly referred to the earlier subject. The return completed without a visible 502 or retry notice.
+
+This result comes from the operator's screen. No transcript, screenshot, account data or request payload is included. The test did not establish the upstream cause of the earlier failure, billing attribution, contractual authorization or compatibility with other models. A coding task with file changes and tests remains unverified in this live flow.
 
 ## Authenticated test procedure
 
