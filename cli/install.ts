@@ -254,6 +254,9 @@ export async function setup() {
     line(true)
   }
   syncPicker(await control('catalog'))
+  console.log(
+    'Anthropic · Native subscription managed by Claude Code' + (privatePair ? '' : ' (simulated)'),
+  )
   await providerMenu(state)
   console.log('Ready. Open claude and use /model.')
 }
@@ -263,9 +266,6 @@ export async function providerMenu(state: Snapshot) {
   if (!privatePair) console.log('Offline laboratory only. Use synthetic credentials.')
   const slots = privatePair ? [1] : [1, 2]
   console.log('\nOpenCCModels · Providers')
-  console.log(
-    'Anthropic · Native subscription managed by Claude Code' + (privatePair ? '' : ' (simulated)'),
-  )
   for (const i of slots) {
     const status = state.Providers[i].Disabled
       ? 'Disabled'

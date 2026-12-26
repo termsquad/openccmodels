@@ -89,6 +89,8 @@ def admin(command,steps):
             if needle not in out:
                 print('Expected',needle,'received',out[-350:])
                 raise AssertionError('missing prompt')
+            if command == 'occ' and needle == prompt:
+                assert 'Native subscription' not in out
             os.write(fd,answer.encode()+b'\r')
         out=terminal.read(fd,2)
         assert not any(v in out for v in AUTH[1:])
