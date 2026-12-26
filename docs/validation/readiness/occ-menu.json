@@ -1,0 +1,81 @@
+{
+  "main": {
+    "job": "a75b004c-b215-4933-b885-c3fd97b40fa6",
+    "cli": "2.1.354 (Claude Code)",
+    "occ_menu": {
+      "number": true,
+      "name": true,
+      "hidden": true,
+      "collision_preserved": true,
+      "removed": true
+    },
+    "ui": {
+      "providers": true,
+      "off": true,
+      "on": true,
+      "picker": true,
+      "dispatches": 0
+    },
+    "checks": {
+      "setup": true,
+      "removal": true,
+      "ui": true,
+      "routes": true,
+      "conversation": true,
+      "tools": true,
+      "default_profile": true,
+      "credentials": true,
+      "stream": true,
+      "parallel": true,
+      "no_redirect": true,
+      "restart": true,
+      "pending": true
+    },
+    "routing_gate": true
+  },
+  "pair": {
+    "job": "2632b2b5-98e7-4067-bbf2-587ff9964b95",
+    "cli": "2.1.354 (Claude Code)",
+    "occ_menu": {
+      "number": true,
+      "name": true,
+      "hidden": true,
+      "collision_preserved": true,
+      "removed": true
+    },
+    "provider_actions": {
+      "disabled": true,
+      "enabled": true,
+      "guidance": true
+    },
+    "ui": {
+      "providers": true,
+      "off": true,
+      "on": true,
+      "picker": true,
+      "dispatches": 0
+    },
+    "pair_passed": true
+  },
+  "private_check": {
+    "job": "3d45021a-fb27-4add-87e9-3e46b8f310e6",
+    "cli": "2.1.354 (Claude Code)",
+    "private_setup": {
+      "independent": true,
+      "retained_preference": true,
+      "signed_out": true,
+      "official_login": true,
+      "subscription": true,
+      "pinned": true,
+      "only_ci": true,
+      "blocked_identity": true,
+      "no_inference": true
+    },
+    "clean_removal": {
+      "ended": true,
+      "files_gone": true,
+      "preserved": true,
+      "extras": []
+    }
+  }
+}

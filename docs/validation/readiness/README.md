@@ -48,7 +48,11 @@ The [gateway test](../../../gateway/pair_test.go) uses an in-memory HTTP transpo
 
 The [private preparation script](../../../qa/prepare-pair.sh) is for an independently controlled, disposable Linux terminal with a clean source snapshot. It refuses batch input, checks connectivity before the handoff and reserves a dedicated profile. The validation binaries are bound to that guest home at build time. The ordinary build stays disabled. The offline build remains loopback-only. A path check does not protect against arbitrary code running as the same user. The private build requires confined tools, a clean project, no extra integrations, no swap and a private terminal. Only CheaperInference can be added, with an in-memory key that must be re-entered after restart.
 
-**Live test blocked.** Both the batch probe and an independent guest session failed to resolve all five target hosts. The session reached the npm registry and received an HTTP response from the Ubuntu archive. This narrows the failure to name resolution for the tested services without establishing its cause. The private preparation script's refusal of batch input was tested. The connected private handoff, sign-in, subscription billing and real catalog remain unverified.
+**Network and login follow-up.** The original guests failed to resolve all five hosts. A fresh guest with public outbound access reached the API hosts and the public catalog. The automated request to the Claude web page received a browser challenge, so the automated preflight still reported a failure. The original CLI accepted browser sign-in in a separate user terminal. Its status reported a subscription in the same dedicated profile before and after installation. These checks cover login only. Authenticated inference, subscription billing and the key-scoped catalog remain unverified.
+
+## Terminal provider menu
+
+The [menu checks](occ-menu.json) used synthetic credentials and the original CLI. Reproduce with the `main`, `pair` and `private-check` jobs above. Setup and the installed `occ` command use the same menu. The tests exercise provider selection by number and by name, retry after a native selection, blank input, hidden key entry, a pre-existing command, and removal. The private rehearsal accepts only CheaperInference and skips key entry. The broader fixtures exercise the controller and mock catalog, including Command Code. The connection guidance inside Claude Code points back to the terminal. No slash command receives a key.
 
 ## Before the first authenticated turn
 

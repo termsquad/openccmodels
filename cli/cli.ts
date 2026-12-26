@@ -71,9 +71,9 @@ async function main() {
       if (action === 'connect') {
         console.log(
           names[Slot] +
-            ' · In a separate terminal, run npx --offline openccmodels setup.\n' +
+            ' · Run occ in a private terminal.\n' +
             'Choose ' +
-            codes[Slot] +
+            names[Slot] +
             ' and use the hidden prompt. Return here and run /providers.\n' +
             (privatePair
               ? 'Never paste a key into Claude Code.'

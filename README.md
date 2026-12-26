@@ -15,13 +15,25 @@ npx openccmodels setup
 claude
 ```
 
-The offline Linux fixture requires Node with `process.execve` (22.15+ on Node 22) and a free `~/.local/bin/claude` earlier on PATH than the original CLI. Setup installs a removable link in that directory and a local marketplace plugin. The launcher replaces itself with the original executable.
+The offline Linux fixture requires Node with `process.execve` (22.15+ on Node 22) and `~/.local/bin` earlier on PATH than the original CLI. Setup installs removable links for `claude` and `occ` in that directory and a local marketplace plugin. It stops if either path is already occupied. The Claude launcher replaces itself with the original executable.
 
 OpenCCModels selects a dedicated Claude Code profile for its own processes. The default profile has its own history and login. In the synthetic test the original Claude Code executable created an empty `~/.claude/daemon.json` object. Settings and history stayed intact. A real user would sign in again using Claude Code's official procedure. The offline fixture uses only synthetic identities. Never export the dedicated directory globally.
 
 Use the interactive picker for provider changes. Only a verified fresh start can introduce a new ID. **Forks and branches are unsupported.** Claude Code may create a local copy, but the gateway blocks inference for it. Resume the original conversation by ID or start a fresh `claude` session. A missing startup hook, a new ID after `/clear`, or a gateway restart before the first binding can also require a fresh session.
 
-Setup asks before replacing an existing status line. Enter provider keys only at the hidden prompt in an independent terminal. The test runner supplies random synthetic values. With no compatible keyring, credentials disappear when the gateway exits. Run setup again to reconnect.
+### Connect a provider
+
+Setup opens the provider menu. You can press Enter to skip it. To add another provider or update a key later, run **`occ`** in a private terminal. No arguments are needed.
+
+1. Type a provider number or name, such as `1` or `CheaperInference`. Names are case-insensitive. Claude Code manages the native subscription separately.
+2. At `API key (hidden)`, enter the provider key and press Enter. In the offline fixture, use synthetic keys only. An empty entry leaves the current key unchanged.
+3. After the catalog loads, use `/model` in Claude Code. The menu closes after one connection.
+
+Never pass keys on the command line or paste them into Claude Code. Memory-only credentials disappear when the gateway exits. Run `occ` to reconnect.
+
+### Inside Claude Code
+
+Setup asks before replacing an existing status line.
 
 | Command | Behavior |
 | --- | --- |
@@ -33,7 +45,7 @@ Setup asks before replacing an existing status line. Enter provider keys only at
 | `/providers disconnect cc` | Forget the credential and remove its rows |
 | `/status-line off` or `/status-line on` | Restore the previous status line or enable the compact display |
 
-In `/providers`, use the arrow keys and Enter. **Connect** and **Update API key** show instructions for the separate setup terminal. Never type a key into Claude Code. **Disable** keeps the key and removes the models from the picker. **Disconnect** asks before forgetting the key in the menu. The explicit `/providers disconnect ci` shortcut acts immediately. Press Esc to leave a prompt.
+In `/providers`, use the arrow keys and Enter. **Connect** and **Update API key** guide you to `occ` in a separate terminal. **Disable** keeps the key and removes the models from the picker. **Disconnect** asks before forgetting the key in the menu. The explicit `/providers disconnect ci` shortcut acts immediately. Press Esc to leave a prompt.
 
 Each eligible catalog ID gets its own row in `/model`. For example, the offline pair fixture lists `CheaperInference · shared`, `CheaperInference · lab-coder` and `CheaperInference · lab-reasoner`. Duplicate IDs within a provider are collapsed. The same ID at two providers stays separate. Catalogs refresh on demand after 24 hours or immediately with **Refresh models**. Switching providers can share previous instructions, files, tool results and messages with the provider.
 

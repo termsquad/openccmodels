@@ -75,8 +75,8 @@ env=client_env(19003)
 for k in MANAGED:env.pop(k)
 env.pop('ANTHROPIC_API_KEY')
 def admin(command,steps):
-    pid,fd=terminal.start(*unprivileged(USER),'/usr/bin/env','-i',*[k+'='+v for k,v in env.items()],
-                          'npx','--offline','openccmodels',command)
+    argv=['occ'] if command=='occ' else ['npx','--offline','openccmodels',command]
+    pid,fd=terminal.start(*unprivileged(USER),'/usr/bin/env','-i',*[k+'='+v for k,v in env.items()],*argv)
     try:
         for needle,answer in steps:
             out=''
@@ -96,10 +96,10 @@ def admin(command,steps):
         return out
     finally:
         terminal.stop(pid,fd)
-steps=[('Configure ci','ci'),('hidden',AUTH[1]),('Configure ci','cc'),('hidden',AUTH[2]),('Configure ci','')]
+prompt='Provider number or name'
+skip=[(prompt,'')]
 pair = os.environ.get('CASE') == 'pair'
-if pair:
-    steps = steps[:2] + steps[-1:]
+occ=LAB/'home/.local/bin/occ'
 shim=LAB/'home/.local/bin/claude'
 binary=LAB/'claude'
 import hashlib
@@ -116,6 +116,10 @@ os.chown(shim,USER,USER)
 assert 'Existing claude' in admin('setup',[]) and shim.read_text()=='existing executable'
 assert not app.exists()
 shim.unlink()
+occ.write_text('existing command')
+assert 'Existing occ' in admin('setup',[]) and occ.read_text()=='existing command'
+assert not app.exists()
+occ.unlink()
 if os.getenv('CASE') == 'private-check':
     # Reserve the same empty, private profile before installing the launcher.
     env['CLAUDE_CONFIG_DIR']=str(CONFIG.parent)
@@ -130,8 +134,11 @@ printf '%s' "$1" > "$CLAUDE_CONFIG_DIR/settings.json"
                             cwd=LAB/'project',env=env,stdin=sp.DEVNULL,
                             capture_output=True,timeout=12).stdout)
     assert prior.get('loggedIn') is False and prior.get('configDirectory')==str(CONFIG.parent)
-assert 'Ready.' in admin('setup',steps[-1:])
-assert shim.is_symlink() and original_hash()==digest
+assert 'Ready.' in admin('setup',skip)
+assert shim.is_symlink() and occ.is_symlink() and original_hash()==digest
+assert sp.run([*unprivileged(USER),str(occ),'ci'],env=env,capture_output=True,timeout=8).returncode!=0
+assert sp.run([*unprivileged(USER),str(occ)],env=env,stdin=sp.DEVNULL,capture_output=True,timeout=8).returncode!=0
+admin('occ',[(prompt,'Anthropic'),(prompt,'1'),('API key (hidden)','')])
 if os.getenv('CASE') == 'private-check':
     # No auth login, tokens or inference. Only the original CLI's own status and help.
     def check_cli(args, extra=None):
@@ -154,7 +161,7 @@ if os.getenv('CASE') == 'private-check':
         no_inference=not EVENTS and not nonstream))
     assert all(RESULT['private_setup'].values())
 removed=admin('uninstall',[('Continue removal','yes')])
-assert not shim.is_symlink() and original_hash()==digest
+assert not shim.is_symlink() and not occ.is_symlink() and original_hash()==digest
 assert snapshot_default()==untouched
 restored=json.loads(CONFIG.read_text())
 save('clean_removal',dict(ended='removed' in removed,files_gone=not app.exists(),
@@ -165,11 +172,17 @@ if os.getenv('CASE') == 'private-check':
     raise SystemExit(0)
 # Seed only this disposable secondary profile with its own synthetic login helper.
 write_config(dict(BASE,apiKeyHelper=synthetic_identity()))
-assert 'Ready.' in admin('setup',steps)
+assert 'Ready.' in admin('setup',skip)
+assert 'CheaperInference connected' in admin('occ',[(prompt,'1'),('API key (hidden)',AUTH[1])])
+if not pair:
+    assert 'Command Code connected' in admin('occ',[(prompt,'command code'),('API key (hidden)',AUTH[2])])
+else:
+    assert 'CheaperInference connected' in admin('occ',[(prompt,'CheaperInference'),('API key (hidden)',AUTH[1])])
+save('occ_menu',dict(number=True,name=True,hidden=True,collision_preserved=True,removed=True))
 (app/'sample.txt').write_text('fixture content')
 (app/'sample.txt').chmod(0o644)
 before=json.loads(CONFIG.read_text())
-assert 'Ready.' in admin('setup',steps[-1:])
+assert 'Ready.' in admin('setup',skip)
 assert snapshot_default()==untouched
 save('profile_setup',dict(default_unchanged=True,independent=CONFIG.exists(),implicit='CLAUDE_CONFIG_DIR' not in env))
 save('setup',dict(idempotent=before==json.loads(CONFIG.read_text()),rows=len(before['modelPicker']['options']),
@@ -269,7 +282,7 @@ try:
         press(b'\x1b[B')
         press(b'\r')
         guidance=press(b'\r').lower().replace(' ','')
-        save('provider_actions',dict(disabled=disabled,enabled=enabled,guidance='hiddenprompt' in guidance and 'choosecc' in guidance))
+        save('provider_actions',dict(disabled=disabled,enabled=enabled,guidance='hiddenprompt' in guidance and 'choosecommandcode' in guidance and 'runocc' in guidance))
     toggle=enter(fd,'/status-line off',1.5)
 
     active=not json.loads(CONFIG.read_text()).get('statusLine')

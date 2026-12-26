@@ -11,7 +11,15 @@ import { fileURLToPath } from 'node:url'
 import { createInterface } from 'node:readline/promises'
 import { stdin, stdout } from 'node:process'
 import { isDeepStrictEqual as same } from 'node:util'
-import { merge, restore, rows, type Settings, type Snapshot } from './config.js'
+import {
+  names,
+  providerSlot,
+  merge,
+  restore,
+  rows,
+  type Settings,
+  type Snapshot,
+} from './config.js'
 import { cli, control, dir, ensure, json, node, run, settings, write } from './runtime.js'
 
 import {
@@ -245,30 +253,51 @@ export async function setup() {
     write(meta, { ...m, statusConsent: true })
     line(true)
   }
-  console.log(
-    privatePair
-      ? 'Private validation. Usage may incur charges. Switching providers may share previous context.'
-      : 'Offline laboratory only. Use synthetic credentials. Switching providers can share previous context.',
-  )
-  for (;;) {
-    const type = await ask(
-      privatePair
-        ? 'Configure ci (CheaperInference) or press Enter to finish: '
-        : 'Configure ci (CheaperInference), cc (Command Code), or press Enter to finish: ',
-    )
-    if (!type) break
-    if (type !== 'ci' && (privatePair || type !== 'cc')) continue
-    console.log(
-      type === 'ci'
-        ? 'CheaperInference may route internally for the same model.'
-        : 'An eligible Provider API plan is required.',
-    )
-    const Keyring = useKeyring()
-    const Key = secret()
-    if (Key) syncPicker(await control('connect', { Slot: type === 'ci' ? 1 : 2, Key, Keyring }))
-  }
   syncPicker(await control('catalog'))
+  await providerMenu(state)
   console.log('Ready. Open claude and use /model.')
+}
+
+export async function providerMenu(state: Snapshot) {
+  if (state.Frozen) throw Error('Removal pending. Run uninstall to continue or cancel.')
+  if (!privatePair) console.log('Offline laboratory only. Use synthetic credentials.')
+  const slots = privatePair ? [1] : [1, 2]
+  console.log('\nOpenCCModels · Providers')
+  console.log(
+    'Anthropic · Native subscription managed by Claude Code' + (privatePair ? '' : ' (simulated)'),
+  )
+  for (const i of slots) {
+    const status = state.Providers[i].Disabled
+      ? 'Disabled'
+      : state.Available[i]
+        ? 'Connected'
+        : 'Not connected'
+    console.log(i + '. ' + names[i] + ' · ' + status)
+  }
+  console.log('Switching providers may share previous context and incur charges.')
+  for (;;) {
+    const answer = await ask('Provider number or name (Enter to exit): ')
+    if (!answer) return
+    const Slot = providerSlot(answer, slots)
+    if (!Slot) {
+      console.log('Choose a listed external provider. Claude Code manages Anthropic sign-in.')
+      continue
+    }
+    if (Slot === 1) console.log('CheaperInference may route internally for the same model.')
+    else console.log('An eligible Command Code Provider API plan is required.')
+    const Keyring = useKeyring()
+    if (state.Available[Slot])
+      console.log('Enter a replacement key or press Enter to keep the current key.')
+    const Key = secret()
+    if (!Key) return
+    const connected = await control('connect', { Slot, Key, Keyring })
+    syncPicker(connected)
+    const count = connected.Providers[Slot].Models?.length ?? 0
+    console.log(
+      names[Slot] + ' connected · ' + count + (count === 1 ? ' model' : ' models') + ' in /model.',
+    )
+    return
+  }
 }
 
 export async function finish(data: Snapshot) {

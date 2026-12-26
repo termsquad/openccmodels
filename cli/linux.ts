@@ -131,7 +131,7 @@ export function profile(before: Settings) {
     home + '/.local/share/keyrings',
     home + '/.config/systemd/user',
   ]
-  const locked = [...identity, launcherPath, home + '/.claude.json', '.claude']
+  const locked = [...identity, launcherPath, occ, home + '/.claude.json', '.claude']
   if (privatePair) {
     locked.push(home + '/.local/bin', home + '/.npm')
     for (const name of ['admin', 'original', 'tools', 'node_modules', 'src'])
@@ -157,6 +157,7 @@ export function profile(before: Settings) {
         ...locked.map((p) => 'Edit(/' + p + '/**)'),
         'Edit(**/.claude/**)',
         'Edit(/' + launcherPath + ')',
+        'Edit(/' + occ + ')',
       ],
     },
     sandbox: {
@@ -237,10 +238,14 @@ export function stopGateway(managed: boolean, pid: number) {
 const bin = home + '/.local/bin'
 export const launcherPath = bin + '/claude'
 const entry = dir + '/dist/launch.js'
+const occ = bin + '/occ'
+const menu = dir + '/dist/occ.js'
 
 export function originalCLI(installed?: string) {
   if (typeof process.execve !== 'function')
     throw Error('Unsupported platform. Node with execve is required.')
+  if (!installed && lstatSync(occ, { throwIfNoEntry: false }))
+    throw Error('Existing occ in ~/.local/bin. Setup stopped.')
   let found = false
   for (const path of (process.env.PATH ?? '').split(':')) {
     const candidate = join(path, 'claude')
@@ -279,10 +284,18 @@ export function installLauncher() {
     lstatSync(bin).mode & 0o022
   )
     throw Error()
-  const js = readFileSync(entry, 'utf8').replace('#!/usr/bin/env node', '#!' + node)
-  writeFileSync(entry, js)
-  chmodSync(entry, 0o700)
+  for (const script of [entry, menu]) {
+    const js = readFileSync(script, 'utf8').replace('#!/usr/bin/env node', '#!' + node)
+    writeFileSync(script, js)
+    chmodSync(script, 0o700)
+  }
   symlinkSync(entry, launcherPath)
+  try {
+    symlinkSync(menu, occ)
+  } catch (error) {
+    removeLauncher()
+    throw error
+  }
 }
 export function checkLauncher() {
   if (readlinkSync(launcherPath) !== entry)
@@ -290,6 +303,8 @@ export function checkLauncher() {
 }
 export function removeLauncher() {
   checkLauncher()
+  if (lstatSync(occ, { throwIfNoEntry: false })?.isSymbolicLink() && readlinkSync(occ) === menu)
+    rmSync(occ)
   rmSync(launcherPath)
 }
 export function execOriginal(original: string, args: string[]) {

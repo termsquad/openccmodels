@@ -222,3 +222,17 @@ test('private validation refuses inherited identities, shared homes and active s
   assert.equal(linux.cleanPair('/home/user', '/home/user', {}, false), false)
   assert.equal(linux.cleanPair(tmp, '/tmp/occ.ijklmnop/home', {}, false), false)
 })
+
+test('provider prompt accepts only a listed number, name or short code', async () => {
+  const { providerSlot } = await import('../dist/config.js')
+  for (const choice of ['1', 'CheaperInference', ' cheaperinference ', 'CI']) {
+    assert.equal(providerSlot(choice, [1]), 1)
+  }
+  for (const choice of ['2', 'Command Code', 'command code', 'cc']) {
+    assert.equal(providerSlot(choice, [1, 2]), 2)
+    assert.equal(providerSlot(choice, [1]), undefined)
+  }
+  for (const choice of ['0', 'Anthropic', 'native', '', '1abc', '1.0', 'ci key', '3']) {
+    assert.equal(providerSlot(choice, [1, 2]), undefined)
+  }
+})

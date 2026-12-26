@@ -13,6 +13,13 @@ export type Snapshot = {
 }
 export const names = ['Anthropic', 'CheaperInference', 'Command Code']
 export const codes = ['native', 'ci', 'cc']
+export function providerSlot(input: string, slots: number[]) {
+  const value = input.trim().toLowerCase()
+  return slots.find(
+    (i) => value === String(i) || value === names[i].toLowerCase() || value === codes[i],
+  )
+}
+
 export function rows(data: Snapshot) {
   return [1, 2].flatMap((i) =>
     data.Available[i]
