@@ -60,22 +60,39 @@ async function main() {
       const [action, Slot] = parseCommand(args)
       if (action === 'connect') {
         console.log(
-          'Use npx openccmodels setup in a separate terminal. Never paste keys into Claude Code.',
+          names[Slot] +
+            ' · In a separate terminal, run npx --offline openccmodels setup.\n' +
+            'Choose ' +
+            codes[Slot] +
+            ' and use the hidden prompt. Return here and run /providers.\n' +
+            'Offline test only. Use synthetic keys. Never paste a key into Claude Code.',
         )
         return
       }
       const data = await control(action === 'status' ? 'catalog' : action, { Slot })
       if (!data.Frozen) syncPicker(data)
-      console.log('Anthropic · Native subscription (simulated)')
-      for (const i of [1, 2]) {
+      // Only public menu fields may cross into the mod.
+      const providers = [1, 2].map((i) => {
         const p = data.Providers[i]
-        const status = p.Disabled ? 'Disabled' : data.Available[i] ? 'Connected' : 'Not connected'
+        return {
+          name: names[i],
+          code: codes[i],
+          status: p.Disabled ? 'Disabled' : data.Available[i] ? 'Connected' : 'Not connected',
+          count: data.Available[i] ? (p.Models?.length ?? 0) : 0,
+          stale: p.Stale,
+        }
+      })
+      if (action === 'status') console.log(JSON.stringify(providers))
+      else {
+        const p = providers[Slot - 1]
         console.log(
-          names[i] + ' (' + codes[i] + ') · ' + status + (p.Stale ? ' · stale catalog' : ''),
+          p.name +
+            ' · ' +
+            p.status +
+            (action === 'refresh' ? ' · Catalog refreshed' : '') +
+            (p.count ? ' · ' + p.count + ' available in /model' : ''),
         )
       }
-      console.log('/providers connect|enable|disable|disconnect|refresh ci|cc')
-      console.log('Use /model to select a model. Switching providers may share previous context.')
       return
     }
     case 'status-line': {

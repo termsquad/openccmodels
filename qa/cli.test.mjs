@@ -2,15 +2,24 @@ import test from 'node:test'
 import assert from 'node:assert/strict'
 import { render, rows, merge, restore, parseCommand } from '../dist/config.js'
 
-test('picker preserves native options and names duplicate models separately', () => {
+test('picker includes every compatible entry and keeps provider identities distinct', () => {
   const snapshot = {
     Available: [true, true, true],
-    Providers: [{}, { Models: ['shared'] }, { Models: ['shared'] }],
+    Providers: [{}, { Models: ['shared', 'lab-coder', 'lab-reasoner'] }, { Models: ['shared'] }],
   }
   const opts = rows(snapshot)
   assert.deepEqual(
     opts.map((x) => x.model),
-    ['occ/ci/shared', 'occ/cc/shared'],
+    ['occ/ci/shared', 'occ/ci/lab-coder', 'occ/ci/lab-reasoner', 'occ/cc/shared'],
+  )
+  assert.deepEqual(
+    opts.map((x) => x.label),
+    [
+      'CheaperInference · shared',
+      'CheaperInference · lab-coder',
+      'CheaperInference · lab-reasoner',
+      'Command Code · shared',
+    ],
   )
   snapshot.Available[1] = false
   assert.deepEqual(
@@ -72,4 +81,98 @@ test('profile paths are outside uninstall scope and covered by tool deny rules',
     assert.ok(rules.sandbox.filesystem.denyRead.includes(root))
     assert.ok(rules.permissions.deny.includes('Read(/' + root + '/**)'))
   }
+})
+
+test('token counts appear as a complete input/output pair including zeros', () => {
+  const tokens = (total_input_tokens, total_output_tokens) =>
+    render({
+      model: { id: 'claude-test' },
+      context_window: { total_input_tokens, total_output_tokens },
+    })
+  assert.match(tokens(125, 3), /125 in \/ 3 out/)
+  assert.match(tokens(0, 0), /0 in \/ 0 out/)
+  for (const counts of [
+    [undefined, 3],
+    [2, undefined],
+    [-1, 3],
+    [0, -1],
+    [0.2, 1],
+    ['42', 4],
+  ]) {
+    assert.equal(tokens(...counts), 'Anthropic · claude-test')
+  }
+})
+
+import { register } from '../plugin/hooks/register.js'
+function providers(answers, disabled = false) {
+  let handler
+  register((event, filter, fn) => {
+    if (event === 'command.run' && filter.command === 'providers') handler = fn
+  })
+  const commands = [],
+    menus = []
+  const api = {
+    ui: {
+      ask: async (title, options) => {
+        if (options.length < 2 || options.length > 4) throw Error('Invalid choice count')
+        menus.push([title, ...options].join('\n'))
+        const answer = answers.shift()
+        if (answer === undefined) throw Error()
+        return options.find((label) => label.startsWith(answer)) ?? answer
+      },
+    },
+    process: {
+      run: async (argv) => {
+        const arg = argv.at(-1)
+        commands.push(arg)
+        return {
+          exitCode: 0,
+          stdout: arg
+            ? 'Done'
+            : JSON.stringify([
+                {
+                  name: 'CheaperInference',
+                  code: 'ci',
+                  status: disabled ? 'Disabled' : 'Connected',
+                  count: 3,
+                },
+                { name: 'Command Code', code: 'cc', status: 'Not connected', count: 0 },
+              ]),
+        }
+      },
+    },
+  }
+  return { commands, menus, run: (args = '') => handler(api, { args }) }
+}
+test('provider menu offers relevant actions and never sends typed input to the CLI', async () => {
+  for (const [answers, disabled, expected] of [
+    [['CheaperInference', 'Disable'], false, 'disable ci'],
+    [['CheaperInference', 'Enable'], true, 'enable ci'],
+    [['CheaperInference', 'Refresh'], false, 'refresh ci'],
+    [['CheaperInference', 'Update'], false, 'connect ci'],
+    [['Command Code', 'Connect'], false, 'connect cc'],
+    [['CheaperInference', 'Disconnect', 'Forget'], false, 'disconnect ci'],
+    [['CheaperInference', 'Disconnect'], false],
+    [['CheaperInference', 'Disconnect', 'Cancel'], false],
+    [['Command Code', 'Disable'], false],
+    [['CheaperInference', 'fake-input'], false],
+    [['fake-input'], false],
+    [[], false],
+  ]) {
+    const menu = providers(answers, disabled)
+    const result = await menu.run()
+    assert.equal(result.isTextDisplayOnly, true)
+    assert.match(menu.menus[0], /CheaperInference/)
+    assert.deepEqual(menu.commands, expected ? ['', expected] : [''])
+    assert.doesNotMatch(result.text, /fake-input/)
+    if (!expected) {
+      assert.match(result.text, /\/providers connect cc/)
+      assert.match(result.text, /\/providers disconnect ci/)
+    }
+  }
+  const quick = providers([])
+  await quick.run('refresh ci')
+  await quick.run('connect ci fake-input')
+  assert.deepEqual(quick.commands, ['refresh ci'])
+  assert.deepEqual(quick.menus, [])
 })

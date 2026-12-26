@@ -75,7 +75,8 @@ export function render(input: Settings) {
     if (Number.isFinite(total) && total > 0)
       parts.push(Math.round((100 * u.cache_read_input_tokens) / total) + '% cache')
   }
-  if (Number.isSafeInteger(ctx.total_output_tokens))
-    parts.push(ctx.total_output_tokens + ' output tokens')
+  const { total_input_tokens: received, total_output_tokens: generated } = ctx
+  if ([received, generated].every((n) => Number.isSafeInteger(n) && n >= 0))
+    parts.push(received + ' in / ' + generated + ' out')
   return parts.join(' · ')
 }

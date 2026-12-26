@@ -25,6 +25,8 @@ func TestCheaperInferenceContract(t *testing.T) {
 			}
 			fmt.Fprint(w, `{"data":[
         {"id":"vendor/model","type":"text","supported_endpoints":["/v1/messages"],"features":["reasoning","tool-use"]},
+        {"id":"vendor/coder","type":"text","supported_endpoints":["/v1/messages"],"features":["tool-use"]},
+        {"id":"vendor/model","type":"text","supported_endpoints":["/v1/messages"],"features":["tool-use"]},
         {"id":"vendor/plain","type":"text","supported_endpoints":["/v1/messages"],"features":[]},
         {"id":"vendor/wrong","type":"text","supported_endpoints":["/v1/chat/completions"],"features":["tool-use"]},
         {"id":"vendor/other","type":"image","supported_endpoints":["/v1/messages"],"features":["tool-use"]},
@@ -40,7 +42,7 @@ func TestCheaperInferenceContract(t *testing.T) {
 	}))
 	defer server.Close()
 	g.origins[1] = server.URL
-	if !g.refresh(1, true) || strings.Join(g.Providers[1].Models, ",") != "vendor/model" {
+	if !g.refresh(1, true) || strings.Join(g.Providers[1].Models, ",") != "vendor/model,vendor/coder" {
 		t.Fatal("unexpected catalog")
 	}
 	const model = "occ/ci/vendor/model"

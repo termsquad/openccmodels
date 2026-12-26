@@ -25,15 +25,19 @@ Setup asks before replacing an existing status line. Enter provider keys only at
 
 | Command | Behavior |
 | --- | --- |
-| `/model` | Select a native model or a provider-qualified row in Claude Code's picker |
-| `/providers` | View connections and credential setup instructions |
+| `/model` | Select a native model or any compatible model from a connected provider |
+| `/providers` | Choose a provider by name, see its status and model count, then choose an action |
 | `/providers connect ci` | Show instructions for connecting or rotating a key |
 | `/providers refresh ci` | Refresh the catalog immediately |
 | `/providers disable cc` or `/providers enable cc` | Suspend or revalidate a provider |
 | `/providers disconnect cc` | Forget the credential and remove its rows |
 | `/status-line off` or `/status-line on` | Restore the previous status line or enable the compact display |
 
-Switching providers can share previous instructions, files, tool results and messages with the provider. The status line reads Claude Code's local status input and shows available context usage, cache reads and output tokens. Unknown prices and throughput are omitted.
+In `/providers`, use the arrow keys and Enter. **Connect** and **Update API key** show instructions for the separate setup terminal. Never type a key into Claude Code. **Disable** keeps the key and removes the models from the picker. **Disconnect** asks before forgetting the key in the menu. The explicit `/providers disconnect ci` shortcut acts immediately. Press Esc to leave a prompt.
+
+Each eligible catalog ID gets its own row in `/model`. For example, the offline pair fixture lists `CheaperInference · shared`, `CheaperInference · lab-coder` and `CheaperInference · lab-reasoner`. Duplicate IDs within a provider are collapsed. The same ID at two providers stays separate. Catalogs refresh on demand after 24 hours or immediately with **Refresh models**. Switching providers can share previous instructions, files, tool results and messages with the provider.
+
+The status line reads [Claude Code's local context fields](https://code.claude.com/docs/en/statusline#context-window-fields). It shows available context usage, cache reads and paired counts such as `10 in / 3 out` for the latest response. Input includes cache reads and writes. These counts do not measure cumulative session spend. Missing or invalid counts hide the pair. Unknown prices and throughput are omitted.
 
 ## Safe removal
 

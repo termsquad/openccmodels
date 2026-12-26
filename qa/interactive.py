@@ -1,12 +1,19 @@
 # Appended to the reviewed synthetic fixture inside a clean guest only.
 import re
+expected_ci = 'shared'
 def catalog(self):
     slot=self.server.slot
     key=self.headers.get('x-api-key') if slot==1 else self.headers.get('authorization')
     assert key==('Bearer ' if slot==2 else '')+AUTH[slot]
     assert self.path==('/v1/models?type=text&streaming=true' if slot==1 else '/provider/v1/models')
     capabilities = dict(type='text', features=['tool-use']) if slot == 1 else dict(tools=True)
-    data=json.dumps(dict(data=[dict(id='shared',supported_endpoints=['/v1/messages'],**capabilities)])).encode()
+    ids = ['shared']
+    if slot == 1 and os.environ.get('CASE') == 'pair':
+        ids += ['lab-coder', 'lab-reasoner', 'shared']
+    models = [dict(id=m,supported_endpoints=['/v1/messages'],**capabilities) for m in ids]
+    if slot == 1:
+        models.append(dict(id='incompatible',type='text',supported_endpoints=['/v1/messages'],features=[]))
+    data=json.dumps(dict(data=models)).encode()
     self.send_response(200)
     self.send_header('Content-Length',str(len(data)))
     self.end_headers()
@@ -202,19 +209,46 @@ try:
     wait_ready(fd)
     screen=enter(fd,'/providers',2)
 
+    def press(key):
+        os.write(fd,key)
+        return terminal.read(fd,1.3)
+    assert 'Manage' in screen and 'CheaperInference' in screen
+    actions=press(b'\r')
+    assert all(label in actions for label in ('Refresh','Disable','Update','Disconnect')), 'missing provider menu'
+    feedback=press(b'\r')
+    refreshed='catalogrefreshed' in feedback.lower().replace(' ','')
+    save('menu',dict(refresh=refreshed,connected='Connected' in screen))
+    assert refreshed
+    if pair:
+        def picker_ids():
+            return [item['model'] for item in json.loads(CONFIG.read_text())['modelPicker']['options']]
+        available=picker_ids()
+        enter(fd,'/providers disable ci',1.5)
+        disabled=not picker_ids()
+        enter(fd,'/providers enable ci',1.5)
+        enabled=picker_ids()==available
+        enter(fd,'/providers',1.5)
+        press(b'\x1b[B')
+        press(b'\r')
+        guidance=press(b'\r').lower().replace(' ','')
+        save('provider_actions',dict(disabled=disabled,enabled=enabled,guidance='hiddenprompt' in guidance and 'choosecc' in guidance))
     toggle=enter(fd,'/status-line off',1.5)
 
     active=not json.loads(CONFIG.read_text()).get('statusLine')
     enter(fd,'/status-line on',1.5)
     menu=enter(fd,'/model',1.5).lower().replace(' ','')
 
+    if pair:
+        save('catalog',dict(ids=available,visible=all('cheaperinference·'+m in menu for m in ['shared','lab-coder','lab-reasoner']),filtered='incompatible' not in menu))
     save('ui',dict(providers='CheaperInference' in screen,off=active,on=bool(json.loads(CONFIG.read_text()).get('statusLine')),
-                   picker='cheaperinference' in menu and 'sonnet' in menu and (('commandcode' in menu) != pair),dispatches=len(EVENTS)+len(nonstream)))
+                   picker='cheaperinference' in menu and 'sonnet' in menu and (('commandcode·shared' in menu) != pair),dispatches=len(EVENTS)+len(nonstream)))
     os.write(fd,b'\x1b')
     terminal.read(fd,.6)
     turns=[]
-    choices = ['', '6', 'native'] if pair else ['', '6', '7', 'native']
+    choices = ['', '6', '7', '8', 'native'] if pair else ['', '6', '7', 'native']
     for number,pick in enumerate(choices):
+        if pair and pick in ('6','7','8'):
+            expected_ci = {'6':'shared', '7':'lab-coder', '8':'lab-reasoner'}[pick]
         if pick=='native':
             menu=enter(fd,'/model',1.5)
             clean_menu=menu.lower().replace(" ","")
@@ -232,22 +266,47 @@ try:
             terminal.read(fd,1)
         EVENTS.clear()
         response=enter(fd,'TURN_MARKER_'+str(number),4)
+        if pair and not number:
+            save('tokens', '10in/3out' in response.replace(' ',''))
         print('turn',number,'completed', 'MOCK_OK' in response)
         turns.append(dict(completed='MOCK_OK' in response,markers=[e['port'] for e in EVENTS if number in e['markers']],ports=[e['port'] for e in EVENTS],prompt=[e['port'] for e in EVENTS if e['prompt']],
               prior=any(e['prior'] for e in EVENTS),auth=all(e['correct'] and e['model_ok'] for e in EVENTS)))
     save('switch',turns)
     trace('conversation')
     print('native picker events',RESULT['trace_conversation'][-2:])
-    write_config(before)
+    if pair:
+        EVENTS.clear()
+        nonstream.clear()
+        def forget_prompt():
+            enter(fd,'/providers',1.5)
+            press(b'\r')
+            for _ in range(3):
+                press(b'\x1b[B')
+            prompt=press(b'\r')
+            assert 'Forget' in prompt
+        forget_prompt()
+        press(b'\r')
+        kept=picker_ids()==available
+        forget_prompt()
+        press(b'\x1b[B')
+        press(b'\r')
+        save('disconnect',dict(cancelled=kept,removed=not picker_ids(),local=not EVENTS and not nonstream))
+        assert all(RESULT['disconnect'].values())
+    else:
+        write_config(before)
 finally:
     close_session(pid,fd)
 
 if pair:
-    assert RESULT['setup']['rows'] == 1
+    assert RESULT['tokens']
+    assert RESULT['setup']['rows'] == 3
+    assert RESULT['catalog']['ids'] == ['occ/ci/shared','occ/ci/lab-coder','occ/ci/lab-reasoner']
+    assert RESULT['catalog']['visible'] and RESULT['catalog']['filtered']
+    assert all(RESULT['provider_actions'].values())
     assert all(RESULT['ui'][k] for k in ('providers','picker','off','on'))
     assert RESULT['ui']['dispatches'] == 0
     assert all(t['completed'] and t['auth'] and t['prior'] and set(t['markers']) == {dest}
-               for t,dest in zip(turns, [19000,19001,19000], strict=True))
+               for t,dest in zip(turns, [19000,19001,19001,19001,19000], strict=True))
     assert snapshot_default() == untouched
     save('pair_passed',True)
     raise SystemExit(0)

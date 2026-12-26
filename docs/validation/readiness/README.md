@@ -22,7 +22,15 @@ termsquad sandbox run --artifact export -- bash qa/run.sh pair
 termsquad sandbox run --artifact export -- bash qa/run.sh main
 ```
 
-The pair fixture installs only one external catalog row and switches from Claude to CheaperInference and back in the same conversation. [Pair evidence](pair.json) includes the observed picker events. The [broader regression](main.json) retains the pre-existing Command Code mock only. No Command Code account is needed. The pair job `520fffcd-fb8b-49a8-99cd-f19bb621d71f` ran Go tests with the race detector. The earlier combined job `c981f397-c1ae-4c69-9a93-5c4972ea14e7` completed all 13 main checks and the routing check, then returned the preflight failure code 2. Neither result qualifies as a live test.
+The original pair fixture installed one external catalog row and switched from Claude to CheaperInference and back in the same conversation. [Pair evidence](pair.json) includes the observed picker events. The [broader regression](main.json) retains the pre-existing Command Code mock only. No Command Code account is needed. The pair job `520fffcd-fb8b-49a8-99cd-f19bb621d71f` ran Go tests with the race detector. The earlier combined job `c981f397-c1ae-4c69-9a93-5c4972ea14e7` completed all 13 main checks and the routing check, then returned the preflight failure code 2. Neither result qualifies as a live test.
+
+## Provider menu and catalog follow-up
+
+The [offline regression results](provider-menu.json) record the current pair and main runs. Reproduce them with the commands above. Both used Claude Code 2.1.354 in isolated Linux guests. Both passed nine Node tests, the Go tests and Go vet. No live catalog, key or login was used.
+
+- Pair job `c6879adf-2f1d-47ab-a7e1-da1767e6eba7` supplied three distinct compatible IDs, one duplicate and one entry without tool use. The native picker displayed the three eligible rows. A single conversation moved from Claude through all three and back. Each turn checked the exact model ID and synthetic credentials at the receiver (`auth`), previous context (`prior`) and destination ports (`markers`). Port 19000 represents Claude and 19001 represents CheaperInference.
+- The [mod dialog](https://code.claude.com/docs/en/plugins/mods/events) accepts up to four choices on the pinned version. The interactive test refreshed the catalog, opened connection guidance for the disconnected provider, cancelled a disconnect and then confirmed it. The direct disable and enable shortcuts removed and restored all three rows. Management and status commands caused zero observed inference calls. The status line rendered `10 in / 3 out` after the first mock turn.
+- Main job `5a5c8e35-4634-4556-a39f-8a21549330b6` passed all 13 regression checks and the independent routing check. The two external mocks advertised the same ID under different provider names.
 
 ## Before the first authenticated turn
 

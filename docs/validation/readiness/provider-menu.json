@@ -1,0 +1,115 @@
+{
+  "pair": {
+    "cli": "2.1.354 (Claude Code)",
+    "menu": {
+      "refresh": true,
+      "connected": true
+    },
+    "provider_actions": {
+      "disabled": true,
+      "enabled": true,
+      "guidance": true
+    },
+    "catalog": {
+      "ids": [
+        "occ/ci/shared",
+        "occ/ci/lab-coder",
+        "occ/ci/lab-reasoner"
+      ],
+      "visible": true,
+      "filtered": true
+    },
+    "ui": {
+      "providers": true,
+      "off": true,
+      "on": true,
+      "picker": true,
+      "dispatches": 0
+    },
+    "tokens": true,
+    "sequence": [
+      "occ/ci/shared",
+      "occ/ci/lab-coder",
+      "occ/ci/lab-reasoner",
+      "claude-sonnet-5-6"
+    ],
+    "turns": [
+      {
+        "completed": true,
+        "auth": true,
+        "prior": true,
+        "markers": [
+          19000,
+          19000,
+          19000
+        ]
+      },
+      {
+        "completed": true,
+        "auth": true,
+        "prior": true,
+        "markers": [
+          19001,
+          19001
+        ]
+      },
+      {
+        "completed": true,
+        "auth": true,
+        "prior": true,
+        "markers": [
+          19001
+        ]
+      },
+      {
+        "completed": true,
+        "auth": true,
+        "prior": true,
+        "markers": [
+          19001
+        ]
+      },
+      {
+        "completed": true,
+        "auth": true,
+        "prior": true,
+        "markers": [
+          19000,
+          19000
+        ]
+      }
+    ],
+    "disconnect": {
+      "cancelled": true,
+      "removed": true,
+      "local": true
+    },
+    "pair_passed": true
+  },
+  "main": {
+    "cli": "2.1.354 (Claude Code)",
+    "ui": {
+      "providers": true,
+      "off": true,
+      "on": true,
+      "picker": true,
+      "dispatches": 0
+    },
+    "checks": {
+      "setup": true,
+      "removal": true,
+      "ui": true,
+      "routes": true,
+      "conversation": true,
+      "tools": true,
+      "default_profile": true,
+      "credentials": true,
+      "stream": true,
+      "parallel": true,
+      "no_redirect": true,
+      "restart": true,
+      "pending": true
+    },
+    "routing_gate": true
+  }
+}
