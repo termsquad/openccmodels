@@ -89,8 +89,8 @@ test('token counts appear as a complete input/output pair including zeros', () =
       model: { id: 'claude-test' },
       context_window: { total_input_tokens, total_output_tokens },
     })
-  assert.match(tokens(125, 3), /125 in \/ 3 out/)
-  assert.match(tokens(0, 0), /0 in \/ 0 out/)
+  assert.match(tokens(1250, 320), /1250 tokens in \/ 320 tokens out/)
+  assert.match(tokens(0, 0), /0 tokens in \/ 0 tokens out/)
   for (const counts of [
     [undefined, 3],
     [2, undefined],
@@ -184,7 +184,7 @@ test('speed bar uses 50 TPS per cell and requires matching usage', () => {
   }
   const status = (TPS, Tokens = 42) => render(input, { TPS, Tokens })
   assert.match(status(25), /▒░░░░░░░░░ ~25 TPS/)
-  assert.match(status(42.4), /▓░░░░░░░░░ ~42 TPS · 20 in \/ 42 out/)
+  assert.match(status(42.4), /▓░░░░░░░░░ ~42 TPS · 20 tokens in \/ 42 tokens out/)
   assert.match(status(50), /█░░░░░░░░░ ~50 TPS/)
   assert.match(status(75), /█▒░░░░░░░░ ~75 TPS/)
   assert.match(status(100), /██░░░░░░░░ ~100 TPS/)
@@ -200,6 +200,6 @@ test('speed bar uses 50 TPS per cell and requires matching usage', () => {
     render(input),
   ]) {
     assert.doesNotMatch(line, /ctx|TPS|█/)
-    assert.match(line, /20 in \/ 42 out/)
+    assert.match(line, /20 tokens in \/ 42 tokens out/)
   }
 })

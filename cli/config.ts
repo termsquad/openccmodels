@@ -91,6 +91,6 @@ export function render(input: Settings, speed?: Speed) {
   }
   const { total_input_tokens: received, total_output_tokens: generated } = ctx
   if ([received, generated].every((n) => Number.isSafeInteger(n) && n >= 0))
-    parts.push(received + ' in / ' + generated + ' out')
+    parts.push(received + ' tokens in / ' + generated + ' tokens out')
   return parts.join(' · ')
 }

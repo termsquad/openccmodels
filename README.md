@@ -40,7 +40,7 @@ Each eligible catalog ID gets its own row in `/model`. For example, the offline 
 The speed bar shows approximate output tokens per second for the last completed stream. Each full block (`█`) represents 50 TPS. The next cell uses the terminal's text color at different densities. At 75 TPS, one block is full and the next is half shaded (`▒`). A darker shade (`▓`) marks a nearly full block. The bar fills at 500 TPS and the number continues above it.
 
 ```text
-CheaperInference · lab-coder · █▒░░░░░░░░ ~75 TPS · 80% cache · 125 in / 30 out
+CheaperInference · lab-coder · █▒░░░░░░░░ ~75 TPS · 80% cache · 1250 tokens in / 320 tokens out
 ```
 
 The gateway divides the provider's [cumulative output count](https://platform.claude.com/docs/en/build-with-claude/streaming) by the time from `message_start` to the final usage delta. This measures delivery at the gateway and can include network delays. It excludes time before the stream and tool execution between requests. A read-only local lookup retrieves the latest in-memory sample for the session and model. The bar stays hidden for incomplete streams, content deltas spanning less than 250 ms, or a token count that differs from Claude Code's.
