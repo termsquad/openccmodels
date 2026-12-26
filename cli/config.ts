@@ -7,6 +7,7 @@ export type Snapshot = {
     string,
     { Model: string; NativeOnly?: boolean; NativeTurn: boolean; Verified: boolean }
   >
+  OmitUnsignedThinking?: boolean
   Frozen: boolean
   Available: boolean[]
   PID: number

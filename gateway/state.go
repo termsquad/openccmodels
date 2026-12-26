@@ -36,9 +36,10 @@ type record struct {
 	Verified          bool
 }
 type state struct {
-	Providers [3]provider
-	Sessions  map[string]record
-	Frozen    bool
+	OmitUnsignedThinking bool `json:",omitempty"`
+	Providers            [3]provider
+	Sessions             map[string]record
+	Frozen               bool
 }
 type gateway struct {
 	state

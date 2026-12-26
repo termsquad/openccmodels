@@ -1,7 +1,8 @@
 # Appended to the reviewed synthetic fixture inside a clean guest only.
 import re
 expected_ci = 'shared'
-unsigned = os.getenv('CASE') == 'unsigned'
+consent = os.getenv('CASE') == 'unsigned'
+unsigned = consent or os.getenv('CASE') == 'declined'
 return_hits = []
 def catalog(self):
     slot=self.server.slot
@@ -32,7 +33,8 @@ def messages(self):
     data=self.rfile.read(size)
     body=json.loads(data)
     if unsigned and 'TURN_MARKER_2' in str(body):
-        return_hits.append(self.server.slot)
+        return_hits.append(dict(slot=self.server.slot,prior=all(k in str(body) for k in ('TURN_MARKER_0','TURN_MARKER_1','MOCK_OK')),
+                                clean='Synthetic fixture' not in str(body),stream=body.get('stream',False)))
     if unsigned and self.server.slot==1 and body.get('stream') and 'TURN_MARKER_1' in str(body):
         frames=[
           dict(type='message_start',message=dict(id='msg_unsigned',type='message',role='assistant',model=body['model'],content=[],stop_reason=None,stop_sequence=None,usage=dict(input_tokens=10,output_tokens=1))),
@@ -121,7 +123,7 @@ def admin(command,steps):
     finally:
         terminal.stop(pid,fd)
 prompt='Provider number or name'
-skip=[(prompt,'')]
+skip=[('omit unsigned reasoning',''),(prompt,'')]
 pair = unsigned or os.environ.get('CASE') == 'pair'
 occ=LAB/'home/.local/bin/occ'
 shim=LAB/'home/.local/bin/claude'
@@ -196,7 +198,7 @@ if os.getenv('CASE') == 'private-check':
     raise SystemExit(0)
 # Seed only this disposable secondary profile with its own synthetic login helper.
 write_config(dict(BASE,apiKeyHelper=synthetic_identity()))
-assert 'Ready.' in admin('setup',skip)
+assert 'Ready.' in admin('setup',[('omit unsigned reasoning','y' if consent else ''),(prompt,'')])
 assert 'CheaperInference connected' in admin('occ',[(prompt,'1'),('API key (hidden)',AUTH[1])])
 if not pair:
     assert 'Command Code connected' in admin('occ',[(prompt,'command code'),('API key (hidden)',AUTH[2])])
@@ -343,7 +345,7 @@ try:
             terminal.read(fd,1)
         EVENTS.clear()
         response=enter(fd,'TURN_MARKER_'+str(number),4)
-        if unsigned and number == 2:
+        if unsigned and number == 2 and not consent:
             text=(response+press(b'\x0c')).replace(' ','').lower()
             save('retry_notice',dict(visible='retrying' in text,local_403='403openccmodelsblockedthisrequest' in text))
             save('unsigned_return',dict(
@@ -355,6 +357,18 @@ try:
             assert all(RESULT['unsigned_return'].values())
             if RESULT['retry_notice']['visible']:
                 assert RESULT['retry_notice']['local_403']
+            raise SystemExit(0)
+        if consent and number == 2:
+            save('unsigned_return',dict(
+                earlier_turns=all(t['completed'] for t in turns),
+                completed='MOCK_OK' in response,
+                consent=json.loads((app/'state.json').read_text()).get('OmitUnsignedThinking',False),
+                native_only=bool(return_hits) and all(t['slot']==0 for t in return_hits),
+                prior=any(t['stream'] and t['prior'] for t in return_hits),
+                clean=all(t['clean'] for t in return_hits),
+                history_preserved=any(b'Synthetic fixture' in file.read_bytes() for file in (CONFIG.parent/'projects').glob('*/*.jsonl')),
+                no_retry='retrying' not in response.lower()))
+            assert all(RESULT['unsigned_return'].values())
             raise SystemExit(0)
         if pair and not unsigned and number in (0,1,4):
             # The terminal updates only changed cells. Force a full redraw for the status line.

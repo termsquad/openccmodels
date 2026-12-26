@@ -88,6 +88,7 @@ type action struct {
 	From, Requested, Source string
 	Slot                    int
 	Keyring                 bool
+	OmitUnsignedThinking    bool
 }
 
 func (s *gateway) control(w http.ResponseWriter, r *http.Request) {
@@ -117,6 +118,8 @@ func (s *gateway) control(w http.ResponseWriter, r *http.Request) {
 		}
 		return
 	case "status":
+	case "thinking":
+		s.OmitUnsignedThinking = a.OmitUnsignedThinking
 	case "start":
 		if !s.start(a) {
 			reject(w, 409)

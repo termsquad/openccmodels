@@ -75,7 +75,7 @@ func TestClaudeReturn(t *testing.T) {
 		before := hits
 		for _, path := range []string{"", "/count_tokens"} {
 			for _, block := range []string{`{"type":"thinking","thinking":"private-history"}`, `{"type":"thinking","signature":""}`, `{"type":"thinking","signature":null}`} {
-				if checkHistory(json.RawMessage(`[{"role":"assistant","content":[`+block+`]}]`)) != unsignedReasoning {
+				if _, reason := claudeHistory(json.RawMessage(`[{"role":"assistant","content":[`+block+`]}]`), false); reason != unsignedReasoning {
 					t.Fatal("missing signature check")
 				}
 				w := call(block, path)
@@ -107,5 +107,53 @@ func TestClaudeReturn(t *testing.T) {
 	}
 	if call(signed, "").Code != 400 {
 		t.Fatal("restart or picker cleared incompatibility")
+	}
+}
+
+func TestConsentedReturn(t *testing.T) {
+	g := newGateway(t.TempDir())
+	g.OmitUnsignedThinking = true
+	g.Sessions["s"] = record{Model: nativeID, Revision: 3, UnsignedReasoning: true}
+	const unsigned = `{"type":"thinking","thinking":"private"}`
+	const signed = `{"type":"thinking","thinking":"keep","signature":"fixture"}`
+	const visible = `{"type":"text","text":"answer"}`
+	const use = `{"type":"tool_use","id":"abc","name":"read","input":{}}`
+	const result = `{"role":"user","content":[{"type":"tool_result","tool_use_id":"abc","content":"ok"}]}`
+	const next = `{"role":"user","content":[{"type":"text","text":"next"}]}`
+	const old = `{"role":"assistant","content":[` + signed + `,` + unsigned + `,` + visible + `,` + use + `]}`
+	hits := 0
+	g.client.Transport = captureTransport(func(req *http.Request) (*http.Response, error) {
+		hits++
+		data, err := io.ReadAll(req.Body)
+		if err != nil || req.URL.Host != "api.anthropic.com" || strings.Contains(string(data), "private") {
+			t.Fatal("unsafe request")
+		}
+		for _, item := range []string{signed, visible, use, result, next} {
+			if !strings.Contains(string(data), item) {
+				t.Fatal("missing content")
+			}
+		}
+		return &http.Response{StatusCode: 200, Header: http.Header{"Content-Type": {"application/json"}}, Body: io.NopCloser(strings.NewReader("{}"))}, nil
+	})
+	call := func(messages, path string) int {
+		r := httptest.NewRequest("POST", "/v1/messages"+path, strings.NewReader(`{"model":"`+nativeID+`","messages":[`+messages+`]}`))
+		r.Header.Set("X-Claude-Code-Session-Id", "s")
+		r.Header.Set("Authorization", "Bearer fixture")
+		r.Header.Set("Anthropic-Version", "2023-06-01")
+		r.Header.Set("Anthropic-Beta", "oauth-test")
+		w := httptest.NewRecorder()
+		g.messages(w, r)
+		return w.Code
+	}
+	for _, path := range []string{"", "/count_tokens"} {
+		if code := call(old+","+result+`,{"role":"assistant","content":"done"},`+next, path); code != 200 {
+			t.Fatalf("return rejected: %d", code)
+		}
+	}
+	if hits != 2 {
+		t.Fatal("missing dispatch")
+	}
+	if call(old+","+result, "") != 400 || call(`{"role":"assistant","content":[`+unsigned+`]},`+next, "") != 400 || hits != 2 {
+		t.Fatal("modified an unfinished tool turn or emptied a message")
 	}
 }

@@ -253,6 +253,14 @@ export async function setup() {
     write(meta, { ...m, statusConsent: true })
     line(true)
   }
+  const choice = await ask(
+    'When returning to Claude, omit unsigned reasoning from completed turns? ' +
+      'Saved history stays intact. [y/n, Enter to keep ' +
+      (state.OmitUnsignedThinking ? 'on' : 'off') +
+      '] ',
+  )
+  if (choice === 'y' || choice === 'n')
+    await control('thinking', { OmitUnsignedThinking: choice === 'y' })
   syncPicker(await control('catalog'))
   console.log(
     'Anthropic · Native subscription managed by Claude Code' + (privatePair ? '' : ' (simulated)'),

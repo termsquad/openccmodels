@@ -1,0 +1,76 @@
+{
+  "cli": "2.1.354 (Claude Code)",
+  "consented": {
+    "job": "7fa897d1-b652-4c9e-8c49-851a5d7dd9a9",
+    "unsigned_return": {
+      "earlier_turns": true,
+      "completed": true,
+      "consent": true,
+      "native_only": true,
+      "prior": true,
+      "clean": true,
+      "history_preserved": true,
+      "no_retry": true
+    }
+  },
+  "declined": {
+    "job": "7a862268-99b8-46db-a370-8073ac5222a4",
+    "unsigned_return": {
+      "earlier_turns": true,
+      "actionable": true,
+      "blocked": true,
+      "no_502": true,
+      "no_dispatch": true
+    },
+    "retry_notice": {
+      "visible": true,
+      "local_403": true
+    }
+  },
+  "pair": {
+    "job": "9a6c3fcf-436e-4275-bdb2-b672d0a4b3af",
+    "pair_passed": true,
+    "turns": [
+      {
+        "completed": true,
+        "prior": true,
+        "auth": true,
+        "ports": [
+          19000
+        ]
+      },
+      {
+        "completed": true,
+        "prior": true,
+        "auth": true,
+        "ports": [
+          19001
+        ]
+      },
+      {
+        "completed": true,
+        "prior": true,
+        "auth": true,
+        "ports": [
+          19001
+        ]
+      },
+      {
+        "completed": true,
+        "prior": true,
+        "auth": true,
+        "ports": [
+          19001
+        ]
+      },
+      {
+        "completed": true,
+        "prior": true,
+        "auth": true,
+        "ports": [
+          19000
+        ]
+      }
+    ]
+  }
+}

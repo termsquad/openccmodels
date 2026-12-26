@@ -62,37 +62,86 @@ func reject(w http.ResponseWriter, status int) {
 	http.Error(w, "OpenCCModels blocked this request", status)
 }
 
-const unsignedReasoning = "OpenCCModels found unsigned reasoning in this conversation. Nothing was sent. Use /model to return to the previous provider or start a new Claude session."
+const unsignedReasoning = "OpenCCModels found unsigned reasoning in this conversation. Nothing was sent. Run setup to allow omitting unsigned reasoning from earlier turns, or use /model to return to the previous provider."
 
-// Inspect only outbound assistant blocks in mixed sessions. A nonempty
-// signature is a structural requirement. Only Anthropic can validate it.
-func checkHistory(raw json.RawMessage) string {
+// Adapt only the request copy. An ordinary user message closes the previous
+// turn. A tool result alone continues it, so its thinking must stay intact.
+func claudeHistory(raw json.RawMessage, omit bool) (json.RawMessage, string) {
 	if len(raw) == 0 {
-		return ""
+		return raw, ""
 	}
-	const invalid = "OpenCCModels could not validate the conversation for Claude. Nothing was sent."
-	var turns []struct {
-		Role    string
-		Content json.RawMessage
-	}
+	const invalid = "OpenCCModels cannot safely adapt this conversation for Claude. Nothing was sent. Use the previous provider or start a new Claude session."
+	var turns []json.RawMessage
 	if json.Unmarshal(raw, &turns) != nil {
-		return invalid
+		return nil, invalid
 	}
-	for _, turn := range turns {
-		if turn.Role != "assistant" || len(turn.Content) == 0 || turn.Content[0] == '"' {
+	completed, changed := false, false
+	for i := len(turns) - 1; i >= 0; i-- {
+		var turn map[string]json.RawMessage
+		if json.Unmarshal(turns[i], &turn) != nil {
+			return nil, invalid
+		}
+		content := turn["content"]
+		if len(content) == 0 {
 			continue
 		}
-		var blocks []struct{ Type, Signature string }
-		if json.Unmarshal(turn.Content, &blocks) != nil {
-			return invalid
-		}
-		for _, block := range blocks {
-			if block.Type == "thinking" && strings.TrimSpace(block.Signature) == "" {
-				return unsignedReasoning
+		if string(turn["role"]) == `"user"` && !completed {
+			if content[0] == '"' {
+				completed = true
+				continue
 			}
+			var parts []struct{ Type string }
+			if json.Unmarshal(content, &parts) != nil {
+				return nil, invalid
+			}
+			for _, part := range parts {
+				if part.Type == "tool_result" {
+					completed = false
+					break
+				}
+				if part.Type == "text" {
+					completed = true
+				}
+			}
+			continue
+		}
+		if string(turn["role"]) != `"assistant"` || content[0] == '"' {
+			continue
+		}
+		var blocks []json.RawMessage
+		if json.Unmarshal(content, &blocks) != nil {
+			return nil, invalid
+		}
+		kept := blocks[:0]
+		for _, block := range blocks {
+			var meta struct{ Type, Signature string }
+			if json.Unmarshal(block, &meta) != nil {
+				return nil, invalid
+			}
+			if meta.Type == "thinking" && strings.TrimSpace(meta.Signature) == "" {
+				if !omit {
+					return nil, unsignedReasoning
+				}
+				if !completed {
+					return nil, invalid
+				}
+				continue
+			}
+			kept = append(kept, block)
+		}
+		if len(kept) != len(blocks) {
+			if len(kept) == 0 {
+				return nil, invalid
+			}
+			turn["content"], _ = json.Marshal(kept)
+			turns[i], _ = json.Marshal(turn)
+			changed = true
 		}
 	}
-	return ""
+	if changed {
+		raw, _ = json.Marshal(turns)
+	}
+	return raw, ""
 }
 
 func (s *gateway) messages(w http.ResponseWriter, r *http.Request) {
@@ -150,6 +199,7 @@ func (s *gateway) messages(w http.ResponseWriter, r *http.Request) {
 		s.grant = ""
 	}
 	mixed := slot == 0 && !s.Sessions[session].NativeOnly
+	omit := s.OmitUnsignedThinking
 	revision := s.Sessions[session].Revision
 	s.active++
 	s.mu.Unlock()
@@ -167,12 +217,12 @@ func (s *gateway) messages(w http.ResponseWriter, r *http.Request) {
 		}
 	}()
 	if mixed {
-		reason := checkHistory(body["messages"])
+		history, reason := claudeHistory(body["messages"], omit)
 		// The CLI can resubmit the same turn without the incompatible block.
 		// Keep the rejection across retries, model switches and restarts.
 		s.mu.Lock()
 		rec := s.Sessions[session]
-		if rec.UnsignedReasoning {
+		if rec.UnsignedReasoning && !omit {
 			reason = unsignedReasoning
 		} else if reason == unsignedReasoning {
 			rec.UnsignedReasoning = true
@@ -186,6 +236,9 @@ func (s *gateway) messages(w http.ResponseWriter, r *http.Request) {
 			w.Header().Set("X-Should-Retry", "false")
 			http.Error(w, reason, http.StatusBadRequest)
 			return
+		}
+		if history != nil {
+			body["messages"] = history
 		}
 	}
 	body["model"], _ = json.Marshal(model)
