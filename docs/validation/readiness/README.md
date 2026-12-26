@@ -74,7 +74,9 @@ The [automatic return checks](automatic-return.json) passed on Claude Code 2.1.3
 
 **Passed for one live conversation on Linux, 2026-12-26.** The operator used Claude Code 2.1.354 and the native `/model` picker to switch from Claude to CheaperInference (`deepseek-v4.1-flash-1214-ultrafast`) and back to Sonnet 5.6. DeepSeek and Sonnet each completed a shell command. Sonnet understood a follow-up that depended on the preceding exchange and explicitly referred to the earlier subject. The return completed without a visible 502 or retry notice.
 
-This result comes from the operator's screen. No transcript, screenshot, account data or request payload is included. The test did not establish the upstream cause of the earlier failure, billing attribution, contractual authorization or compatibility with other models. A coding task with file changes and tests remains unverified in this live flow.
+**Coding follow-up.** The first turn reported a Python calculator, a test file and five passing tests. After the operator selected Sonnet 5.6 through `/model`, Sonnet reviewed the existing operations, ran a shell command and reported adding exponentiation and two tests. It reported seven passing tests in total. The conversation continued without a visible gateway error or a restatement of the implementation.
+
+The coding capture shows the switch to Sonnet but does not identify the model that created the files. The file contents and test results were not independently checked. These observations come from the operator's screen. No transcript, screenshot, account data or request payload is included. The test did not establish the upstream cause of the earlier failure, billing attribution, contractual authorization or compatibility with other models.
 
 ## Authenticated test procedure
 
